@@ -1,0 +1,94 @@
+# Roadmap
+
+Order and status of every feature in [feature-wishlist.md](feature-wishlist.md).
+Each feature gets a file in [features/](features/) (from [_template.md](features/_template.md)) once planning on it starts.
+
+**Statuses:** `idea` (only in wishlist) → `options` (file drafted, waiting for your picks) → `decided` (picks made) → `specced` (spec approved, ready to code) → `building` → `done`.
+
+No code is written for a feature before it is `specced`.
+
+## Ordering principle
+
+Ordered by technical dependency, not by excitement:
+
+- **Phase 0** decides the rules switch, save format and testing approach. Every later feature depends on it.
+- **Phase 1** adds quality-of-life features that do not change game rules.
+- **Phase 2** adds new content that fits inside the original fixed limits (`PLANETS_MAX 108`, `NUM_SHIPDESIGNS 6`, the existing tech tables).
+- **Phase 3** raises those limits. That touches save format, AI and UI arrays everywhere.
+- **Phase 4** adds new strategic systems.
+
+Each mechanic's AI support is planned in the same phase as the mechanic, not deferred.
+
+## Phase 0 — Foundations
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| ADR-0001 | Rulesets and save compatibility | options | [decisions/0001-rulesets-and-saves.md](decisions/0001-rulesets-and-saves.md) |
+| AI-08 | AI-vs-AI simulation | idea | Needed early as the balance/regression harness for everything after. |
+
+## Phase 1 — Quality of life (no rule changes)
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| UI-08 | Auto-save history | idea | |
+| UI-09 | Custom game presets | idea | |
+| CBT-02 | Battle speed controls | idea | |
+| UI-02 | Planet management dashboard | idea | |
+| UI-03 | Fleet management dashboard | idea | |
+| UI-04 | Research comparison | idea | |
+| UI-05 | Colony notifications | idea | |
+| UI-01 | Improved galaxy map | idea | |
+| UI-10 | Game statistics | idea | Needs per-turn history storage; may share with UI-06. |
+| UI-06 | Turn history | idea | |
+| UI-07 | Undo planned orders | idea | |
+| CBT-03 | Combat statistics | idea | |
+| ECO-02 | Production presets | idea | |
+
+## Phase 2 — New content within original limits
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| GAL-01 | Galaxy shapes | idea | Same star counts; new placement in `game_new.c`. |
+| PLN-01 | More planet traits | options | [features/PLN-01-planet-traits.md](features/PLN-01-planet-traits.md) |
+| GAL-03 | Unique star systems | idea | Builds on PLN-01 traits. |
+| GAL-04 | Exploration anomalies | idea | |
+| EVT-01 | Additional random events | idea | `GAME_EVENT_TBL_NUM 20` table. |
+| EVT-02 | Space monsters | idea | |
+| EVT-07 | Multiple Orion-like mysteries | idea | |
+| SHP-02 | Ship retrofitting | idea | **High priority.** |
+| SHP-01 | Additional weapons | idea | Touches ship tech tables. |
+| ECO-01 | Colony governor | idea | |
+| ECO-05 | Colony development automation | idea | After ECO-01. |
+| PLN-02 | Planet specialization | idea | |
+| PLN-03 | Planetary projects | idea | |
+| CBT-01 | Improved battle AI | idea | |
+| AI-05 | Stronger ship-design AI | idea | After SHP-01. |
+| AI-06 | Better invasion planning | idea | |
+
+## Phase 3 — Raising original limits
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| SHP-03 | More active ship designs | idea | `NUM_SHIPDESIGNS` is used across fleets, saves, AI, UI. |
+| GAL-02 | Larger galaxies | idea | `PLANETS_MAX`; affects saves, UI map, fleet tables. |
+| GAL-05 | Hidden star systems | idea | |
+| TEC-01 | More technologies | idea | |
+| TEC-02..07 | Research variants | idea | Exclusive choices, rare, prototypes, combinations, lost, repeatable. |
+
+## Phase 4 — New systems
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| DIP-* | Diplomacy features | idea | Diplomatic personalities is **high priority**. |
+| ESP-* | Espionage features | idea | |
+| AI-01..04, 07, 09 | AI personalities, adaptive AI, difficulty, external interface | idea | |
+| ECO-03 | Empire-wide policies | idea | |
+| ECO-04 | Supply lines | idea | |
+| SHP-04 | Fleet commanders | idea | |
+| EVT-03..06 | Ancient ruins, rogue AI, pirates, precursors | idea | Pirate enclaves is **high priority**. |
+| UI-11..13 | Achievements, scenarios, challenge modes | idea | |
+
+## Unresolved scope (from the wishlist)
+
+- Races and empire identity (section 8): nothing selected yet.
+- Joint wars, technology embargoes, territorial agreements, multi-turn events: undecided.
