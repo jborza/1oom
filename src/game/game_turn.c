@@ -750,6 +750,8 @@ static void game_turn_move_ships(struct game_s *g)
 {
     void *ctx;
     bool local_multiplayer = g->gaux->local_players > 1, move_back = false;
+    /* AI-08: movement runs once per human viewer; an all-AI game still needs one pass */
+    bool no_humans = (g->gaux->local_players == 0);
     ctx = ui_gmap_basic_init(g, local_multiplayer);
     if (local_multiplayer) {
         memcpy(g->gaux->move_temp->enroute, g->enroute, g->enroute_num * sizeof(fleet_enroute_t));
@@ -759,7 +761,7 @@ static void game_turn_move_ships(struct game_s *g)
     }
     for (g->active_player = 0; g->active_player < g->players; ++g->active_player) {
         bool flag_more;
-        if (BOOLVEC_IS1(g->is_ai, g->active_player)) {
+        if (BOOLVEC_IS1(g->is_ai, g->active_player) && !(no_humans && (g->active_player == PLAYER_0))) {
             continue;
         }
         if (move_back) {
@@ -1319,6 +1321,10 @@ static void game_turn_coup(struct game_s *g)
 static bool game_turn_check_end(struct game_s *g, struct game_end_s *ge)
 {
     player_id_t pih = PLAYER_NONE;
+    bool have_humans = false; /* AI-08: all-AI games end only by conquest or election */
+    for (player_id_t i = PLAYER_0; i < g->players; ++i) {
+        have_humans |= IS_HUMAN(g, i);
+    }
     for (player_id_t i = PLAYER_0; i < g->players; ++i) {
         if (IS_HUMAN(g, i) && IS_ALIVE(g, i)) {
             pih = i;
@@ -1335,7 +1341,7 @@ static bool game_turn_check_end(struct game_s *g, struct game_end_s *ge)
                 }
             }
         }
-        ge->name = g->emperor_names[pih];
+        ge->name = g->emperor_names[(pih != PLAYER_NONE) ? pih : g->winner];
         return true;
     }
     if (g->end == GAME_END_WON_GOOD) {
@@ -1378,7 +1384,7 @@ static bool game_turn_check_end(struct game_s *g, struct game_end_s *ge)
             ge->race = g->eto[pi1].race;
             return true;
         }
-        if (!human_alive) {
+        if (!human_alive && have_humans) {
             struct news_s ns;
             int killer = g->gaux->human_killer;
             if (killer >= g->players) {

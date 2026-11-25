@@ -22,6 +22,8 @@ static void game_election_prepare(struct election_s *el)
     uint16_t tbl_votes[PLAYER_NUM];
     player_id_t tbl_ei[PLAYER_NUM];
     int num = 0, total_votes = 0;
+    el->first_human = PLAYER_NONE;    /* AI-08: stays NONE in all-AI games */
+    el->last_human = PLAYER_NONE;
     {
         bool found_human = false;
         for (player_id_t i = PLAYER_0; i < g->players; ++i) {
@@ -89,7 +91,7 @@ static void game_election_accept(struct election_s *el)
 {
     struct game_s *g = el->g;
     BOOLVEC_CLEAR(g->refuse, PLAYER_NUM);
-    for (player_id_t ph = el->first_human; ph <= el->last_human; ++ph) {
+    for (player_id_t ph = el->first_human; (ph != PLAYER_NONE) && (ph <= el->last_human); ++ph) {
         if (IS_AI(g, ph) || (!IS_ALIVE(g, ph))) {
             continue;
         }
@@ -220,7 +222,7 @@ void game_election(struct game_s *g)
         el->ui_delay = 3;
         ui_election_show(el);
     }
-    {
+    if (el->first_human != PLAYER_NONE) {
         int votefor, n;
         player_id_t player;
         player = el->first_human;

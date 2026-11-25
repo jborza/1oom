@@ -60,7 +60,7 @@ static void election_load_data(struct election_data_s *d)
         for (int i = num; i < 4; ++i) {
             d->gfx_racem[i] = 0;
         }
-        num = d->el->num + 1;
+        num = d->el->num + ((d->el->first_human != PLAYER_NONE) ? 1 : 0);   /* no human slot in all-AI games */
         for (int i = 0; i < num; ++i) {
             d->gfx_race[i] = lbxfile_item_get(LBXFILE_COUNCIL, 0x2 + g->eto[d->el->tbl_ei[i]].race);
         }

@@ -24,7 +24,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ID | Feature | Status | Notes |
 |---|---|---|---|
 | ADR-0001 | Rulesets and save compatibility | decided | [decisions/0001-rulesets-and-saves.md](decisions/0001-rulesets-and-saves.md) |
-| AI-08 | AI-vs-AI simulation | idea | Needed early as the balance/regression harness for everything after. |
+| AI-08 | AI-vs-AI simulation | done | Needed early as the balance/regression harness for everything after. |
 
 ## Phase 1 — Quality of life (no rule changes)
 

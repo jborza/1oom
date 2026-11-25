@@ -175,6 +175,8 @@ For all game UIs:
     -noskipintro         Do not skip intro
     -nextturn            Go directly to next turn (for reproducing bugs)
     -savequit            Save and quit (for debugging)
+    -simturns TURNS      Run TURNS turns, log empire stats, save and quit
+                         (with -new ...:0 all players are AI; for balance tests)
     YOMAMA               Skip intro this time
     s                    Continue game
 

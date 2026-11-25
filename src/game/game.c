@@ -17,6 +17,8 @@
 #include "game_event.h"
 #include "game_save.h"
 #include "game_save_moo13.h"
+#include "game_stat.h"
+#include "game_str.h"
 #include "game_strp.h"
 #include "game_turn.h"
 #include "game_tech.h"
@@ -39,6 +41,7 @@ static bool game_opt_year_save_enabled = false;
 static bool game_opt_init_save_enabled = true;
 static bool game_opt_next_turn = false;
 static bool game_opt_save_quit = false;
+static int game_opt_sim_turns = 0;   /* AI-08: >0 = run this many turns, log stats, save and quit */
 
 static struct game_end_s game_opt_end = { GAME_END_NONE, 0, 0, 0, 0 };
 static struct game_new_options_s game_opt_new = GAME_NEW_OPTS_DEFAULT;
@@ -468,8 +471,35 @@ const struct cmdline_options_s main_cmdline_options[] = {
     { "-savequit", 0,
       options_enable_bool_var, (void *)&game_opt_save_quit,
       NULL, "Save and quit (for debugging)" },
+    { "-simturns", 1,
+      options_set_int_var, (void *)&game_opt_sim_turns,
+      "TURNS", "Run TURNS turns, log empire stats, save and quit\n"
+               "(with -new ...:0 all players are AI; for balance tests)" },
     { 0, 0, 0, 0, 0, 0 }
 };
+
+/* -------------------------------------------------------------------------- */
+
+static void game_log_sim_stats(const struct game_s *g)
+{
+    log_message("Sim: year %i\n", g->year + 2299);
+    for (player_id_t i = PLAYER_0; i < g->players; ++i) {
+        int planets = 0, pop = 0, ships = 0;
+        for (int pli = 0; pli < g->galaxy_stars; ++pli) {
+            if (g->planet[pli].owner == i) {
+                ++planets;
+                pop += g->planet[pli].pop;
+            }
+        }
+        for (int si = 0; si < g->eto[i].shipdesigns_num; ++si) {
+            ships += g->srd[i].shipcount[si];
+        }
+        /* tech = sum of the six field levels */
+        log_message("Sim: player %i %s%s planets %i pop %i prod %i tech %i ships %i\n", i,
+                    game_str_tbl_race[g->eto[i].race], IS_ALIVE(g, i) ? "" : " (dead)",
+                    planets, pop, (int)g->eto[i].total_production_bc, game_stat_tech(g, i), ships);
+    }
+}
 
 /* -------------------------------------------------------------------------- */
 
@@ -871,8 +901,20 @@ int main_do(void)
             }
             if (game_end.type != GAME_END_QUIT) {
                 game_end = game_turn_process(&game);
+                if ((game_opt_sim_turns > 0) && (--game_opt_sim_turns == 0)) {
+                    game_log_sim_stats(&game);
+                    if ((game_end.type == GAME_END_NONE) || (game_end.type == GAME_END_FINAL_WAR)) {
+                        game_opt_save_quit = true;
+                        goto turn_act_quit;
+                    }
+                }
             }
             game.active_player = PLAYER_0;
+        }
+        if (game_opt_sim_turns > 0) {
+            game_log_sim_stats(&game);  /* game ended before the turn limit */
+            game_opt_sim_turns = 0;
+            game_opt_save_quit = true;
         }
         ui_game_end(&game);
         do_ending:
