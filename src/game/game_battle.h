@@ -107,6 +107,7 @@ struct battle_s {
     void *uictx;
     uint8_t planet_i;
     battle_side_i_t planet_side;
+    bool dense_rings;   /* PLN-01: side attacking the planet owner gets -1 priority */
     int16_t pop;
     uint16_t fact;
     uint16_t bases;

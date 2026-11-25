@@ -1,6 +1,6 @@
 # PLN-01 — More planet traits
 
-**Status:** building (first version implemented on branch `feature/pln-01-planet-traits`; see 3.10)
+**Status:** done (on branch `feature/pln-01-planet-traits`; see 3.10; classic UI not yet checked on screen)
 **Wishlist:** Extend existing planet characteristics.
 **Depends on:** ADR-0001 (rules switch, save format)
 
@@ -187,10 +187,10 @@ The colony score near `game_ai_classic.c:1929` gets a bonus or penalty per visib
 - **AI:** vanilla AI does not score colony targets by planet specials, so traits feed its per-planet slider choice instead (research traits → TECH, production traits → IND), next to the Rich/Artifacts rules.
 - **Ancient ruins:** the free tech is granted the same way as Artifacts, so, as in vanilla, only human players get it.
 - **Dropped:** the Environment-event → Temperate pocket rule, because that event never targets hostile planets.
-- **Not yet built:** Dense rings has no effect yet (the trait is generated and shown); it needs battle-code work.
+- **Dense rings:** "initiative" in 1oom is the battle turn-order priority (computer level + maneuver + bonuses, `game_battle_get_priority`). Every ship on the side attacking the planet owner gets −1. There is no effect when nobody owns the planet.
 - **Rate:** about 12% of habitable planets over 12 test galaxies (target ~10%). The game's 9-bit random generator needed seed mixing to behave with small seeds.
 - **UI:** classic starmap shows `*` after a star name (or alone for unowned stars) when it has visible traits; the star-label toggle has a new "Traits" mode (UI extras); the planet panel shows the first trait when there is no other status line. Command-line UI lists all traits. The planets list screen is unchanged.
-- **Tests:** `tests/pln01_trait_effects.c` (effect numbers). Also checked: 22 vanilla saves (4 sizes × 3 seeds, galaxy + 20 turns) are byte-identical with traits off; trait games run 20 turns; save → load → save keeps traits.
+- **Tests:** `tests/pln01_trait_effects.c` (effect numbers and Dense-rings turn order). Also checked: 22 vanilla saves (4 sizes × 3 seeds, galaxy + 20 turns) are byte-identical with traits off; trait games run 20 turns; save → load → save keeps traits.
 
 ## 4. Open questions
 

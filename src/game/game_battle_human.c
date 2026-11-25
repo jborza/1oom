@@ -538,9 +538,12 @@ static void game_battle_with_human_init(struct battle_s *bt)
     }
 }
 
-static int game_battle_get_priority(const struct battle_item_s *b, race_t race)
+static int game_battle_get_priority(const struct battle_s *bt, const struct battle_item_s *b, race_t race)
 {
     int prio = b->complevel + b->man - b->unman;
+    if (bt->dense_rings && (b->side != SIDE_NONE) && (b->side != bt->planet_side)) {
+        --prio;
+    }
     if (b->sbmask & (1 << SHIP_SPECIAL_BOOL_SCANNER)) {
         prio += 3;
     }
@@ -564,15 +567,15 @@ static void game_battle_build_priority(struct battle_s *bt)
         j = i - 1;
         itemi = bt->priority[i];
         b = &(bt->item[itemi]);
-        prio_i = game_battle_get_priority(b, bt->s[b->side].race);
+        prio_i = game_battle_get_priority(bt, b, bt->s[b->side].race);
         b = &(bt->item[bt->priority[j]]);
-        prio_j = game_battle_get_priority(b, bt->s[b->side].race);
+        prio_j = game_battle_get_priority(bt, b, bt->s[b->side].race);
         while ((j >= 0) && (prio_j < prio_i)) {
             bt->priority[j + 1] = bt->priority[j];
             --j;
             if (j >= 0) {
                 b = &(bt->item[bt->priority[j]]);
-                prio_j = game_battle_get_priority(b, bt->s[b->side].race);
+                prio_j = game_battle_get_priority(bt, b, bt->s[b->side].race);
             }
         }
         bt->priority[j + 1] = itemi;

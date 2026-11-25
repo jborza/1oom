@@ -239,6 +239,7 @@ void game_battle_prepare(struct battle_s *bt, int party_r, int party_l, uint8_t 
         owner = p->owner;
         if ((owner != PLAYER_NONE) && ((owner == party_l) || (owner == party_r))) {
             bt->planet_side = (owner == party_l) ? SIDE_L : SIDE_R;
+            bt->dense_rings = PLANET_HAS_TRAIT(p, PLANET_TRAIT_DENSE_RINGS);
             bt->bases = p->missile_bases;
             game_parsed_from_planet(sp, g, p);
             if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_NATURAL_FORTRESS)) {

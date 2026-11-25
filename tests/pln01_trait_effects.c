@@ -12,6 +12,9 @@
 #include "game_misc.h"
 #include "game_planet.h"
 #include "game_num.h"
+#include "game_battle.h"
+/* static battle priority functions are tested directly */
+#include "../src/game/game_battle_human.c"
 
 int main(void)
 {
@@ -70,6 +73,25 @@ int main(void)
     assert(!game_planet_trait_allowed(p, PLANET_TRAIT_VOLCANIC));
     p->traits = 0;
     assert(game_planet_trait_allowed(p, PLANET_TRAIT_VOLCANIC));
+    /* Dense rings: the side attacking the planet owner loses 1 priority */
+    {
+        static struct battle_s bt;
+        memset(&bt, 0, sizeof(bt));
+        bt.items_num = 2;
+        bt.planet_side = SIDE_L;
+        bt.item[0].side = SIDE_NONE;    /* planet */
+        bt.item[1].side = SIDE_L; bt.item[1].complevel = 2; /* defender */
+        bt.item[2].side = SIDE_R; bt.item[2].complevel = 2; /* attacker, equal */
+        bt.s[SIDE_L].race = RACE_HUMAN;
+        bt.s[SIDE_R].race = RACE_HUMAN;
+        assert(game_battle_get_priority(&bt, &bt.item[2], RACE_HUMAN) == 2);
+        bt.dense_rings = true;
+        assert(game_battle_get_priority(&bt, &bt.item[2], RACE_HUMAN) == 1);
+        assert(game_battle_get_priority(&bt, &bt.item[1], RACE_HUMAN) == 2);
+        assert(game_battle_get_priority(&bt, &bt.item[0], RACE_HUMAN) == 0);
+        game_battle_build_priority(&bt);
+        assert(bt.priority[0] == 1);    /* defender now moves first */
+    }
     puts("PLN-01 trait effects: all checks passed");
     return 0;
 }
