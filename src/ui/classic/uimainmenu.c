@@ -85,6 +85,9 @@ static bool main_menu_update_sfx_volume(void) {
 static const char* mm_get_custom_difficulty_value(uint32_t i) {
     return game_str_tbl_diffic[i];
 }
+static const char* mm_get_custom_galaxy_shape_value(uint32_t i) {
+    return game_str_tbl_galaxy_shape[i];
+}
 static const char* mm_get_custom_galaxy_size_value(uint32_t i) {
     return game_str_tbl_gsize[i];
 }
@@ -435,6 +438,9 @@ static void main_menu_make_game_custom_galaxy_page(struct main_menu_data_s *d)
     menu_make_int(menu_allocate_item(), "Num dist checks", &game_opt_custom.homeworlds.num_dist_checks, 0, PLAYER_NUM, MOO_KEY_d);
     menu_make_int(menu_allocate_item(), "Num OK planet checks", &game_opt_custom.homeworlds.num_ok_planet_checks, 0, PLAYER_NUM, MOO_KEY_o);
     menu_make_bool(menu_allocate_item(), "Nebulae", &game_opt_custom.nebulae, MOO_KEY_n);
+    menu_make_enum(menu_allocate_item(), "Shape", mm_get_custom_galaxy_shape_value, &game_opt_custom.galaxy_shape, 0, GALAXY_SHAPE_NUM - 1, MOO_KEY_h);
+    menu_make_int(menu_allocate_item(), "Spiral arms", &game_opt_custom.galaxy_shape_arms, 2, 4, MOO_KEY_a);
+    menu_make_int(menu_allocate_item(), "Shape strength %", &game_opt_custom.galaxy_shape_strength, 25, 100, MOO_KEY_t);
     menu_make_back(menu_allocate_item());
 }
 

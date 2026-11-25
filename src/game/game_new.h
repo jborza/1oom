@@ -28,7 +28,25 @@ struct game_new_options_s {
         banner_t banner;
         bool is_ai;
     } pdata[PLAYER_NUM];
+    /* GAL-01; zero-initialized by the defaults below = classic */
+    uint32_t galaxy_shape;          /* galaxy_shape_t */
+    uint32_t galaxy_shape_arms;     /* spiral arms 2..4, 0 = 2 */
+    uint32_t galaxy_shape_strength; /* 25..100 %, 0 = 75 */
 };
+
+typedef enum {
+    GALAXY_SHAPE_CLASSIC = 0,
+    GALAXY_SHAPE_ELLIPTICAL,
+    GALAXY_SHAPE_SPIRAL,
+    GALAXY_SHAPE_RING,
+    GALAXY_SHAPE_CLUSTERS,
+    GALAXY_SHAPE_IRREGULAR,
+    GALAXY_SHAPE_BARRED,
+    GALAXY_SHAPE_TWIN,
+    GALAXY_SHAPE_NUM
+} galaxy_shape_t;
+
+extern const char *game_str_tbl_galaxy_shape[GALAXY_SHAPE_NUM];
 
 #define GAME_NEW_OPTS_DEFAULT \
     { \

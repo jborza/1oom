@@ -62,11 +62,231 @@ static const int8_t tbl_orion_race_relation[RACE_NUM][RACE_NUM] = {
 
 /* -------------------------------------------------------------------------- */
 
-static void game_generate_planets(struct game_s *g)
+const char *game_str_tbl_galaxy_shape[GALAXY_SHAPE_NUM] = {
+    "Classic", "Elliptical", "Spiral", "Ring", "Clusters", "Irregular", "Barred Spiral", "Twin Galaxies"
+};
+
+/* GAL-01 galaxy shapes. All randomness comes from g->seed, so seed + options give the same galaxy. */
+
+#define SHAPE_BLOBS_MAX 6
+struct shape_ctx_s {
+    galaxy_shape_t shape;
+    int arms;
+    double strength;
+    int nblobs;
+    double bx[SHAPE_BLOBS_MAX], by[SHAPE_BLOBS_MAX], br[SHAPE_BLOBS_MAX];
+};
+
+/* No libm: only + - * / so the same seed gives the same galaxy on every platform. */
+#define SHAPE_PI 3.14159265358979323846
+
+static double shape_fabs(double x)
+{
+    return (x < 0) ? -x : x;
+}
+
+static double shape_sqrt(double x)
+{
+    double r = (x > 1.0) ? x : 1.0;
+    if (x <= 0.0) {
+        return 0.0;
+    }
+    for (int i = 0; i < 30; ++i) {
+        r = 0.5 * (r + x / r);
+    }
+    return r;
+}
+
+/* bell curve ~ e^(-x2): reciprocal of its Taylor series */
+static double shape_bell(double x2)
+{
+    return 1.0 / (1.0 + x2 + x2 * x2 / 2.0 + x2 * x2 * x2 / 6.0);
+}
+
+static double shape_atan2(double y, double x)
+{
+    /* max error ~0.005 rad, plenty for star placement */
+    double ax = shape_fabs(x), ay = shape_fabs(y), a, s, r;
+    if ((ax == 0.0) && (ay == 0.0)) {
+        return 0.0;
+    }
+    a = (ax < ay) ? (ax / ay) : (ay / ax);
+    s = a * a;
+    r = ((-0.0464964749 * s + 0.15931422) * s - 0.327622764) * s * a + a;
+    if (ay > ax) { r = SHAPE_PI / 2 - r; }
+    if (x < 0) { r = SHAPE_PI - r; }
+    if (y < 0) { r = -r; }
+    return r;
+}
+
+static double shape_rnd01(struct game_s *g)
+{
+    return rnd_0_nm1(500, &g->seed) / 500.0;
+}
+
+static double shape_arm_density(double r, double th, int arms, double offset)
+{
+    /* logarithmic-ish arm: angle grows with radius; returns closeness to nearest arm */
+    double best = 10.0;
+    for (int a = 0; a < arms; ++a) {
+        double d = th - (offset + a * (2.0 * SHAPE_PI / arms) + 3.0 * r);
+        while (d > SHAPE_PI) { d -= 2.0 * SHAPE_PI; }
+        while (d < -SHAPE_PI) { d += 2.0 * SHAPE_PI; }
+        if (shape_fabs(d) < best) { best = shape_fabs(d); }
+    }
+    return shape_bell((best * best) / (0.30 * 0.30));
+}
+
+static double shape_density(const struct shape_ctx_s *c, double u, double v)
+{
+    double r = shape_sqrt(u * u + v * v), th = shape_atan2(v, u), d = 0.0;
+    if (r > 1.0) {
+        return 0.0;
+    }
+    switch (c->shape) {
+        case GALAXY_SHAPE_ELLIPTICAL:
+            d = shape_bell((r * r) / 0.25);
+            break;
+        case GALAXY_SHAPE_SPIRAL:
+            d = (r < 0.22) ? 1.0 : shape_arm_density(r, th, c->arms, 0.0);
+            break;
+        case GALAXY_SHAPE_RING:
+            d = shape_bell(((r - 0.7) * (r - 0.7)) / (0.15 * 0.15));
+            break;
+        case GALAXY_SHAPE_BARRED:
+            if ((shape_fabs(v) < 0.14) && (shape_fabs(u) < 0.45)) {
+                d = 1.0;
+            } else if (r > 0.4) {
+                d = shape_arm_density(r - 0.4, th, 2, 0.0);
+            }
+            break;
+        case GALAXY_SHAPE_TWIN:
+            if ((shape_fabs(v) < 0.08) && (shape_fabs(u) < 0.6)) {
+                d = 0.5;    /* bridge */
+            }
+            /* fall through to the blobs */
+        case GALAXY_SHAPE_CLUSTERS:
+        case GALAXY_SHAPE_IRREGULAR:
+            for (int i = 0; i < c->nblobs; ++i) {
+                double dx = u - c->bx[i], dy = v - c->by[i], e;
+                e = shape_bell((dx * dx + dy * dy) / (c->br[i] * c->br[i]));
+                if (e > d) { d = e; }
+            }
+            if (c->shape == GALAXY_SHAPE_IRREGULAR) {
+                d = 0.1 + 0.9 * d;
+            }
+            break;
+        case GALAXY_SHAPE_CLASSIC:
+        default:
+            d = 1.0;
+            break;
+    }
+    /* strength blends toward an even spread; squaring sharpens the shape's edges */
+    return c->strength * d * d + (1.0 - c->strength) * 0.25;
+}
+
+static void shape_init(struct game_s *g, struct shape_ctx_s *c, const struct game_new_options_s *opts)
+{
+    c->shape = opts->galaxy_shape;
+    c->arms = (opts->galaxy_shape_arms >= 2 && opts->galaxy_shape_arms <= 4) ? opts->galaxy_shape_arms : 2;
+    c->strength = ((opts->galaxy_shape_strength >= 25 && opts->galaxy_shape_strength <= 100) ? opts->galaxy_shape_strength : 75) / 100.0;
+    c->nblobs = 0;
+    switch (c->shape) {
+        case GALAXY_SHAPE_CLUSTERS:
+            c->nblobs = 4 + rnd_0_nm1(3, &g->seed);
+            for (int i = 0; i < c->nblobs; ++i) {
+                c->bx[i] = shape_rnd01(g) * 1.3 - 0.65;
+                c->by[i] = shape_rnd01(g) * 1.3 - 0.65;
+                c->br[i] = 0.24;
+            }
+            break;
+        case GALAXY_SHAPE_IRREGULAR:
+            c->nblobs = 3;
+            for (int i = 0; i < c->nblobs; ++i) {
+                c->bx[i] = shape_rnd01(g) * 1.0 - 0.5;
+                c->by[i] = shape_rnd01(g) * 1.0 - 0.5;
+                c->br[i] = 0.25 + shape_rnd01(g) * 0.3;
+            }
+            break;
+        case GALAXY_SHAPE_TWIN:
+            c->nblobs = 2;
+            c->bx[0] = -0.55; c->by[0] = 0.0; c->br[0] = 0.33;
+            c->bx[1] = 0.55; c->by[1] = 0.0; c->br[1] = 0.33;
+            break;
+        default:
+            break;
+    }
+}
+
+/* playable = every star reachable from every other by hops of <= range parsecs */
+static bool shape_connected(const uint16_t *px, const uint16_t *py, int n, int range)
+{
+    uint8_t seen[PLANETS_MAX];
+    uint8_t queue[PLANETS_MAX];
+    int head = 0, tail = 0;
+    memset(seen, 0, sizeof(seen));
+    seen[0] = 1;
+    queue[tail++] = 0;
+    while (head < tail) {
+        int i = queue[head++];
+        for (int j = 0; j < n; ++j) {
+            if (!seen[j] && (util_math_dist_steps(px[i], py[i], px[j], py[j]) <= range)) {
+                seen[j] = 1;
+                queue[tail++] = j;
+            }
+        }
+    }
+    return tail == n;
+}
+
+static bool game_generate_shape_positions(struct game_s *g, const struct game_new_options_s *opts, uint16_t *tblpx, uint16_t *tblpy)
+{
+    /* same bounding box as the classic grid: x 10..(w-1)*28+52, y 8..(h-1)*32+58 */
+    int x0 = 10, x1 = (g->galaxy_w - 1) * 0x1c + 52, y0 = 8, y1 = (g->galaxy_h - 1) * 0x20 + 58;
+    double cx = (x0 + x1) / 2.0, cy = (y0 + y1) / 2.0, hw = (x1 - x0) / 2.0, hh = (y1 - y0) / 2.0;
+    struct shape_ctx_s c;
+    int n = g->galaxy_stars;
+    shape_init(g, &c, opts);
+    for (int attempt = 0; attempt < 30; ++attempt) {
+        int mindist = 11;   /* vanilla grid allows 10 */
+        if ((attempt > 0) && ((attempt % 6) == 0) && (c.strength > 0.3)) {
+            c.strength -= 0.15; /* too sparse to connect: loosen the shape */
+        }
+        for (int i = 0; i < n; ++i) {
+            int tries = 0;
+            for (;;) {
+                int x = x0 + rnd_0_nm1(x1 - x0 + 1, &g->seed), y = y0 + rnd_0_nm1(y1 - y0 + 1, &g->seed);
+                bool ok = shape_rnd01(g) < shape_density(&c, (x - cx) / hw, (y - cy) / hh);
+                for (int j = 0; ok && (j < i); ++j) {
+                    ok = util_math_dist_fast(tblpx[j], tblpy[j], x, y) >= mindist;
+                }
+                if (ok) {
+                    tblpx[i] = x;
+                    tblpy[i] = y;
+                    break;
+                }
+                if ((++tries % 3000) == 0) {
+                    if (mindist > 8) { --mindist; } else { tries = 0; }
+                }
+            }
+        }
+        /* fuel range 6 is mid-game propulsion; vanilla grids always pass this */
+        if (shape_connected(tblpx, tblpy, n, 6)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void game_generate_planets(struct game_s *g, const struct game_new_options_s *opts)
 {
     /* assumes the planet data is already 0'd by caller */
     uint16_t tblpx[PLANETS_MAX], tblpy[PLANETS_MAX];
 
+    if ((opts->galaxy_shape > GALAXY_SHAPE_CLASSIC) && (opts->galaxy_shape < GALAXY_SHAPE_NUM)
+      && game_generate_shape_positions(g, opts, tblpx, tblpy)) {
+        goto positions_done;
+    }
     for (uint16_t h = 0; h < g->galaxy_h; ++h) {
         for (uint16_t w = 0; w < g->galaxy_w; ++w) {
             uint16_t x, y;
@@ -86,6 +306,7 @@ static void game_generate_planets(struct game_s *g)
             tblpy[h * g->galaxy_w + w] = y;
         }
     }
+    positions_done:
 
     for (int i = 0; i < g->galaxy_stars; ++i) {
         bool in_nebula;
@@ -506,7 +727,7 @@ static void game_generate_galaxy(struct game_s *g, struct game_new_options_s *op
         }
     }
 
-    game_generate_planets(g);
+    game_generate_planets(g, opts);
 }
 
 static void game_generate_planet_names(struct game_s *g)
