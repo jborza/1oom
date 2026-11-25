@@ -1933,6 +1933,11 @@ static void game_ai_classic_turn_p3(struct game_s *g)
                         sl[PLANET_SLIDER_IND] += 20;
                         sl[PLANET_SLIDER_SHIP] += 10;
                     }
+                    if (p->traits & (PLANET_TRAIT_BIT(PLANET_TRAIT_UNUSUAL_BIOSPHERE) | PLANET_TRAIT_BIT(PLANET_TRAIT_MAGNETIC_ANOMALY))) {
+                        sl[PLANET_SLIDER_TECH] += 20;
+                    } else if (p->traits & (PLANET_TRAIT_BIT(PLANET_TRAIT_VOLCANIC) | PLANET_TRAIT_BIT(PLANET_TRAIT_HEAVY_GRAVITY) | PLANET_TRAIT_BIT(PLANET_TRAIT_CRYSTALLINE) | PLANET_TRAIT_BIT(PLANET_TRAIT_MINERAL_VEINS))) {
+                        sl[PLANET_SLIDER_IND] += 20;
+                    }
                     left = 100 - sl[PLANET_SLIDER_SHIP] - sl[PLANET_SLIDER_DEF] - sl[PLANET_SLIDER_IND] - sl[PLANET_SLIDER_ECO] - sl[PLANET_SLIDER_TECH];
                     while (left > 0) {
                         int r1, r2;

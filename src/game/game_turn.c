@@ -275,10 +275,10 @@ static void game_turn_build_eco(struct game_s *g)
                     ecoprod = 0;
                 }
             }
-            if ((ecoprod > 0) && ((p->max_pop3 - p->max_pop2) < e->have_terraform_n) && (p->max_pop3 < game_num_max_pop)) {
+            if ((ecoprod > 0) && ((p->max_pop3 - p->max_pop2) < game_planet_get_terraform_n(e, p)) && (p->max_pop3 < game_num_max_pop)) {
                 int v, tmax;
                 v = ecoprod / e->terraform_cost_per_inc;
-                tmax = e->have_terraform_n + p->max_pop2;
+                tmax = game_planet_get_terraform_n(e, p) + p->max_pop2;
                 if (tmax < (p->max_pop3 + v)) {
                     ecoprod -= (tmax - p->max_pop3) * e->terraform_cost_per_inc;
                     p->max_pop3 = tmax;
@@ -471,7 +471,7 @@ static void game_turn_build_def(struct game_s *g)
         if (owner != PLAYER_NONE) {
             empiretechorbit_t *e = &(g->eto[owner]);
             int prod, toup;
-            prod = game_adjust_prod_by_special((p->slider[PLANET_SLIDER_DEF] * p->prod_after_maint) / 100, p->special);
+            prod = game_adjust_prod_by_planet((p->slider[PLANET_SLIDER_DEF] * p->prod_after_maint) / 100, p, g->eto[p->owner].race);
             prod += p->bc_to_base;
             toup = cost_diff[owner] * p->missile_bases + p->bc_upgrade_base;
             if (toup >= prod) {
@@ -550,7 +550,7 @@ static void game_turn_build_ship(struct game_s *g)
             shipresearch_t *srd = &(g->srd[owner]);
             int prod;
             uint8_t si;
-            prod = game_adjust_prod_by_special((p->slider[PLANET_SLIDER_SHIP] * p->prod_after_maint) / 100, p->special);
+            prod = game_adjust_prod_by_planet((p->slider[PLANET_SLIDER_SHIP] * p->prod_after_maint) / 100, p, g->eto[p->owner].race);
             prod += p->bc_to_ship;
             /* BUG: A 1 BC bonus for having the slider > 0.
                This bonus is not taken into account by UI */
@@ -681,7 +681,7 @@ static void game_turn_build_ind(struct game_s *g)
             e = &(g->eto[owner]);
             factold = fact = p->factories;
             cost = game_planet_get_fact_adj_cost(g, p);
-            prod = game_adjust_prod_by_special((p->slider[PLANET_SLIDER_IND] * p->prod_after_maint) / 100, p->special);
+            prod = game_adjust_prod_by_planet((p->slider[PLANET_SLIDER_IND] * p->prod_after_maint) / 100, p, g->eto[p->owner].race);
             prod += p->bc_to_factory;
             bonus = (e->race == RACE_MEKLAR) ? 2 : 0;
             v = e->colonist_oper_factories - p->pop_oper_fact - bonus;
@@ -999,6 +999,11 @@ static void game_turn_explore(struct game_s *g)
                     if (flag_do_colonize) {
                         p->owner = i;
                         p->pop = 2;
+                        p->traits_revealed = (p->traits != 0); /* keep traitless saves byte-identical to vanilla */
+                        if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_ANCIENT_RUINS)) {
+                            p->traits &= ~PLANET_TRAIT_BIT(PLANET_TRAIT_ANCIENT_RUINS);
+                            p->artifact_looter = i; /* same reward as Artifacts; looted at turn end */
+                        }
                         if (1
                           && game_num_colonized_factories_fix
                           && (p->prev_owner != PLAYER_NONE)
@@ -1521,7 +1526,7 @@ static void game_turn_finished_slider(struct game_s *g)
                   || (e->have_atmos_terra && (p->growth == PLANET_GROWTH_HOSTILE))
                   || (e->have_soil_enrich && (p->growth == PLANET_GROWTH_NORMAL))
                   || (e->have_adv_soil_enrich && ((p->growth == PLANET_GROWTH_NORMAL) || (p->growth == PLANET_GROWTH_FERTILE)))
-                  || ((p->max_pop3 - p->max_pop2) < e->have_terraform_n)
+                  || ((p->max_pop3 - p->max_pop2) < game_planet_get_terraform_n(e, p))
                 ) {
                     flag_pending_ecoproj = true;
                 }

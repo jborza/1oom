@@ -125,7 +125,9 @@ static int game_save_encode_planet(uint8_t *buf, int pos, const planet_t *p, int
     SG_1OOM_EN_U8(p->unrest);
     SG_1OOM_EN_U8(p->unrest_reported);
     SG_1OOM_EN_BV(p->finished, FINISHED_NUM);
-    SG_1OOM_EN_DUMMY(5);
+    SG_1OOM_EN_U16(p->traits);    /* was padding; old saves read as no traits */
+    SG_1OOM_EN_U8(p->traits_revealed);
+    SG_1OOM_EN_DUMMY(2);
     return pos;
 }
 
@@ -179,7 +181,9 @@ static int game_save_decode_planet(const uint8_t *buf, int pos, planet_t *p, int
     SG_1OOM_DE_U8(p->unrest);
     SG_1OOM_DE_U8(p->unrest_reported);
     SG_1OOM_DE_BV(p->finished, FINISHED_NUM);
-    SG_1OOM_DE_DUMMY(5);
+    SG_1OOM_DE_U16(p->traits);
+    SG_1OOM_DE_U8(p->traits_revealed);
+    SG_1OOM_DE_DUMMY(2);
     return pos;
 }
 
@@ -670,7 +674,8 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     SG_1OOM_EN_BV(g->is_ai, PLAYER_NUM);
     SG_1OOM_EN_BV(g->refuse, PLAYER_NUM);
     SG_1OOM_EN_U8(g->ai_id);
-    SG_1OOM_EN_DUMMY(3);
+    SG_1OOM_EN_U8(g->rules_planet_traits ? 1 : 0); /* was padding; old saves read as 0 */
+    SG_1OOM_EN_DUMMY(2);
     SG_1OOM_EN_U8(g->active_player);
     SG_1OOM_EN_U8(g->difficulty);
     SG_1OOM_EN_U8(g->galaxy_size);
@@ -749,7 +754,12 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
     SG_1OOM_DE_BV(g->is_ai, PLAYER_NUM);
     SG_1OOM_DE_BV(g->refuse, PLAYER_NUM);
     SG_1OOM_DE_U8(g->ai_id);
-    SG_1OOM_DE_DUMMY(3);
+    {
+        uint8_t rules;
+        SG_1OOM_DE_U8(rules);
+        g->rules_planet_traits = (rules & 1) != 0;
+    }
+    SG_1OOM_DE_DUMMY(2);
     SG_1OOM_DE_U8(g->active_player);
     SG_1OOM_DE_U8(g->difficulty);
     if ((g->difficulty < 0) || (g->difficulty >= DIFFICULTY_NUM)) {

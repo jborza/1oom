@@ -233,7 +233,7 @@ void game_update_total_research(struct game_s *g)
         ) {
             empiretechorbit_t *e;
             e = &(g->eto[p->owner]);
-            e->total_research_bc += game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p->special);
+            e->total_research_bc += game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
         }
     }
 }
@@ -658,8 +658,12 @@ int game_get_pop_growth_max(const struct game_s *g, const planet_t *p, int max_p
     if (e->race == RACE_SILICOID) {
         v = (100 - (p->pop * 100) / max_pop3) / 2;
     } else {
+        planet_growth_t growth = p->growth;
         v = 100 - ((p->pop + p->waste) * 100) / max_pop3;
-        switch (p->growth) {
+        if ((growth == PLANET_GROWTH_HOSTILE) && PLANET_HAS_TRAIT(p, PLANET_TRAIT_TEMPERATE_POCKET)) {
+            growth = PLANET_GROWTH_NORMAL;
+        }
+        switch (growth) {
             case PLANET_GROWTH_HOSTILE:
                 if (v >= 0) {
                     v /= 2;
@@ -716,8 +720,23 @@ int game_get_pop_growth_for_eco(const struct game_s *g, const planet_t *p, int e
     return MIN(v, vmax);
 }
 
-int game_get_tech_prod(int prod, int slider, race_t race, planet_special_t special)
+int game_adjust_prod_by_planet(int prod, const planet_t *p, race_t race)
 {
+    int pct = 0;
+    prod = game_adjust_prod_by_special(prod, p->special);
+    if (p->traits == 0) {
+        return prod;
+    }
+    if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_VOLCANIC)) { pct += 25; }
+    if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_HEAVY_GRAVITY)) { pct += 20; }
+    if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_LOW_GRAVITY)) { pct -= 20; }
+    if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_CRYSTALLINE)) { pct += (race == RACE_SILICOID) ? 50 : 25; }
+    return prod + (prod * pct) / 100;
+}
+
+int game_get_tech_prod(int prod, int slider, race_t race, const planet_t *p)
+{
+    planet_special_t special = p->special;
     int v = (prod * slider) / 100;
     if (race == RACE_PSILON) {
         v += v / 2;
@@ -731,6 +750,12 @@ int game_get_tech_prod(int prod, int slider, race_t race, planet_special_t speci
             break;
         default:
             break;
+    }
+    if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_UNUSUAL_BIOSPHERE)) {
+        v += v / 2;
+    }
+    if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_MAGNETIC_ANOMALY)) {
+        v += v / 2;
     }
     return MIN(v, 0x7fff);
 }
@@ -862,12 +887,16 @@ void game_turn_atmos_tform(struct planet_s *p) {
     p->max_pop2 += max_pop_increase;
     p->max_pop3 += max_pop_increase;
     p->growth = PLANET_GROWTH_NORMAL;
+    p->traits &= ~PLANET_TRAIT_BIT(PLANET_TRAIT_TEMPERATE_POCKET);
 }
 
 void game_turn_soil_enrich(struct planet_s *p, int best_tform, bool advanced) {
     int max_pop_increase = 0;
     int16_t old_max_pop2 = 0;
     p->growth = advanced ? PLANET_GROWTH_GAIA : PLANET_GROWTH_FERTILE;
+    if (advanced) {
+        p->traits &= ~PLANET_TRAIT_BIT(PLANET_TRAIT_TOXIC_OCEANS);
+    }
     if (advanced) {
         max_pop_increase = (p->max_pop1 / 10) * 5;
         /* BUG? If we want to calculate 50% of the base size, rounded up

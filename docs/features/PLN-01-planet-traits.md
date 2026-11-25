@@ -1,6 +1,6 @@
 # PLN-01 — More planet traits
 
-**Status:** specced
+**Status:** building (first version implemented on branch `feature/pln-01-planet-traits`; see 3.10)
 **Wishlist:** Extend existing planet characteristics.
 **Depends on:** ADR-0001 (rules switch, save format)
 
@@ -178,6 +178,19 @@ The colony score near `game_ai_classic.c:1929` gets a bonus or penalty per visib
 5. Colonizing an Ancient-ruins planet grants one tech and removes the trait.
 6. Save/load round trip keeps traits; a version-0 save loads with no traits.
 7. AI-vs-AI runs (AI-08) with traits on finish without crashes, and the AI colonizes trait planets at least as often as comparable plain planets.
+
+### 3.10 As built (differences from the spec above)
+
+- **Saves:** no version bump or converter was needed. Traits use per-planet padding bytes and the rule flag uses a game-level padding byte (`game_save.c`). Both were always written as zero, so old saves load as "traits off, no traits".
+- **Rules:** Rules screen → Planetary Development → "Planet Traits (new games)" (`rules_planet_traits` in the config). It is copied into the game at creation and saved with it.
+- **Magnetic anomaly drawback:** the planet behaves like a nebula: no ship shields in battles there and no planetary shield. This reuses the existing nebula code instead of a new double-cost rule.
+- **AI:** vanilla AI does not score colony targets by planet specials, so traits feed its per-planet slider choice instead (research traits → TECH, production traits → IND), next to the Rich/Artifacts rules.
+- **Ancient ruins:** the free tech is granted the same way as Artifacts, so, as in vanilla, only human players get it.
+- **Dropped:** the Environment-event → Temperate pocket rule, because that event never targets hostile planets.
+- **Not yet built:** Dense rings has no effect yet (the trait is generated and shown); it needs battle-code work.
+- **Rate:** about 12% of habitable planets over 12 test galaxies (target ~10%). The game's 9-bit random generator needed seed mixing to behave with small seeds.
+- **UI:** classic starmap shows `*` after a star name (or alone for unowned stars) when it has visible traits; the star-label toggle has a new "Traits" mode (UI extras); the planet panel shows the first trait when there is no other status line. Command-line UI lists all traits. The planets list screen is unchanged.
+- **Tests:** `tests/pln01_trait_effects.c` (effect numbers). Also checked: 22 vanilla saves (4 sizes × 3 seeds, galaxy + 20 turns) are byte-identical with traits off; trait games run 20 turns; save → load → save keeps traits.
 
 ## 4. Open questions
 

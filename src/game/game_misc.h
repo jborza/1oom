@@ -26,7 +26,8 @@ extern int game_get_min_dist(const struct game_s *g, int player_i, int planet_i)
 extern int game_adjust_prod_by_special(int prod, planet_special_t special);
 extern int game_get_pop_growth_max(const struct game_s *g, const planet_t *p, int max_pop3);
 extern int game_get_pop_growth_for_eco(const struct game_s *g, const planet_t *p, int eco);
-extern int game_get_tech_prod(int prod, int slider, race_t race, planet_special_t special);
+extern int game_adjust_prod_by_planet(int prod, const planet_t *p, race_t race);
+extern int game_get_tech_prod(int prod, int slider, race_t race, const planet_t *p);
 extern void game_print_prod_of_total(const struct game_s *g, player_id_t pi, int prod, char *buf, size_t bufsize);
 extern bool game_xy_is_in_nebula(const struct game_s *g, int x, int y);
 extern int game_calc_eta_ship(const struct game_s *g, int speed, int x0, int y0, int x1, int y1);
@@ -44,10 +45,22 @@ static inline int game_planet_get_pop_oper_fact(const struct game_s *g, const st
     return game_num_factory_cost_fix ? p->pop_oper_fact : g->eto[p->owner].colonist_oper_factories;
 }
 
+/* terraforming max pop bonus for this planet (Toxic oceans halve it) */
+static inline int game_planet_get_terraform_n(const struct empiretechorbit_s *e, const struct planet_s *p)
+{
+    int n = e->have_terraform_n;
+    return (p->traits & PLANET_TRAIT_BIT(PLANET_TRAIT_TOXIC_OCEANS)) ? (n / 2) : n;
+}
+
 static inline int game_planet_get_fact_adj_cost(const struct game_s *g, const struct planet_s *p)
 {
     const struct empiretechorbit_s *e = &g->eto[p->owner];
-    return (game_num_factory_cost_fix && (e->race != RACE_MEKLAR)) ? ((e->factory_cost * p->pop_oper_fact) / 2) : e->factory_adj_cost;
+    int cost = (game_num_factory_cost_fix && (e->race != RACE_MEKLAR)) ? ((e->factory_cost * p->pop_oper_fact) / 2) : e->factory_adj_cost;
+    if (p->traits & PLANET_TRAIT_BIT(PLANET_TRAIT_MINERAL_VEINS)) {
+        cost -= cost / 4;
+        if (cost < 1) { cost = 1; }
+    }
+    return cost;
 }
 
 #endif

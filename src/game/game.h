@@ -291,6 +291,7 @@ struct game_s {
     player_id_t active_player;
     difficulty_t difficulty;
     galaxy_size_t galaxy_size;
+    bool rules_planet_traits;   /* PLN-01, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */
     uint8_t galaxy_h;  /* 4 6 7 9 */
     uint8_t galaxy_stars;  /* w*h */

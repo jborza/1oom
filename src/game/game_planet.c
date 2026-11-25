@@ -213,7 +213,7 @@ bool game_planet_can_terraform(const struct game_s *g, const planet_t *p, player
             return true;
         }
     }
-    return ((p->max_pop2 + e->have_terraform_n) > p->max_pop3) && (p->max_pop3 < game_num_max_pop);
+    return ((p->max_pop2 + game_planet_get_terraform_n(e, p)) > p->max_pop3) && (p->max_pop3 < game_num_max_pop);
 }
 
 void game_planet_update_home(struct game_s *g)
@@ -265,7 +265,7 @@ int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, plane
         case PLANET_SLIDER_SHIP:
             {
                 int vthis, vtotal, cost;
-                vthis = game_adjust_prod_by_special((p->prod_after_maint * p->slider[PLANET_SLIDER_SHIP]) / 100, p->special);
+                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_SHIP]) / 100, p, g->eto[p->owner].race);
                 vtotal = vthis + p->bc_to_ship;
                 if (p->buildship == BUILDSHIP_STARGATE) {
                     cost = game_num_stargate_cost;
@@ -303,7 +303,7 @@ int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, plane
             {
                 int vthis, vtotal, cost, v8, va;
                 cost = game_get_base_cost(g, player);
-                vthis = game_adjust_prod_by_special((p->prod_after_maint * p->slider[PLANET_SLIDER_DEF]) / 100, p->special);
+                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_DEF]) / 100, p, g->eto[p->owner].race);
                 vtotal = vthis + p->bc_to_base;
                 v8 = p->bc_upgrade_base;
                 if (vthis == 0) {
@@ -345,7 +345,7 @@ int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, plane
                 const char *str = NULL;
                 int vthis, cost;
                 cost = game_planet_get_fact_adj_cost(g, p);
-                vthis = game_adjust_prod_by_special((p->prod_after_maint * p->slider[PLANET_SLIDER_IND]) / 100, p->special);
+                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_IND]) / 100, p, g->eto[p->owner].race);
                 if (vthis != 0) {
                     int v20;
                     v20 = (vthis * 10) / cost;
@@ -386,7 +386,7 @@ int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, plane
             break;
         case PLANET_SLIDER_TECH:
             {
-                int v = game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p->special);
+                int v = game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
                 lib_sprintf(buf, bufsize, "%i", v);
                 retval = v;
             }
@@ -439,7 +439,7 @@ int game_planet_get_slider_text_eco(const struct game_s *g, const planet_t *p, b
                  * with more advanced terraforming than you, a negative
                  * terraforming cost would be calculated here. This affected
                  * the displayed pop growth estimate but not actual growth. */
-                tform_cost = (p->max_pop2 + (e->have_terraform_n - p->max_pop3)) * e->terraform_cost_per_inc;
+                tform_cost = (p->max_pop2 + (game_planet_get_terraform_n(e, p) - p->max_pop3)) * e->terraform_cost_per_inc;
                 SETMAX(tform_cost, 0);
             } else {
                 tform_cost = 0;
@@ -455,7 +455,7 @@ int game_planet_get_slider_text_eco(const struct game_s *g, const planet_t *p, b
                     if (vthis < tform_cost) {
                         flag_tform = true;
                     } else if (flag_tenths) {   /* keep same +N as MOO1 for developing planets on -nouiextra */
-                        max_pop = p->max_pop2 + e->have_terraform_n;
+                        max_pop = p->max_pop2 + game_planet_get_terraform_n(e, p);
                     }
                 }
                 vthis -= tform_cost;
@@ -505,4 +505,56 @@ int game_planet_get_slider_text_eco(const struct game_s *g, const planet_t *p, b
         lib_strcpy(buf, str, bufsize);
     }
     return retval;
+}
+
+/* -------------------------------------------------------------------------- */
+/* PLN-01 planet traits */
+
+uint16_t game_planet_get_visible_traits(const planet_t *p)
+{
+    return p->traits_revealed ? p->traits : (p->traits & ~PLANET_TRAITS_HIDDEN);
+}
+
+int game_planet_get_traits_text(const planet_t *p, char *buf, size_t bufsize)
+{
+    uint16_t traits = game_planet_get_visible_traits(p);
+    int len = 0;
+    buf[0] = '\0';
+    for (int t = 0; t < PLANET_TRAIT_NUM; ++t) {
+        if (traits & PLANET_TRAIT_BIT(t)) {
+            const char *sep = (len > 0) ? ", " : "";
+            if ((len + strlen(sep) + strlen(game_str_tbl_planet_traits[t]) + 1) > bufsize) {
+                break;  /* lib_sprintf dies on truncation */
+            }
+            len += lib_sprintf(buf + len, bufsize - len, "%s%s", sep, game_str_tbl_planet_traits[t]);
+        }
+    }
+    return len;
+}
+
+void game_planet_add_trait(planet_t *p, planet_trait_t t)
+{
+    int pct = 0;
+    if (PLANET_HAS_TRAIT(p, t)) {
+        return;
+    }
+    p->traits |= PLANET_TRAIT_BIT(t);
+    switch (t) {
+        case PLANET_TRAIT_VOLCANIC: pct = -10; break;
+        case PLANET_TRAIT_HEAVY_GRAVITY: pct = -20; break;
+        case PLANET_TRAIT_LOW_GRAVITY: pct = 20; break;
+        default: break;
+    }
+    if (pct != 0) {
+        /* size changes are applied once, like the Fertile bonus at generation */
+        p->max_pop1 += (p->max_pop1 * pct) / 100;
+        p->max_pop2 += (p->max_pop2 * pct) / 100;
+        p->max_pop3 += (p->max_pop3 * pct) / 100;
+        SETMAX(p->max_pop1, 5);
+        SETMAX(p->max_pop2, 5);
+        SETMAX(p->max_pop3, 5);
+    }
+    if (t == PLANET_TRAIT_MAGNETIC_ANOMALY) {
+        p->battlebg = 0;    /* behaves like a nebula: no shields in battle, no planetary shield */
+    }
 }

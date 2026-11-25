@@ -85,6 +85,29 @@ typedef enum {
     FINISHED_NUM
 } planet_finished_t;
 
+/* PLN-01 planet traits, stored as a bitmask in planet_t.traits */
+typedef enum {
+    PLANET_TRAIT_VOLCANIC = 0,
+    PLANET_TRAIT_HEAVY_GRAVITY,
+    PLANET_TRAIT_LOW_GRAVITY,
+    PLANET_TRAIT_MINERAL_VEINS,
+    PLANET_TRAIT_UNUSUAL_BIOSPHERE,
+    PLANET_TRAIT_ANCIENT_RUINS,
+    PLANET_TRAIT_MAGNETIC_ANOMALY,
+    PLANET_TRAIT_UNSTABLE_GEOLOGY,
+    PLANET_TRAIT_TOXIC_OCEANS,
+    PLANET_TRAIT_TEMPERATE_POCKET,
+    PLANET_TRAIT_NATURAL_FORTRESS,
+    PLANET_TRAIT_DENSE_RINGS,
+    PLANET_TRAIT_CRYSTALLINE,
+    PLANET_TRAIT_NUM
+} planet_trait_t;
+
+#define PLANET_TRAIT_BIT(_t_)   (1u << (_t_))
+#define PLANET_HAS_TRAIT(_p_, _t_)  (((_p_)->traits & PLANET_TRAIT_BIT(_t_)) != 0)
+/* traits only shown after the planet has been colonized */
+#define PLANET_TRAITS_HIDDEN    (PLANET_TRAIT_BIT(PLANET_TRAIT_ANCIENT_RUINS) | PLANET_TRAIT_BIT(PLANET_TRAIT_UNSTABLE_GEOLOGY) | PLANET_TRAIT_BIT(PLANET_TRAIT_TOXIC_OCEANS))
+
 #define PLANET_NAME_LEN 12
 
 typedef struct planet_s {
@@ -139,6 +162,8 @@ typedef struct planet_s {
     bool unrest_reported;
     BOOLVEC_DECLARE(unrefuel, PLAYER_NUM);
     BOOLVEC_DECLARE(finished, FINISHED_NUM);
+    uint16_t traits;    /* PLANET_TRAIT_BIT bitmask */
+    bool traits_revealed;   /* hidden traits visible */
     /* remaining variables used only during game_turn_process */
     uint16_t inbound[PLAYER_NUM];
     uint16_t total_inbound[PLAYER_NUM];
@@ -158,6 +183,10 @@ extern bool game_planet_can_terraform(const struct game_s *g, const planet_t *p,
 extern void game_planet_update_home(struct game_s *g);
 extern const char *game_planet_get_finished_text(const struct game_s *g, const planet_t *p, planet_finished_t type, char *buf, size_t bufsize);
 extern int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, planet_slider_i_t si, char *buf, size_t bufsize);
+extern uint16_t game_planet_get_visible_traits(const planet_t *p);
+extern int game_planet_get_traits_text(const planet_t *p, char *buf, size_t bufsize);
+extern void game_planet_add_trait(planet_t *p, planet_trait_t t);
+extern bool game_planet_trait_allowed(const planet_t *p, planet_trait_t t); /* type and pair rules, in game_new.c */
 extern int game_planet_get_slider_text_eco(const struct game_s *g, const planet_t *p, bool flag_tenths, char *buf, size_t bufsize);
 
 #endif

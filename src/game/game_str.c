@@ -233,6 +233,11 @@ const char *game_str_tbl_sm_pspecial[PLANET_SPECIAL_NUM] = {
     "ULTRA POOR", "POOR", "", "ARTIFACTS", "RICH", "ULTRA RICH", "4$ TECH"
 };
 
+const char *game_str_tbl_planet_traits[PLANET_TRAIT_NUM] = {
+    "VOLCANIC", "HEAVY GRAVITY", "LOW GRAVITY", "MINERAL VEINS", "UNUSUAL BIOSPHERE", "ANCIENT RUINS", "MAGNETIC ANOMALY",
+    "UNSTABLE GEOLOGY", "TOXIC OCEANS", "TEMPERATE POCKET", "NATURAL FORTRESS", "DENSE RINGS", "CRYSTALLINE"
+};
+
 const char *game_str_sm_pop = "POP";
 const char *game_str_sm_max = "MAX";
 

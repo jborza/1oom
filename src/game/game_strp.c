@@ -115,6 +115,7 @@ static const struct strtbl_s {
     DEFSTRITEM(sm_accident),
     DEFSTRITEMTBL(tbl_sm_pgrowth),
     DEFSTRITEMTBL(tbl_sm_pspecial),
+    DEFSTRITEMTBL(tbl_planet_traits),
     DEFSTRITEM(sm_pop),
     DEFSTRITEM(sm_max),
     DEFSTRITEM(sm_hasreached),

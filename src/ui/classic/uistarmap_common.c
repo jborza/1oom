@@ -93,7 +93,17 @@ static void ui_starmap_draw_planetinfo_do(const struct game_s *g, player_id_t ap
                 int x, xp, max_pop = p->max_pop3;
                 lbxfont_select(0, 1, 0, 0);
                 if (p->special == PLANET_SPECIAL_NORMAL) {
+                    uint16_t vt = game_planet_get_visible_traits(p);
                     str = game_str_tbl_sm_pgrowth[p->growth];
+                    if ((p->growth == PLANET_GROWTH_NORMAL) && (vt != 0)) {
+                        /* panel has room for one trait; the starmap Traits text mode lists all */
+                        for (int t = 0; t < PLANET_TRAIT_NUM; ++t) {
+                            if (vt & PLANET_TRAIT_BIT(t)) {
+                                str = game_str_tbl_planet_traits[t];
+                                break;
+                            }
+                        }
+                    }
                 } else {
                     str = game_str_tbl_sm_pspecial[p->special];
                 }
@@ -515,6 +525,12 @@ void ui_starmap_draw_starmap(struct starmap_data_s *d)
                 }
                 lbxfont_print_str_center_limit(tx, ty, str, STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
                 done = true;
+            } else if (ui_data.starmap.star_text_type == UI_SM_STAR_TEXT_TRAITS) {
+                char tbuf[64];
+                if (game_planet_get_traits_text(p, tbuf, sizeof(tbuf)) > 0) {
+                    lbxfont_print_str_center_limit(tx, ty, tbuf, STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
+                    done = true;
+                }
             }
         }
         if (ui_data.starmap.star_text_type == UI_SM_STAR_TEXT_DISTANCE) {
@@ -529,8 +545,16 @@ void ui_starmap_draw_starmap(struct starmap_data_s *d)
                         || (pi == g->evn.planet_orion_i)
                         || (BOOLVEC_IS1(g->eto[d->api].contact, p->owner))
                         || (p->within_frange[d->api] == 1);
+            bool has_traits = explored && (game_planet_get_visible_traits(p) != 0);
             if (p->owner != PLAYER_NONE && do_print) {
-                lbxfont_print_str_center_limit(tx, ty, p->name, STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
+                if (has_traits) {
+                    lib_sprintf(str, sizeof(str), "%s*", p->name);
+                    lbxfont_print_str_center_limit(tx, ty, str, STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
+                } else {
+                    lbxfont_print_str_center_limit(tx, ty, p->name, STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
+                }
+            } else if (has_traits) {
+                lbxfont_print_str_center_limit(tx, ty, "*", STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);  /* trait marker */
             }
         }
     }

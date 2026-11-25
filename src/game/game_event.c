@@ -220,12 +220,15 @@ void game_event_new(struct game_s *g)
     }
     p = &(g->planet[planet]);
     type = GAME_EVENT_NONE;
+    if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_UNSTABLE_GEOLOGY) && BOOLVEC_IS0(g->evn.done, GAME_EVENT_QUAKE) && (rnd_1_n(GAME_EVENT_NUM / 2, &g->seed) == 1)) {
+        type = GAME_EVENT_QUAKE;
+    }
     for (int loops = 0; (loops < 5) && (type == GAME_EVENT_NONE); ++loops) {
         type = rnd_1_n(GAME_EVENT_NUM - 1, &g->seed);
         if (0
           || BOOLVEC_IS1(g->evn.done, type)
           || ((type == GAME_EVENT_REBELLION) && (!IS_HUMAN(g, player) || (g->evn.home[player] == planet)))
-          || ((type == GAME_EVENT_QUAKE) && (p->pop < 50))
+          || ((type == GAME_EVENT_QUAKE) && (p->pop < 50) && !PLANET_HAS_TRAIT(p, PLANET_TRAIT_UNSTABLE_GEOLOGY))
           || (((type == GAME_EVENT_CRYSTAL) || (type == GAME_EVENT_AMOEBA)) && (g->year < 200))
           || (((type == GAME_EVENT_CRYSTAL) || (type == GAME_EVENT_AMOEBA)) && (g->evn.crystal.exists || g->evn.amoeba.exists))
           || ((type == GAME_EVENT_DERELICT) && IS_HUMAN(g, player))
@@ -415,7 +418,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             empiretechorbit_t *e = &(g->eto[player]);
             if (g->evn.have_plague != 1) {
                 int v;
-                v = game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p->special);
+                v = game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
                 g->evn.plague_val -= v;
                 v = ((rnd_1_n(6, &g->seed) + 4) * p->pop) / 100;
                 SETMIN(v, p->pop);
@@ -482,6 +485,13 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         g->evn.have_quake = false;
         p->pop -= vp;
         p->factories -= vf;
+        if (1
+          && PLANET_HAS_TRAIT(p, PLANET_TRAIT_UNSTABLE_GEOLOGY)
+          && game_planet_trait_allowed(p, PLANET_TRAIT_VOLCANIC)
+          && (rnd_1_n(4, &g->seed) == 1)
+        ) {
+            game_planet_add_trait(p, PLANET_TRAIT_VOLCANIC);
+        }
         ns.subtype = IS_HUMAN(g, player) ? 0 : 4;
         ui_news(g, &ns);
         any_news = true;
@@ -494,7 +504,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         if ((g->evn.have_nova != 1) && (player != PLAYER_NONE)) {
             empiretechorbit_t *e = &(g->eto[player]);
             int v;
-            v = game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p->special);
+            v = game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
             g->evn.nova_val -= v;
             if (g->evn.nova_val <= 0) {
                 g->evn.have_nova = 3;

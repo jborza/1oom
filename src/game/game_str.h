@@ -100,6 +100,7 @@ extern const char *game_str_sm_unrest;
 extern const char *game_str_sm_accident;
 extern const char *game_str_tbl_sm_pgrowth[PLANET_GROWTH_NUM];
 extern const char *game_str_tbl_sm_pspecial[PLANET_SPECIAL_NUM];
+extern const char *game_str_tbl_planet_traits[PLANET_TRAIT_NUM];
 extern const char *game_str_sm_pop;
 extern const char *game_str_sm_max;
 extern const char *game_str_sm_hasreached;

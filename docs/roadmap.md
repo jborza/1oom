@@ -49,7 +49,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ID | Feature | Status | Notes |
 |---|---|---|---|
 | GAL-01 | Galaxy shapes | idea | Same star counts; new placement in `game_new.c`. |
-| PLN-01 | More planet traits | specced | [features/PLN-01-planet-traits.md](features/PLN-01-planet-traits.md) |
+| PLN-01 | More planet traits | building | [features/PLN-01-planet-traits.md](features/PLN-01-planet-traits.md) |
 | GAL-03 | Unique star systems | idea | Builds on PLN-01 traits. |
 | GAL-04 | Exploration anomalies | idea | |
 | EVT-01 | Additional random events | idea | `GAME_EVENT_TBL_NUM 20` table. |

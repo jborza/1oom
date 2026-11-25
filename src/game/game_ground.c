@@ -99,6 +99,17 @@ static void game_ground_resolve_init(struct game_s *g, struct ground_s *gr)
         }
     }
     gr->s[gr->flag_swap ? 0 : 1].force += 5;
+    {
+        const planet_t *p = &(g->planet[gr->planet_i]);
+        int d = gr->flag_swap ? 0 : 1;
+        if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_NATURAL_FORTRESS)) {
+            gr->s[d].force += 10;
+        }
+        if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_HEAVY_GRAVITY)) {
+            gr->s[1 - d].force -= 10;
+            SETMAX(gr->s[1 - d].force, 0);
+        }
+    }
     for (int i = 0; i < TECH_SPY_MAX; ++i) {
         gr->got[i].tech = 0;
         gr->got[i].field = 0;

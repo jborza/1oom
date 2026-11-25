@@ -241,6 +241,9 @@ void game_battle_prepare(struct battle_s *bt, int party_r, int party_l, uint8_t 
             bt->planet_side = (owner == party_l) ? SIDE_L : SIDE_R;
             bt->bases = p->missile_bases;
             game_parsed_from_planet(sp, g, p);
+            if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_NATURAL_FORTRESS)) {
+                sp->hp += sp->hp / 4;
+            }
             game_battle_item_add(bt, sp, SIDE_NONE/*planet*/);
         } else {
             bt->planet_side = SIDE_NONE;

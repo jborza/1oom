@@ -61,6 +61,7 @@ typedef enum {
     UI_SM_STAR_TEXT_DISTANCE,
     UI_SM_STAR_TEXT_ENVIRONMENT,
     UI_SM_STAR_TEXT_SPECIAL,
+    UI_SM_STAR_TEXT_TRAITS,
     UI_SM_STAR_TEXT_NUM,
 } ui_starmap_star_text_t;
 

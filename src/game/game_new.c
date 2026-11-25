@@ -1083,6 +1083,98 @@ static void game_generate_emperor_names(struct game_s *g, const uint8_t *namedat
 
 /* -------------------------------------------------------------------------- */
 
+/* PLN-01 planet traits */
+
+static bool game_generate_trait_ok(const planet_t *p, planet_trait_t t)
+{
+    planet_type_t ty = p->type;
+    switch (t) {
+        case PLANET_TRAIT_VOLCANIC:
+        case PLANET_TRAIT_UNSTABLE_GEOLOGY:
+            return (ty == PLANET_TYPE_INFERNO) || (ty == PLANET_TYPE_TOXIC) || (ty == PLANET_TYPE_BARREN) || (ty == PLANET_TYPE_DEAD);
+        case PLANET_TRAIT_HEAVY_GRAVITY:
+            return p->max_pop1 >= 60;
+        case PLANET_TRAIT_LOW_GRAVITY:
+            return p->max_pop1 <= 50;
+        case PLANET_TRAIT_MINERAL_VEINS:
+            return (ty == PLANET_TYPE_BARREN) || (ty == PLANET_TYPE_TUNDRA) || (ty == PLANET_TYPE_DEAD) || (ty == PLANET_TYPE_DESERT);
+        case PLANET_TRAIT_UNUSUAL_BIOSPHERE:
+            return (ty == PLANET_TYPE_OCEAN) || (ty == PLANET_TYPE_JUNGLE) || (ty == PLANET_TYPE_TERRAN) || (ty == PLANET_TYPE_ARID);
+        case PLANET_TRAIT_ANCIENT_RUINS:
+            return (ty >= PLANET_TYPE_MINIMAL) && (ty <= PLANET_TYPE_OCEAN) && (p->special != PLANET_SPECIAL_ARTIFACTS);
+        case PLANET_TRAIT_TOXIC_OCEANS:
+            return (ty == PLANET_TYPE_OCEAN) || (ty == PLANET_TYPE_TOXIC);
+        case PLANET_TRAIT_TEMPERATE_POCKET:
+            return p->growth == PLANET_GROWTH_HOSTILE;
+        case PLANET_TRAIT_DENSE_RINGS:
+            return p->rocks == PLANET_ROCKS_MANY;
+        case PLANET_TRAIT_CRYSTALLINE:
+            return (ty == PLANET_TYPE_BARREN) || (ty == PLANET_TYPE_RADIATED) || (ty == PLANET_TYPE_DEAD);
+        case PLANET_TRAIT_MAGNETIC_ANOMALY:
+        case PLANET_TRAIT_NATURAL_FORTRESS:
+        default:
+            return true;
+    }
+}
+
+static bool game_generate_trait_pair_ok(uint16_t traits, planet_trait_t t)
+{
+    static const uint8_t forbidden[][2] = {
+        { PLANET_TRAIT_VOLCANIC, PLANET_TRAIT_LOW_GRAVITY },
+        { PLANET_TRAIT_HEAVY_GRAVITY, PLANET_TRAIT_LOW_GRAVITY },
+        { PLANET_TRAIT_TEMPERATE_POCKET, PLANET_TRAIT_TOXIC_OCEANS },
+        { PLANET_TRAIT_UNUSUAL_BIOSPHERE, PLANET_TRAIT_TOXIC_OCEANS }
+    };
+    for (int i = 0; i < (int)(sizeof(forbidden) / sizeof(forbidden[0])); ++i) {
+        if (((t == forbidden[i][0]) && (traits & PLANET_TRAIT_BIT(forbidden[i][1])))
+          || ((t == forbidden[i][1]) && (traits & PLANET_TRAIT_BIT(forbidden[i][0])))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool game_planet_trait_allowed(const planet_t *p, planet_trait_t t)
+{
+    return game_generate_trait_ok(p, t) && game_generate_trait_pair_ok(p->traits, t);
+}
+
+static void game_generate_traits(struct game_s *g)
+{
+    /* Separate random stream so the vanilla rolls on g->seed are untouched.
+       The multiply and warm-up mix small seeds, which this 9-bit LFSR starts badly on. */
+    uint32_t seed = (g->galaxy_seed * 2654435761u) ^ 0x504c4e31;
+    if (!g->rules_planet_traits) {
+        return;
+    }
+    for (int w = 0; w < 8; ++w) {
+        rnd_0_nm1(2, &seed);
+    }
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        planet_t *p = &(g->planet[i]);
+        bool skip = (p->type == PLANET_TYPE_NOT_HABITABLE) || (i == g->evn.planet_orion_i);
+        for (player_id_t pl = PLAYER_0; pl < g->players; ++pl) {
+            skip |= (g->evn.home[pl] == i);
+        }
+        if (skip || (rnd_1_n(100, &seed) > 9)) {
+            continue;
+        }
+        for (int n = (rnd_1_n(4, &seed) == 1) ? 2 : 1; n > 0; --n) {
+            for (int loops = 0; loops < 30; ++loops) {
+                planet_trait_t t = rnd_0_nm1(PLANET_TRAIT_NUM, &seed);
+                if (!PLANET_HAS_TRAIT(p, t) && game_planet_trait_allowed(p, t)) {
+                    /* magnetic anomalies favor blue/neutron stars */
+                    if ((t == PLANET_TRAIT_MAGNETIC_ANOMALY) && (p->star_type != STAR_TYPE_BLUE) && (p->star_type != STAR_TYPE_NEUTRON) && (rnd_1_n(2, &seed) == 1)) {
+                        continue;
+                    }
+                    game_planet_add_trait(p, t);
+                    break;
+                }
+            }
+        }
+    }
+}
+
 int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_s *opt)
 {
     uint8_t researchflag[6 * 50];
@@ -1099,6 +1191,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
     g->players = opt->players;
     g->difficulty = opt->difficulty;
     g->galaxy_size = opt->galaxy_size;
+    g->rules_planet_traits = game_num_planet_traits;
     for (player_id_t i = PLAYER_0; i < g->players; ++i) {
         g->eto[i].race = opt->pdata[i].race;
         g->eto[i].banner = opt->pdata[i].banner;
@@ -1133,6 +1226,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
         log_message("Game: new game -new %u:0x%x:%u:0x%x:%u -nga %u\n", vo, vr, vb, g->galaxy_seed, va, g->ai_id);
     }
     game_generate_home_etc(g, opt);
+    game_generate_traits(g);
     game_generate_relation_etc(g);
     game_generate_research(g, researchflag);
     game_generate_misc(g);
