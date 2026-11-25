@@ -425,7 +425,7 @@ static void ui_battle_transition_to(int px, int py, int steps)
         gfx_aux_color_replace(&ui_data.aux.screen, 0, 1);
         gfx_aux_draw_frame_from(x, y, &ui_data.aux.screen, UI_SCREEN_W, 1);
         uiobj_finish_frame();
-        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / 3);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / (3 * ui_battle_speed));
     }
 #if 0
     /* test for scale up */
@@ -450,9 +450,9 @@ static void ui_battle_transition_to(int px, int py, int steps)
         gfx_aux_overlay(x, y, &ui_data.aux.screen, &aux2);
         gfx_aux_draw_frame_from(0, 0, &ui_data.aux.screen, UI_SCREEN_W);
         uiobj_finish_frame();
-        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / 3);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / (3 * ui_battle_speed));
     }
-    ui_delay_us_or_click(1000000);
+    ui_delay_us_or_click(1000000 / ui_battle_speed);
 #endif
 }
 
@@ -503,7 +503,7 @@ static void ui_battle_draw_beam_attack_do1(const struct battle_s *bt, int *fx, i
         /*53874*/
         ui_battle_draw_item(bt, attacker_i, b->sx * 32, b->sy * 24);
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
     /*538c4*/
     if (((btype == 1) || (w->numfire > 1)) && !(bt->s[SIDE_L].flag_auto && bt->s[SIDE_R].flag_auto)) {
@@ -540,7 +540,7 @@ static void ui_battle_draw_beam_attack_do1(const struct battle_s *bt, int *fx, i
             }
             ui_battle_draw_item(bt, attacker_i, b->sx * 32, b->sy * 24);
             uiobj_finish_frame();
-            ui_delay_ticks_or_click(1);
+            ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
         }
     }
     if (bt->s[SIDE_L].flag_auto && bt->s[SIDE_R].flag_auto) {
@@ -560,7 +560,7 @@ static void ui_battle_draw_beam_attack_do1(const struct battle_s *bt, int *fx, i
         }
         ui_battle_draw_item(bt, attacker_i, b->sx * 32, b->sy * 24);
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
 }
 
@@ -610,7 +610,7 @@ static void ui_battle_draw_beam_attack_do2(const struct battle_s *bt, int *fx, i
         /*5450f*/
         ui_battle_draw_item(bt, attacker_i, b->sx * 32, b->sy * 24);
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
     /*5455f*/
     for (int f = 0; f < 7; ++f) {
@@ -687,7 +687,7 @@ static void ui_battle_draw_beam_attack_do2(const struct battle_s *bt, int *fx, i
         /*54e1d*/
         ui_battle_draw_item(bt, attacker_i, b->sx * 32, b->sy * 24);
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
     /*54e6b*/
     if (bt->s[SIDE_L].flag_auto && bt->s[SIDE_R].flag_auto) {
@@ -729,7 +729,7 @@ static void ui_battle_draw_beam_attack_do2(const struct battle_s *bt, int *fx, i
             }
         }
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
 }
 
@@ -1203,7 +1203,7 @@ void ui_battle_draw_damage(const struct battle_s *bt, int target_i, int target_x
         lbxfont_select(2, 0xd, 0, 0);
         lbxfont_print_num_center(target_x_hit, target_y_hit - 2, damage, UI_SCREEN_W, ui_scale);
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
 }
 
@@ -1508,7 +1508,7 @@ void ui_battle_draw_pulsar(const struct battle_s *bt, int attacker_i, int ptype,
             }
         }
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
 }
 
@@ -1634,7 +1634,7 @@ void ui_battle_draw_retreat(const struct battle_s *bt)
         }
         gfx_aux_draw_frame_from_limit(x, y, &ui_data.aux.btemp, 0, 0, UI_VGA_W - 1, UI_VGA_H - 1, UI_SCREEN_W, ui_scale);
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
     for (int f = 0; f < 10; ++f) {
         int s, x1, y1;
@@ -1739,7 +1739,7 @@ void ui_battle_draw_technull(const struct battle_s *bt, int attacker_i, int targ
         util_math_go_line_dist(&x0, &y0, x1, y1, 4);
         gfx_aux_draw_frame_from_limit(x0 - 16, y0 - 12, &ui_data.aux.btemp, 0, 0, UI_VGA_W - 1, UI_VGA_H - 1, UI_SCREEN_W, ui_scale);
         uiobj_finish_frame();
-        ui_delay_ticks_or_click(1);
+        ui_delay_us_or_click(MOO_TICKS_TO_US(1) / ui_battle_speed);
     }
     lbxgfx_set_frame_0(gfx);
     for (int f = 0; f < 10; ++f) {

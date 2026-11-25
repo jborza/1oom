@@ -524,6 +524,7 @@ static void main_menu_make_options_misc_page(struct main_menu_data_s *d)
     menu_make_bool(menu_allocate_item(), "Skip Copy Protection", &ui_copyprotection_disabled, MOO_KEY_p);
     menu_make_bool(menu_allocate_item(), "News Orion Colonized", &game_num_news_orion, MOO_KEY_o);
     menu_make_bool(menu_allocate_item(), "UI Delay Enabled", &ui_delay_enabled, MOO_KEY_d);
+    menu_make_int(menu_allocate_item(), "Battle Speed", (uint32_t *)&ui_battle_speed, 1, 4, MOO_KEY_b);
     menu_make_bool(menu_allocate_item(), "Yearly Autosave", &game_opt_year_save_enabled, MOO_KEY_y);
     menu_make_int(menu_allocate_item(), "Autosaves Kept (0=all)", (uint32_t *)&game_opt_year_save_keep, 0, 99, MOO_KEY_k);
     menu_make_back(menu_allocate_item());

@@ -16,6 +16,7 @@
 static int64_t delay_start;
 
 bool ui_delay_enabled = true;
+int ui_battle_speed = 1;
 
 /* -------------------------------------------------------------------------- */
 

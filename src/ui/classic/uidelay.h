@@ -9,6 +9,7 @@
 #define MOO_TICKS_TO_US(_t_) (((_t_) * 5000000) / 91)
 
 extern bool ui_delay_enabled;
+extern int ui_battle_speed;   /* CBT-02: 1..4, divides battle animation delays */
 
 extern void ui_delay_prepare(void);
 /* returns true if exit by click */
