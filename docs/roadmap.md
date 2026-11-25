@@ -3,7 +3,7 @@
 Order and status of every feature in [feature-wishlist.md](feature-wishlist.md).
 Each feature gets a file in [features/](features/) (from [_template.md](features/_template.md)) once planning on it starts.
 
-**Statuses:** `idea` (only in wishlist) → `options` (file drafted, waiting for your picks) → `decided` (picks made) → `specced` (spec approved, ready to code) → `building` → `done`.
+**Statuses:** `exists?` (1oom already has something similar; confirm the gap first), `idea` (only in wishlist) → `options` (file drafted, waiting for your picks) → `decided` (picks made) → `specced` (spec approved, ready to code) → `building` → `done`.
 
 No code is written for a feature before it is `specced`.
 
@@ -33,14 +33,14 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | UI-08 | Auto-save history | done | |
 | UI-09 | Custom game presets | done | |
 | CBT-02 | Battle speed controls | done | |
-| UI-02 | Planet management dashboard | idea | |
-| UI-03 | Fleet management dashboard | idea | |
+| UI-02 | Planet management dashboard | exists? | 1oom has a Planets screen (`ui/classic/uiplanets.c`); check what is missing before building. |
+| UI-03 | Fleet management dashboard | exists? | 1oom has a Fleets screen (`ui/classic/uifleet.c`); check what is missing. |
 | UI-04 | Research comparison | idea | |
-| UI-05 | Colony notifications | idea | |
+| UI-05 | Colony notifications | exists? | 1oom has message filters (UI Options → Addons → Message Filter, `msg_filter_*`). |
 | UI-01 | Improved galaxy map | idea | |
 | UI-10 | Game statistics | idea | Needs per-turn history storage; may share with UI-06. |
 | UI-06 | Turn history | idea | |
-| UI-07 | Undo planned orders | idea | |
+| UI-07 | Undo planned orders | exists? | 1oom saves an Undo slot before each turn (`undo`, load slot 8); finer-grained undo would be new. |
 | CBT-03 | Combat statistics | idea | |
 | ECO-02 | Production presets | idea | |
 
