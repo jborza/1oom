@@ -1,6 +1,6 @@
 # PLN-01 — More planet traits
 
-**Status:** options
+**Status:** decided — spec drafted, awaiting approval
 **Wishlist:** Extend existing planet characteristics.
 **Depends on:** ADR-0001 (rules switch, save format)
 
@@ -33,71 +33,154 @@ Constraints that shape any design:
 ## 2. Options
 
 ### Data model
-- [ ] A — New `traits` bitfield on `planet_t` (multiple traits per planet; `special` unchanged; save format change).
+- [x] A — New `traits` bitfield on `planet_t` (multiple traits per planet; `special` unchanged; save format change).
 - [ ] B — Single new `trait` enum field (at most one trait; save format change).
 - [ ] C — No new field; reinterpret existing values only (very limited).
 
 ### Which traits? (pick any; edit numbers freely)
 Production / economy
-- [ ] Volcanic — +25% industry, −10% max pop
-- [ ] Heavy gravity — −1 ground combat for non-heavy-G races; +industry? (Ties into race gravity, which 1oom may not model — to check.)
-- [ ] Low gravity — +max pop, −industry
-- [ ] Mineral veins — factory cost −25%
+- [x] Volcanic — +25% industry, −10% max pop
+- [x] Heavy gravity — −1 ground combat for non-heavy-G races; +industry? (Ties into race gravity, which 1oom may not model — to check.)
+- [x] Low gravity — +max pop, −industry
+- [x] Mineral veins — factory cost −25%
 
 Research
-- [ ] Unusual biosphere — +research on that planet
-- [ ] Ancient ruins site — one-time tech on first colonization (overlaps Artifacts and EVT-03)
-- [ ] Magnetic anomaly — +research, ships built here get −1 shield? (pick a drawback)
+- [x] Unusual biosphere — +research on that planet
+- [x] Ancient ruins site — one-time tech on first colonization (overlaps Artifacts and EVT-03)
+- [x] Magnetic anomaly — +research, ships built here get −1 shield? (pick a drawback)
 
 Population / environment
-- [ ] Unstable geology — occasional quake event (−pop / −factories)
-- [ ] Toxic oceans — terraforming one step less effective
-- [ ] Temperate pocket — counts one growth level better until terraformed
+- [x] Unstable geology — occasional quake event (−pop / −factories)
+- [x] Toxic oceans — terraforming one step less effective
+- [x] Temperate pocket — counts one growth level better until terraformed
 
 Defense
-- [ ] Natural fortress — +missile base strength / ground defense
-- [ ] Dense rings — enemy ships −1 initiative in orbit (combat change)
+- [x] Natural fortress — +missile base strength / ground defense
+- [x] Dense rings — enemy ships −1 initiative in orbit (combat change)
 
 Race-flavored
-- [ ] Crystalline deposits — bonus industry; double for Silicoids
+- [x] Crystalline deposits — bonus industry; double for Silicoids
 - [ ] (add your own)
 
 ### How many per planet?
 - [ ] At most 1
 - [ ] Up to 2
-- [ ] Up to 2, and some pairs are forbidden (e.g. Volcanic + Low gravity)
+- [x] Up to 2, and some pairs are forbidden (e.g. Volcanic + Low gravity)
 
 ### How common?
-- [ ] Rare — ~10% of habitable planets
+- [x] Rare — ~10% of habitable planets
 - [ ] Common — ~25%
 - [ ] Configurable in Rules screen
 
 ### Where do they appear?
-- [ ] Tied to type/star color (e.g. Volcanic only on Inferno/Toxic/Barren, around red stars)
+- [x] Tied to type/star color (e.g. Volcanic only on Inferno/Toxic/Barren, around red stars)
 - [ ] Anywhere habitable
 
 ### When are traits visible?
 - [ ] With the rest of the planet data (on exploration)
-- [ ] Some traits only after colonization (a surprise; overlaps with GAL-04 anomalies)
+- [x] Some traits only after colonization (a surprise; overlaps with GAL-04 anomalies)
 
 ### Can traits change during the game?
 - [ ] No, fixed at galaxy generation
-- [ ] Yes, events can add or remove them (e.g. quake, terraforming removes Toxic oceans)
+- [x] Yes, events can add or remove them (e.g. quake, terraforming removes Toxic oceans)
 
 ### How does the AI handle them?
-- [ ] AI colony scoring counts trait value (`game_ai_classic.c:1929` area)
+- [x] AI colony scoring counts trait value (`game_ai_classic.c:1929` area)
 - [ ] AI ignores traits at first (simpler; the human gets an edge)
 
 ### How are they shown?
 - [ ] Text line on planet screens only
-- [ ] Text, plus a small icon on the galaxy map
+- [x] Text, plus a small icon on the galaxy map
 - [ ] New planet art (needs graphics work)
 
 ## 3. Spec
 
-_After decisions._
+All numbers are **proposed starting values**. Edit them here before approving. Lines marked **⚑** are places where I had to fill a gap in your picks; check those first.
+
+### 3.1 Data
+
+New fields on `planet_t` (`game_planet.h`):
+
+```c
+uint16_t traits;          /* bitmask of planet_trait_t */
+bool     traits_revealed; /* hidden traits become visible (see 3.4) */
+```
+
+`planet_trait_t` (13 values, one bit each): `VOLCANIC, HEAVY_GRAVITY, LOW_GRAVITY, MINERAL_VEINS, UNUSUAL_BIOSPHERE, ANCIENT_RUINS, MAGNETIC_ANOMALY, UNSTABLE_GEOLOGY, TOXIC_OCEANS, TEMPERATE_POCKET, NATURAL_FORTRESS, DENSE_RINGS, CRYSTALLINE`.
+
+`special` (Rich/Poor/Artifacts/Orion) is unchanged, and traits stack with it.
+
+### 3.2 The traits
+
+Columns: effect, where it can appear, hidden until colonized.
+
+| Trait | Effect | Appears on | Hidden |
+|---|---|---|---|
+| Volcanic | +25% production, −10% max pop | Inferno, Toxic, Barren, Dead | no |
+| Heavy gravity ⚑ | +20% production, −20% max pop, invading troops −10 ground force. MOO1 races have no gravity preference, so this applies to everyone. | Any habitable, size ≥ 60 | no |
+| Low gravity | +20% max pop, −20% production | Any habitable, size ≤ 50 | no |
+| Mineral veins | Factory cost −25% | Barren, Tundra, Dead, Desert | no |
+| Unusual biosphere | +50% research | Ocean, Jungle, Terran, Arid | no |
+| Ancient ruins | One free tech for the first player to colonize (same reward as Artifacts on first landing, `game_turn.c:943`); the trait is then removed | Minimal … Ocean | **yes** |
+| Magnetic anomaly ⚑ | +50% research; planetary shield costs double. A per-ship drawback is impossible because designs are empire-wide. | Any, more often around neutron/blue stars | no |
+| Unstable geology | Earthquake event (`GAME_EVENT_QUAKE`) can target this planet even when pop ≥ 50; 3× normal quake weight | Inferno, Volcanic-compatible types | **yes** |
+| Toxic oceans | Terraforming adds half the normal max pop (`game_turn.c:278-288`) | Ocean, Toxic | **yes** |
+| Temperate pocket | Growth counts one level better (Hostile → Normal) until the planet is terraformed to that level anyway | Hostile types (Radiated … Dead) | no |
+| Natural fortress | Defender +10 ground force; missile bases +25% hit points | Any habitable | no |
+| Dense rings ⚑ | Enemy ships in combat at this planet −1 initiative. This needs battle-code work (`game_battle.c`), so it could be split out to ship later. | Any, planets with `rocks = MANY` | no |
+| Crystalline | +25% production; Silicoids get +50% | Barren, Radiated, Dead | no |
+
+"Production" means the same value that Rich/Poor multiply (`game_adjust_prod_by_special`, `game_misc.c:633`). Trait multipliers apply after the special. "Research" applies in `game_get_tech_prod` (`game_misc.c:719`) after Artifacts/Orion.
+
+### 3.3 Generation
+
+- About 10% of habitable planets get traits. Of those, 1 in 4 gets a second trait.
+- **Forbidden pairs:** Volcanic + Low gravity, Heavy gravity + Low gravity, Temperate pocket + Toxic oceans, Unusual biosphere + Toxic oceans.
+- Homeworlds and Orion never get traits.
+- **Seed safety:** traits are rolled in a separate pass after the whole vanilla galaxy is built, from a seed derived from the galaxy seed. With traits off, galaxies are identical to vanilla.
+
+### 3.4 Visibility
+
+- Non-hidden traits show to any player who has explored the planet, like the rest of its data.
+- Hidden traits (Ancient ruins, Unstable geology, Toxic oceans) show only after someone colonizes the planet ⚑. From then on, every player who has explored it sees them. One `traits_revealed` flag; no per-player tracking.
+- AI colony scoring only uses traits the AI could see, so it gets no cheating.
+
+### 3.5 Traits changing during the game
+
+- Ancient ruins: removed once looted.
+- Toxic oceans: removed when the planet reaches Gaia ⚑.
+- Temperate pocket: removed (no longer matters) when terraforming brings growth to Normal or better.
+- Earthquake on an Unstable-geology planet: 1 in 4 chance it also adds Volcanic, if that is allowed ⚑.
+- Environment event (`GAME_EVENT_ENVIRO`): 1 in 3 chance to add Temperate pocket to a hostile planet ⚑.
+
+### 3.6 AI
+
+The colony score near `game_ai_classic.c:1929` gets a bonus or penalty per visible trait, using the same scale as Rich and Artifacts: Ancient ruins like Artifacts; Volcanic, Crystalline and Mineral veins like half of Rich; Low gravity and Toxic oceans as a small penalty.
+
+### 3.7 UI
+
+- **Planet panel** (`ui/classic/uistarmap_common.c`, `uiplanets.c`, cmdline `uiplanet.c`): one text line listing the traits, e.g. `Volcanic, Mineral veins`.
+- **Galaxy map** (`ui/classic/uigmap.c`): a small marker dot next to planets with traits the player can see. This needs one tiny new graphic, or a palette-drawn pixel mark.
+- New strings go in `game_str.c` next to `game_str_tbl_sm_pspecial`.
+
+### 3.8 Rules switch and saves
+
+- Enabled by a Rules-screen option (`rules_planet_traits`, default **off**), following ADR-0001. If ADR-0001 says rules are stored per game, the option is fixed when the game is created.
+- Save format: `GAME_SAVE_VERSION` 0 → 1, `traits` and `traits_revealed` encoded in `game_save_encode_planet` (`game_save.c:78`), with a `1oom_saveconv` converter (old saves load with no traits).
+- MOO1.3 export: traits are dropped (behavior per ADR-0001).
+
+### 3.9 Acceptance tests
+
+1. Traits off: the same seed produces a byte-identical galaxy to vanilla for all four galaxy sizes.
+2. Traits on: over 100 generated galaxies, 8–12% of habitable planets have traits; no forbidden pair ever appears; homeworlds and Orion have none.
+3. A Volcanic Rich planet produces vanilla Rich production × 1.25.
+4. Hidden traits are not shown before colonization, and are shown afterward to every player who explored the planet.
+5. Colonizing an Ancient-ruins planet grants one tech and removes the trait.
+6. Save/load round trip keeps traits; a version-0 save loads with no traits.
+7. AI-vs-AI runs (AI-08) with traits on finish without crashes, and the AI colonizes trait planets at least as often as comparable plain planets.
 
 ## 4. Open questions
 
-- Does 1oom model race gravity preferences? (MOO1 races have none, but the Heavy gravity trait assumes it.)
-- Should traits interact with existing Rich/Poor, e.g. Mineral veins + Ultra Rich stacking?
+- ⚑ items above: Heavy gravity without race gravity, the Magnetic anomaly drawback, Dense rings combat scope, hidden-trait visibility, and the event add/remove rules.
+- Should Dense rings ship in a second step, after the battle-code work?
+- ADR-0001 is still undecided; 3.8 assumes a per-feature toggle.
