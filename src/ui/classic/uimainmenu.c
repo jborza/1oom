@@ -134,6 +134,7 @@ typedef enum {
     MAIN_MENU_PAGE_MAIN,
     MAIN_MENU_PAGE_GAME,
     MAIN_MENU_PAGE_GAME_CUSTOM,
+    MAIN_MENU_PAGE_GAME_AUTOSAVE,
     MAIN_MENU_PAGE_GAME_CUSTOM_GALAXY,
     MAIN_MENU_PAGE_GAME_CUSTOM_HOMEWORLDS,
     MAIN_MENU_PAGE_OPTIONS,
@@ -341,12 +342,41 @@ static void main_menu_make_main_page(struct main_menu_data_s *d)
     menu_make_action(menu_allocate_item(), "Quit to OS", MAIN_MENU_ACT_QUIT_GAME, MOO_KEY_q);
 }
 
+/* UI-08: yearly autosaves, newest first */
+#define MM_AUTOSAVE_MAX 50
+static int mm_autosave_years[MM_AUTOSAVE_MAX];
+static int mm_autosave_num = 0;
+static uint32_t mm_autosave_sel = 0;
+static char mm_autosave_buf[16];
+
+static const char *mm_get_autosave_value(uint32_t i)
+{
+    lib_sprintf(mm_autosave_buf, sizeof(mm_autosave_buf), "Year %i", mm_autosave_years[i]);
+    return mm_autosave_buf;
+}
+
+static bool main_menu_have_autosave(void)
+{
+    return mm_autosave_num > 0; /* scanned when the Game page is built, not per frame */
+}
+
+static void main_menu_make_game_autosave_page(struct main_menu_data_s *d)
+{
+    d->set_item_dimensions = mm_game_set_item_dimensions;
+    mm_autosave_sel = 0;
+    menu_make_enum(menu_allocate_item(), "Year", mm_get_autosave_value, &mm_autosave_sel, 0, mm_autosave_num - 1, MOO_KEY_y);
+    menu_make_action(menu_allocate_item(), "Load", MAIN_MENU_ACT_LOAD_AUTOSAVE, MOO_KEY_l);
+    menu_make_back(menu_allocate_item());
+}
+
 static void main_menu_make_game_page(struct main_menu_data_s *d)
 {
     d->set_item_dimensions = mm_game_set_item_dimensions;
+    mm_autosave_num = game_save_find_years(mm_autosave_years, MM_AUTOSAVE_MAX);
     menu_make_action(menu_allocate_item(), "Tutor", MAIN_MENU_ACT_TUTOR, MOO_KEY_t);
     menu_make_action_conditional(menu_allocate_item(), "Continue", MAIN_MENU_ACT_CONTINUE_GAME, main_menu_have_save_continue, MOO_KEY_c);
     menu_make_action_conditional(menu_allocate_item(), "Load Game", MAIN_MENU_ACT_LOAD_GAME, main_menu_have_save_any, MOO_KEY_l);
+    menu_make_page_conditional(menu_allocate_item(), "Load Autosave", MAIN_MENU_PAGE_GAME_AUTOSAVE, main_menu_have_autosave, MOO_KEY_a);
     menu_make_action(menu_allocate_item(), "Load Game MOO", MAIN_MENU_ACT_LOAD_GAME_MOO13, MOO_KEY_m);
     menu_make_action(menu_allocate_item(), "New Game", MAIN_MENU_ACT_NEW_GAME, MOO_KEY_n);
     menu_make_page(menu_allocate_item(), "Custom Game", MAIN_MENU_PAGE_GAME_CUSTOM, MOO_KEY_u);
@@ -464,6 +494,8 @@ static void main_menu_make_options_misc_page(struct main_menu_data_s *d)
     menu_make_bool(menu_allocate_item(), "Skip Copy Protection", &ui_copyprotection_disabled, MOO_KEY_p);
     menu_make_bool(menu_allocate_item(), "News Orion Colonized", &game_num_news_orion, MOO_KEY_o);
     menu_make_bool(menu_allocate_item(), "UI Delay Enabled", &ui_delay_enabled, MOO_KEY_d);
+    menu_make_bool(menu_allocate_item(), "Yearly Autosave", &game_opt_year_save_enabled, MOO_KEY_y);
+    menu_make_int(menu_allocate_item(), "Autosaves Kept (0=all)", (uint32_t *)&game_opt_year_save_keep, 0, 99, MOO_KEY_k);
     menu_make_back(menu_allocate_item());
 }
 
@@ -597,6 +629,9 @@ static struct main_menu_page_s mm_pages[MAIN_MENU_PAGE_NUM] = {
     },
     {
         main_menu_make_game_custom_page,
+    },
+    {
+        main_menu_make_game_autosave_page,
     },
     {
         main_menu_make_game_custom_galaxy_page,
@@ -928,6 +963,11 @@ main_menu_action_t ui_main_menu(struct game_new_options_s *newopts, struct game_
                     }
                     ui_draw_finish_mode = 1;
                 }
+                break;
+            case MAIN_MENU_ACT_LOAD_AUTOSAVE:
+                *load_game_i_ptr = mm_autosave_years[mm_autosave_sel];
+                ret = MAIN_MENU_ACT_LOAD_GAME;  /* game.c loads years >= 2300 */
+                flag_done = true;
                 break;
             case MAIN_MENU_ACT_LOAD_GAME_MOO13:
                 {

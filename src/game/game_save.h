@@ -23,6 +23,8 @@ struct game_s;
 extern int game_save_do_load_fname(const char *filename, char *savename, struct game_s *g);
 extern int game_save_do_save_fname(const char *filename, const char *savename, const struct game_s *g, uint32_t version);
 extern int game_save_do_load_i(int savei/*0..NUM_ALL_SAVES-1*/, struct game_s *g);
+extern void game_save_delete_year(int year);
+extern int game_save_find_years(int *years, int max);
 extern int game_save_do_save_i(int savei/*0..NUM_ALL_SAVES-1*/, const char *savename, const struct game_s *g);
 extern int game_save_do_load_year(int year, char *savename, struct game_s *g);
 extern int game_save_do_save_year(const char *savename, const struct game_s *g);

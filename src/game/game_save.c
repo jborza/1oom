@@ -1088,6 +1088,32 @@ int game_save_do_load_year(int year, char *savename, struct game_s *g)
     return res;
 }
 
+void game_save_delete_year(int year)
+{
+    char filename[FSDEV_PATH_MAX];
+    if (year >= YEAR_BASE) {
+        game_save_get_year_fname(filename, sizeof(filename), year);
+        remove(filename);   /* missing file is fine */
+    }
+}
+
+int game_save_find_years(int *years, int max)
+{
+    /* newest first; yearly saves are 1oom_save_YEAR.bin in the user directory */
+    char filename[FSDEV_PATH_MAX];
+    int n = 0;
+    for (int year = YEAR_BASE + 999; (year >= YEAR_BASE) && (n < max); --year) {
+        FILE *fd;
+        game_save_get_year_fname(filename, sizeof(filename), year);
+        fd = fopen(filename, "rb");
+        if (fd) {
+            fclose(fd);
+            years[n++] = year;
+        }
+    }
+    return n;
+}
+
 int game_save_do_save_year(const char *savename, const struct game_s *g)
 {
     int res;

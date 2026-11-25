@@ -38,7 +38,8 @@ typedef enum {
     MAIN_MENU_ACT_LOAD_GAME_MOO13,
     MAIN_MENU_ACT_CONTINUE_GAME,
     MAIN_MENU_ACT_QUIT_GAME,
-    MAIN_MENU_ACT_TUTOR
+    MAIN_MENU_ACT_TUTOR,
+    MAIN_MENU_ACT_LOAD_AUTOSAVE /* classic UI internal; returned as LOAD_GAME with a year */
 } main_menu_action_t;
 
 struct game_new_options_s;

@@ -37,7 +37,8 @@ static bool game_opt_continue = false;
 static int game_opt_load_game = 0;
 static const char *game_opt_load_fname = 0;
 static bool game_opt_undo_enabled = true;
-static bool game_opt_year_save_enabled = false;
+bool game_opt_year_save_enabled = false;
+int game_opt_year_save_keep = 0;    /* UI-08: 0 = keep all yearly saves */
 static bool game_opt_init_save_enabled = true;
 static bool game_opt_next_turn = false;
 static bool game_opt_save_quit = false;
@@ -611,6 +612,7 @@ static bool game_cfg_check_isai_value(void *val)
 const struct cfg_items_s game_cfg_items[] = {
     CFG_ITEM_BOOL("undo", &game_opt_undo_enabled),
     CFG_ITEM_BOOL("yearsave", &game_opt_year_save_enabled),
+    CFG_ITEM_INT("yearsave_keep", &game_opt_year_save_keep, NULL),
     CFG_ITEM_BOOL("initsave", &game_opt_init_save_enabled),
     CFG_ITEM_BOOL("skipintro", &game_opt_skip_intro_always),
     CFG_ITEM_BOOL("skiprandomnews", &game_opt_skip_random_news),
@@ -893,8 +895,13 @@ int main_do(void)
                         if (game_opt_undo_enabled && game_save_do_save_i(GAME_SAVE_I_UNDO, "Undo", &game)) {
                             log_error("Game: could create undo save\n");
                         }
-                        if (game_opt_year_save_enabled && game_save_do_save_year(NULL, &game)) {
-                            log_error("Game: could create year save\n");
+                        if (game_opt_year_save_enabled) {
+                            if (game_save_do_save_year(NULL, &game)) {
+                                log_error("Game: could create year save\n");
+                            } else if (game_opt_year_save_keep > 0) {
+                                /* shortcut: removes only the save exactly KEEP years back; older leftovers from toggling stay */
+                                game_save_delete_year(game.year + YEAR_BASE - game_opt_year_save_keep);
+                            }
                         }
                         break;
                 }
