@@ -12,7 +12,9 @@
 #include "game_save.h"
 #include "bits.h"
 #include "game.h"
+#include "game_ai.h"
 #include "game_aux.h"
+#include "game_new.h"
 #include "game_endecode.h"
 #include "lib.h"
 #include "log.h"
@@ -1086,6 +1088,55 @@ int game_save_do_load_year(int year, char *savename, struct game_s *g)
     game_save_get_year_fname(filename, g->gaux->savenamebuflen, year);
     res = game_save_do_load_do(filename, g, -1, savename);
     return res;
+}
+
+/* UI-09: custom game presets stored as raw option structs.
+   shortcut: binary layout is tied to this build's struct; a changed struct makes old presets load as garbage-checked defaults */
+static void game_save_get_preset_fname(char *buf, int buflen, int i)
+{
+    char namebuf[32];
+    lib_sprintf(namebuf, sizeof(namebuf), "1oom_preset%i.bin", i + 1);
+    util_concat_buf(buf, buflen, os_get_path_user(), FSDEV_DIR_SEP_STR, namebuf, NULL);
+}
+
+bool game_save_custom_preset(int i, const struct game_new_options_s *go)
+{
+    char filename[FSDEV_PATH_MAX];
+    FILE *fd;
+    bool ok;
+    uint32_t size = sizeof(*go);
+    os_make_path_user();
+    game_save_get_preset_fname(filename, sizeof(filename), i);
+    fd = fopen(filename, "wb");
+    if (!fd) {
+        return false;
+    }
+    ok = (fwrite(&size, sizeof(size), 1, fd) == 1) && (fwrite(go, sizeof(*go), 1, fd) == 1);
+    fclose(fd);
+    return ok;
+}
+
+bool game_load_custom_preset(int i, struct game_new_options_s *go)
+{
+    char filename[FSDEV_PATH_MAX];
+    struct game_new_options_s tmp;
+    FILE *fd;
+    bool ok;
+    uint32_t size = 0;
+    game_save_get_preset_fname(filename, sizeof(filename), i);
+    fd = fopen(filename, "rb");
+    if (!fd) {
+        return false;
+    }
+    ok = (fread(&size, sizeof(size), 1, fd) == 1) && (size == sizeof(tmp)) && (fread(&tmp, sizeof(tmp), 1, fd) == 1);
+    fclose(fd);
+    /* validate like the config checks do before using it */
+    ok = ok && (tmp.players >= 2) && (tmp.players <= PLAYER_NUM) && (tmp.galaxy_size <= GALAXY_SIZE_HUGE)
+            && (tmp.difficulty < DIFFICULTY_NUM) && (tmp.ai_id < GAME_AI_NUM);
+    if (ok) {
+        *go = tmp;
+    }
+    return ok;
 }
 
 void game_save_delete_year(int year)

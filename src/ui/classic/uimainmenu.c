@@ -384,6 +384,33 @@ static void main_menu_make_game_page(struct main_menu_data_s *d)
     menu_make_back(menu_allocate_item());
 }
 
+/* UI-09: custom game presets */
+#define MM_PRESET_NUM 3
+static uint32_t mm_preset_sel = 0;
+static char mm_preset_buf[8];
+
+static const char *mm_get_preset_value(uint32_t i)
+{
+    lib_sprintf(mm_preset_buf, sizeof(mm_preset_buf), "%u", (unsigned)(i + 1));
+    return mm_preset_buf;
+}
+
+static bool mm_save_preset(void)
+{
+    if (!game_save_custom_preset(mm_preset_sel, &game_opt_custom)) {
+        log_warning("Preset: could not save preset %u\n", (unsigned)(mm_preset_sel + 1));
+    }
+    return true;
+}
+
+static bool mm_load_preset(void)
+{
+    if (!game_load_custom_preset(mm_preset_sel, &game_opt_custom)) {
+        log_warning("Preset: no valid preset %u\n", (unsigned)(mm_preset_sel + 1));
+    }
+    return true;
+}
+
 static void main_menu_make_game_custom_page(struct main_menu_data_s *d)
 {
     d->set_item_dimensions = mm_custom_set_item_dimensions;
@@ -391,6 +418,9 @@ static void main_menu_make_game_custom_page(struct main_menu_data_s *d)
     menu_make_enum(menu_allocate_item(), "AI ID", mm_get_custom_ai_id_value, &game_opt_custom.ai_id, 0, GAME_AI_NUM - 1, MOO_KEY_a);
     menu_make_page(menu_allocate_item(), "Galaxy", MAIN_MENU_PAGE_GAME_CUSTOM_GALAXY, MOO_KEY_g);
     menu_make_page(menu_allocate_item(), "Homeworlds", MAIN_MENU_PAGE_GAME_CUSTOM_HOMEWORLDS, MOO_KEY_h);
+    menu_make_enum(menu_allocate_item(), "Preset", mm_get_preset_value, &mm_preset_sel, 0, MM_PRESET_NUM - 1, MOO_KEY_p);
+    menu_make_func(menu_allocate_item(), "Save Preset", mm_save_preset, MOO_KEY_v);
+    menu_make_func(menu_allocate_item(), "Load Preset", mm_load_preset, MOO_KEY_o);
     menu_make_back(menu_allocate_item());
     menu_make_action(menu_allocate_item(), "Next", MAIN_MENU_ACT_CUSTOM_GAME, MOO_KEY_n);
 }

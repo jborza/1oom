@@ -31,7 +31,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ID | Feature | Status | Notes |
 |---|---|---|---|
 | UI-08 | Auto-save history | done | |
-| UI-09 | Custom game presets | idea | |
+| UI-09 | Custom game presets | done | |
 | CBT-02 | Battle speed controls | idea | |
 | UI-02 | Planet management dashboard | idea | |
 | UI-03 | Fleet management dashboard | idea | |
