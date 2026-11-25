@@ -1,6 +1,6 @@
 # PLN-01 — More planet traits
 
-**Status:** decided — spec drafted, awaiting approval
+**Status:** specced
 **Wishlist:** Extend existing planet characteristics.
 **Depends on:** ADR-0001 (rules switch, save format)
 

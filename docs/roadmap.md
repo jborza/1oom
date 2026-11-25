@@ -23,7 +23,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 
 | ID | Feature | Status | Notes |
 |---|---|---|---|
-| ADR-0001 | Rulesets and save compatibility | options | [decisions/0001-rulesets-and-saves.md](decisions/0001-rulesets-and-saves.md) |
+| ADR-0001 | Rulesets and save compatibility | decided | [decisions/0001-rulesets-and-saves.md](decisions/0001-rulesets-and-saves.md) |
 | AI-08 | AI-vs-AI simulation | idea | Needed early as the balance/regression harness for everything after. |
 
 ## Phase 1 — Quality of life (no rule changes)
@@ -49,7 +49,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ID | Feature | Status | Notes |
 |---|---|---|---|
 | GAL-01 | Galaxy shapes | idea | Same star counts; new placement in `game_new.c`. |
-| PLN-01 | More planet traits | decided | [features/PLN-01-planet-traits.md](features/PLN-01-planet-traits.md) |
+| PLN-01 | More planet traits | specced | [features/PLN-01-planet-traits.md](features/PLN-01-planet-traits.md) |
 | GAL-03 | Unique star systems | idea | Builds on PLN-01 traits. |
 | GAL-04 | Exploration anomalies | idea | |
 | EVT-01 | Additional random events | idea | `GAME_EVENT_TBL_NUM 20` table. |
@@ -79,7 +79,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 
 | ID | Feature | Status | Notes |
 |---|---|---|---|
-| DIP-* | Diplomacy features | idea | Diplomatic personalities is **high priority**. |
+| DIP-* | Diplomacy features (incl. DIP-07 joint wars, DIP-08 tech embargoes) | idea | Diplomatic personalities is **high priority**. |
 | ESP-* | Espionage features | idea | |
 | AI-01..04, 07, 09 | AI personalities, adaptive AI, difficulty, external interface | idea | |
 | ECO-03 | Empire-wide policies | idea | |
@@ -87,8 +87,11 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | SHP-04 | Fleet commanders | idea | |
 | EVT-03..06 | Ancient ruins, rogue AI, pirates, precursors | idea | Pirate enclaves is **high priority**. |
 | UI-11..13 | Achievements, scenarios, challenge modes | idea | |
+| RAC-01 | Racial techs and ships | idea | |
+| RAC-02 | Racial events | idea | |
 
-## Unresolved scope (from the wishlist)
+## Scope changes
 
-- Races and empire identity (section 8): nothing selected yet.
-- Joint wars, technology embargoes, territorial agreements, multi-turn events: undecided.
+Resolved 2026-11-25 (see [decisions/quick-decisions.md](decisions/quick-decisions.md)):
+- Races: RAC-01 racial techs/ships and RAC-02 racial events added (Phase 4).
+- Joint wars (DIP-07) and tech embargoes (DIP-08) added (Phase 4); territorial agreements and multi-turn events rejected.

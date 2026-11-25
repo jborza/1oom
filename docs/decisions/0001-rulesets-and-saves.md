@@ -1,6 +1,6 @@
 # ADR-0001 — Rulesets and save compatibility
 
-**Status:** options
+**Status:** decided (see quick-decisions.md)
 **Blocks:** every feature that changes game rules or saved data.
 
 ## 1. How it works today

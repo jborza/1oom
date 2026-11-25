@@ -80,10 +80,12 @@
 | DIP-04 | Peace terms | Negotiable conditions for ending wars. |
 | DIP-05 | Diplomatic personalities | **High priority.** Distinctive, persistent diplomatic behaviors. |
 | DIP-06 | Espionage-driven incidents | Espionage can trigger diplomatic consequences. |
+| DIP-07 | Joint wars | Negotiate coordinated wars against a common enemy. Added 2026-11-25. |
+| DIP-08 | Technology embargoes | Ask allies to stop trading tech with an empire. Added 2026-11-25. |
 
 **Rejected:** Federation system.
 
-**Unselected (not in scope):** Joint wars; technology embargoes; territorial agreements.
+**Rejected (2026-11-25):** Territorial agreements.
 
 ## 07. Espionage and intelligence
 
@@ -102,7 +104,12 @@ All eight proposals accepted.
 
 ## 08. Races and empire identity
 
-**No features selected in this category.** The category was proposed but the owner moved on without accepting its individual features. Do not infer acceptance.
+| ID | Accepted feature | Notes |
+|---|---|---|
+| RAC-01 | Racial technologies and ships | A few unique techs, hull bonuses or components per existing race. Added 2026-11-25. |
+| RAC-02 | Racial events | Events specific to individual races. Added 2026-11-25. |
+
+**Rejected:** Additional playable races; race subfactions; custom race creator; biological adaptation; cultural evolution.
 
 ## 09. Economy and logistics
 
@@ -128,7 +135,7 @@ All eight proposals accepted.
 
 **Rejected:** Galactic pandemics; environmental changes; galactic crisis.
 
-**Unselected (not in scope):** Multi-turn events.
+**Rejected (2026-11-25):** Multi-turn events.
 
 ## 11. AI opponents and difficulty
 
