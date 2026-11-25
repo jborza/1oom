@@ -88,6 +88,10 @@ extern int game_design_build_tbl_fit_weapon(struct game_s *g, struct game_design
 extern int game_design_build_tbl_fit_special(struct game_s *g, struct game_design_s *gd, int8_t *buf, int sslot);
 extern void game_design_compact_slots(shipdesign_t *sd);
 extern void game_design_scrap(struct game_s *g, player_id_t player, int shipi, bool flag_for_new);
+/* SHP-02: refit up to num ships orbiting the player's planet from design from_i to to_i (same hull),
+   paid from the empire reserve; returns the number refitted (0 if not allowed or affordable) */
+extern int game_design_refit(struct game_s *g, player_id_t player, uint8_t planet_i, int from_i, int to_i, int num);
+extern int game_design_refit_cost(const struct game_s *g, player_id_t player, int from_i, int to_i);
 extern bool game_design_add(struct game_s *g, player_id_t player, const shipdesign_t *sd, bool update_reserve_fuel);
 extern void game_design_set_hp(shipdesign_t *sd);
 extern void game_design_update_haveflags(struct design_data_s *d);

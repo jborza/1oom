@@ -1214,10 +1214,36 @@ static void game_ai_classic_turn_p1(struct game_s *g)
 
 /* -------------------------------------------------------------------------- */
 
+/* SHP-02: before scrapping a design, refit its ships at own planets into the newest same-hull warship design */
+static void game_ai_classic_refit_before_scrap(struct game_s *g, player_id_t pi, int shipi)
+{
+    empiretechorbit_t *e = &(g->eto[pi]);
+    shipresearch_t *srd = &(g->srd[pi]);
+    int to = -1;
+    if ((!g->rules_retrofit) || (shipi == e->shipi_colony)) {
+        return;
+    }
+    for (int i = 0; i < e->shipdesigns_num; ++i) {
+        if ((i != shipi) && (i != e->shipi_colony) && (srd->design[i].hull == srd->design[shipi].hull)
+          && ((to < 0) || (srd->year[i] > srd->year[to]))) {
+            to = i;
+        }
+    }
+    if ((to < 0) || (srd->year[to] <= srd->year[shipi])) {
+        return;
+    }
+    for (int pli = 0; pli < g->galaxy_stars; ++pli) {
+        if ((g->planet[pli].owner == pi) && (e->orbit[pli].ships[shipi] > 0)) {
+            game_design_refit(g, pi, pli, shipi, to, e->orbit[pli].ships[shipi]);
+        }
+    }
+}
+
 static void game_ai_classic_design_scrap(struct game_s *g, player_id_t pi, int shipi)
 {
     empiretechorbit_t *e = &(g->eto[pi]);
     int si;
+    game_ai_classic_refit_before_scrap(g, pi, shipi);
     game_design_scrap(g, pi, shipi, false);
     si = e->shipi_colony;
     if (si == shipi) {

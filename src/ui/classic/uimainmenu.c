@@ -620,6 +620,7 @@ static void main_menu_make_options_rules_planetary_development_page(struct main_
     menu_make_bool(menu_allocate_item(), "Waste Calc Fix", &game_num_waste_calc_fix, MOO_KEY_UNKNOWN);
     menu_make_bool(menu_allocate_item(), "Colonized Factories Fix", &game_num_colonized_factories_fix, MOO_KEY_UNKNOWN);
     menu_make_bool(menu_allocate_item(), "Planet Traits (new games)", &game_num_planet_traits, MOO_KEY_UNKNOWN);
+    menu_make_bool(menu_allocate_item(), "Ship Retrofit (new games)", &game_num_retrofit, MOO_KEY_UNKNOWN);
     menu_make_back(menu_allocate_item());
 }
 

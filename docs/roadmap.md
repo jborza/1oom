@@ -55,7 +55,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | EVT-01 | Additional random events | idea | `GAME_EVENT_TBL_NUM 20` table. |
 | EVT-02 | Space monsters | idea | |
 | EVT-07 | Multiple Orion-like mysteries | idea | |
-| SHP-02 | Ship retrofitting | idea | **High priority.** |
+| SHP-02 | Ship retrofitting | done (no classic UI yet) | **High priority.** |
 | SHP-01 | Additional weapons | idea | Touches ship tech tables. |
 | ECO-01 | Colony governor | idea | |
 | ECO-05 | Colony development automation | idea | After ECO-01. |

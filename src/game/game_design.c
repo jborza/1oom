@@ -742,6 +742,46 @@ void game_design_compact_slots(shipdesign_t *sd)
     }
 }
 
+int game_design_refit_cost(const struct game_s *g, player_id_t player, int from_i, int to_i)
+{
+    const shipresearch_t *srd = &(g->srd[player]);
+    int cfrom = srd->design[from_i].cost, cto = srd->design[to_i].cost, diff;
+    diff = cto - cfrom;
+    SETMAX(diff, 0);
+    return diff + (cto + 9) / 10;   /* cost difference + 10 % fee */
+}
+
+int game_design_refit(struct game_s *g, player_id_t player, uint8_t planet_i, int from_i, int to_i, int num)
+{
+    empiretechorbit_t *e = &(g->eto[player]);
+    shipresearch_t *srd = &(g->srd[player]);
+    fleet_orbit_t *r = &(e->orbit[planet_i]);
+    int unit, n;
+    if (0
+      || (!g->rules_retrofit)
+      || (planet_i >= g->galaxy_stars) || (g->planet[planet_i].owner != player)   /* own colony = shipyard */
+      || (from_i < 0) || (to_i < 0) || (from_i >= e->shipdesigns_num) || (to_i >= e->shipdesigns_num) || (from_i == to_i)
+      || (srd->design[from_i].hull != srd->design[to_i].hull)
+      || (num <= 0)
+    ) {
+        return 0;
+    }
+    unit = game_design_refit_cost(g, player, from_i, to_i);
+    n = MIN(num, r->ships[from_i]);
+    if (unit > 0) {
+        n = MIN(n, (int)(e->reserve_bc / unit));
+    }
+    if (n <= 0) {
+        return 0;
+    }
+    r->ships[from_i] -= n;
+    r->ships[to_i] += n;
+    srd->shipcount[from_i] -= n;
+    srd->shipcount[to_i] += n;
+    e->reserve_bc -= n * unit;
+    return n;
+}
+
 void game_design_scrap(struct game_s *g, player_id_t player, int shipi, bool flag_for_new)
 {
     empiretechorbit_t *e = &(g->eto[player]);

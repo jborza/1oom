@@ -676,7 +676,7 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     SG_1OOM_EN_BV(g->is_ai, PLAYER_NUM);
     SG_1OOM_EN_BV(g->refuse, PLAYER_NUM);
     SG_1OOM_EN_U8(g->ai_id);
-    SG_1OOM_EN_U8(g->rules_planet_traits ? 1 : 0); /* was padding; old saves read as 0 */
+    SG_1OOM_EN_U8((g->rules_planet_traits ? 1 : 0) | (g->rules_retrofit ? 2 : 0)); /* was padding; old saves read as 0 */
     SG_1OOM_EN_DUMMY(2);
     SG_1OOM_EN_U8(g->active_player);
     SG_1OOM_EN_U8(g->difficulty);
@@ -760,6 +760,7 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
         uint8_t rules;
         SG_1OOM_DE_U8(rules);
         g->rules_planet_traits = (rules & 1) != 0;
+        g->rules_retrofit = (rules & 2) != 0;
     }
     SG_1OOM_DE_DUMMY(2);
     SG_1OOM_DE_U8(g->active_player);

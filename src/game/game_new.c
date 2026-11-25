@@ -1413,6 +1413,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
     g->difficulty = opt->difficulty;
     g->galaxy_size = opt->galaxy_size;
     g->rules_planet_traits = game_num_planet_traits;
+    g->rules_retrofit = game_num_retrofit;
     for (player_id_t i = PLAYER_0; i < g->players; ++i) {
         g->eto[i].race = opt->pdata[i].race;
         g->eto[i].banner = opt->pdata[i].banner;

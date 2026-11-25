@@ -9,6 +9,7 @@
 bool game_num_deterministic = false;
 bool game_num_ai_trans_range_fix = false;
 bool game_num_planet_traits = false;
+bool game_num_retrofit = false;
 bool game_num_ai_4_colony_curse_fix = false;
 bool game_num_ai_first_tech_cost_fix = false;
 int game_num_bt_turn_max = 50;

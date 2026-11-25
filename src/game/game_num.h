@@ -6,6 +6,7 @@
 
 extern bool game_num_deterministic;
 extern bool game_num_ai_trans_range_fix;
+extern bool game_num_retrofit;   /* SHP-02 new-game default, copied to g->rules_retrofit */
 extern bool game_num_planet_traits; /* new-game default; the game keeps its own copy in g->rules_planet_traits */
 extern bool game_num_ai_4_colony_curse_fix;
 extern bool game_num_ai_first_tech_cost_fix;

@@ -8,6 +8,7 @@
 #include "boolvec.h"
 #include "comp.h"
 #include "game.h"
+#include "game_design.h"
 #include "game_fleet.h"
 #include "game_misc.h"
 #include "game_num.h"
@@ -384,5 +385,38 @@ int ui_cmd_fleet_scrap(struct game_s *g, int api, struct input_token_s *param, i
     if ((n >= 0) && (n < e->shipdesigns_num)) {
         game_design_scrap(g, api, n, var != NULL);
     }
+    return 0;
+}
+
+/* SHP-02: refit FROM TO [NUM] at the current planet; FROM/TO are design numbers 1..N */
+int ui_cmd_fleet_refit(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    const empiretechorbit_t *e = &(g->eto[api]);
+    const shipresearch_t *srd = &(g->srd[api]);
+    uint8_t pli = g->planet_focus_i[api];
+    int from, to, num, done;
+    if (!g->rules_retrofit) {
+        printf("Retrofitting is off for this game (Rules: Ship Retrofit, new games)\n");
+        return -1;
+    }
+    if ((param[0].type != INPUT_TOKEN_NUMBER) || (param[1].type != INPUT_TOKEN_NUMBER)) {
+        return -1;
+    }
+    from = param[0].data.num - 1;
+    to = param[1].data.num - 1;
+    if ((from < 0) || (to < 0) || (from >= e->shipdesigns_num) || (to >= e->shipdesigns_num)) {
+        return -1;
+    }
+    num = e->orbit[pli].ships[from];
+    if ((num_param > 2) && (param[2].type == INPUT_TOKEN_NUMBER)) {
+        num = param[2].data.num;
+    }
+    if (srd->design[from].hull != srd->design[to].hull) {
+        printf("Only ships of the same hull size can be refitted\n");
+        return -1;
+    }
+    printf("Refit cost %i BC per ship, reserve %u BC\n", game_design_refit_cost(g, api, from, to), (unsigned)e->reserve_bc);
+    done = game_design_refit(g, api, pli, from, to, num);
+    printf("Refitted %i %s to %s at %s\n", done, srd->design[from].name, srd->design[to].name, g->planet[pli].name);
     return 0;
 }

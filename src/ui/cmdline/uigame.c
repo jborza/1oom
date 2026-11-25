@@ -57,6 +57,7 @@ static const struct input_cmd_s cmds_turn[] = {
     { "des", NULL, "Ship design", 0, 0, 0, ui_cmd_design, 0 },
     { "fleet", NULL, "Display fleets", 0, 0, 0, ui_cmd_fleet_list, 0 },
     { "scrap", "[SHIP]", "Scrap ship", 0, 1, 0, ui_cmd_fleet_scrap, 0 },
+    { "refit", "FROM TO [NUM]", "Refit ships orbiting this planet from design FROM to TO\n(same hull; paid from reserve)", 2, 3, 0, ui_cmd_fleet_refit, 0 },
     { "specs", "[SHIP]", "Show fleet specs", 0, 1, 0, ui_cmd_fleet_specs, 0 },
     { "redir", "[#Fn|#Tn PLANET]", "Redirect fleet/transport to planet\nShows redirectable items if no params given", 0, 2, 0, ui_cmd_fleet_redir, 0 },
     { "t", "[FIELD]", "View technology\nFIELD is c, o, f, p, r or w\nShows sliders if no field given", 0, 1, 0, ui_cmd_tech_look, 0 },
