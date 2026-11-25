@@ -1803,6 +1803,9 @@ struct game_end_s game_turn_process(struct game_s *g)
     }
     game_turn_finished_slider(g);
     game_turn_claim(g);
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        game_planet_govern(g, i);   /* ECO-01: set sliders for the coming turn */
+    }
     game_update_within_range(g);
     if (game_num_extended_reloc_range) {
         game_update_reloc_dest(g);

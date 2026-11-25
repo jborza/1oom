@@ -57,8 +57,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | EVT-07 | Multiple Orion-like mysteries | idea | |
 | SHP-02 | Ship retrofitting | done (no classic UI yet) | **High priority.** |
 | SHP-01 | Additional weapons | idea | Touches ship tech tables. |
-| ECO-01 | Colony governor | idea | |
-| ECO-05 | Colony development automation | idea | After ECO-01. |
+| ECO-01 | Colony governor | done (no classic UI yet) | |
+| ECO-05 | Colony development automation | done via ECO-01 | The governor switches from factories to its goal when they are full. |
 | PLN-02 | Planet specialization | idea | |
 | PLN-03 | Planetary projects | idea | |
 | CBT-01 | Improved battle AI | idea | |

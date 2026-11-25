@@ -108,6 +108,15 @@ typedef enum {
 /* traits only shown after the planet has been colonized */
 #define PLANET_TRAITS_HIDDEN    (PLANET_TRAIT_BIT(PLANET_TRAIT_ANCIENT_RUINS) | PLANET_TRAIT_BIT(PLANET_TRAIT_UNSTABLE_GEOLOGY) | PLANET_TRAIT_BIT(PLANET_TRAIT_TOXIC_OCEANS))
 
+/* ECO-01 colony governor goals */
+typedef enum {
+    PLANET_GOVERNOR_OFF = 0,
+    PLANET_GOVERNOR_SHIP,
+    PLANET_GOVERNOR_TECH,
+    PLANET_GOVERNOR_DEF,
+    PLANET_GOVERNOR_NUM
+} planet_governor_t;
+
 #define PLANET_NAME_LEN 12
 
 typedef struct planet_s {
@@ -164,6 +173,7 @@ typedef struct planet_s {
     BOOLVEC_DECLARE(finished, FINISHED_NUM);
     uint16_t traits;    /* PLANET_TRAIT_BIT bitmask */
     bool traits_revealed;   /* hidden traits visible */
+    uint8_t governor;   /* ECO-01: planet_governor_t */
     /* remaining variables used only during game_turn_process */
     uint16_t inbound[PLAYER_NUM];
     uint16_t total_inbound[PLAYER_NUM];
@@ -183,6 +193,7 @@ extern bool game_planet_can_terraform(const struct game_s *g, const planet_t *p,
 extern void game_planet_update_home(struct game_s *g);
 extern const char *game_planet_get_finished_text(const struct game_s *g, const planet_t *p, planet_finished_t type, char *buf, size_t bufsize);
 extern int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, planet_slider_i_t si, char *buf, size_t bufsize);
+extern void game_planet_govern(struct game_s *g, uint8_t planet_i);
 extern uint16_t game_planet_get_visible_traits(const planet_t *p);
 extern int game_planet_get_traits_text(const planet_t *p, char *buf, size_t bufsize);
 extern void game_planet_add_trait(planet_t *p, planet_trait_t t);

@@ -129,7 +129,8 @@ static int game_save_encode_planet(uint8_t *buf, int pos, const planet_t *p, int
     SG_1OOM_EN_BV(p->finished, FINISHED_NUM);
     SG_1OOM_EN_U16(p->traits);    /* was padding; old saves read as no traits */
     SG_1OOM_EN_U8(p->traits_revealed);
-    SG_1OOM_EN_DUMMY(2);
+    SG_1OOM_EN_U8(p->governor);
+    SG_1OOM_EN_DUMMY(1);
     return pos;
 }
 
@@ -185,7 +186,11 @@ static int game_save_decode_planet(const uint8_t *buf, int pos, planet_t *p, int
     SG_1OOM_DE_BV(p->finished, FINISHED_NUM);
     SG_1OOM_DE_U16(p->traits);
     SG_1OOM_DE_U8(p->traits_revealed);
-    SG_1OOM_DE_DUMMY(2);
+    SG_1OOM_DE_U8(p->governor);
+    if (p->governor >= PLANET_GOVERNOR_NUM) {
+        p->governor = PLANET_GOVERNOR_OFF;
+    }
+    SG_1OOM_DE_DUMMY(1);
     return pos;
 }
 

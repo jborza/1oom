@@ -558,3 +558,31 @@ void game_planet_add_trait(planet_t *p, planet_trait_t t)
         p->battlebg = 0;    /* behaves like a nebula: no shields in battle, no planetary shield */
     }
 }
+
+/* -------------------------------------------------------------------------- */
+/* ECO-01 colony governor: clean waste, fill factories, rest to the goal */
+
+void game_planet_govern(struct game_s *g, uint8_t planet_i)
+{
+    planet_t *p = &(g->planet[planet_i]);
+    int eco, ind, maxfact, goal_si;
+    if ((p->owner == PLAYER_NONE) || !IS_HUMAN(g, p->owner) || (p->governor == PLANET_GOVERNOR_OFF) || (p->governor >= PLANET_GOVERNOR_NUM)) {
+        return;
+    }
+    eco = game_planet_get_waste_percent(NULL, g, p, false);
+    maxfact = p->pop * game_planet_get_pop_oper_fact(g, p);
+    ind = (p->factories < maxfact) ? (100 - eco) : 0;  /* overflow goes to the planetary reserve, not lost */
+    switch (p->governor) {
+        case PLANET_GOVERNOR_TECH: goal_si = PLANET_SLIDER_TECH; break;
+        case PLANET_GOVERNOR_DEF: goal_si = PLANET_SLIDER_DEF; break;
+        case PLANET_GOVERNOR_SHIP:
+        default: goal_si = PLANET_SLIDER_SHIP; break;
+    }
+    for (int i = 0; i < PLANET_SLIDER_NUM; ++i) {
+        p->slider[i] = 0;
+        p->slider_lock[i] = 0;
+    }
+    p->slider[PLANET_SLIDER_ECO] = eco;
+    p->slider[PLANET_SLIDER_IND] = ind;
+    p->slider[goal_si] += 100 - eco - ind;
+}

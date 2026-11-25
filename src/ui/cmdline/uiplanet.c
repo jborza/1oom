@@ -519,3 +519,30 @@ int ui_cmd_planet_scrap_bases(struct game_s *g, int api, struct input_token_s *p
     g->eto[api].reserve_bc += (v * game_get_base_cost(g, api)) / 4;
     return 0;
 }
+
+/* ECO-01: gov [s|t|d|off] */
+int ui_cmd_planet_governor(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    static const char *names[PLANET_GOVERNOR_NUM] = { "off", "ships", "tech", "defense" };
+    planet_t *p = &(g->planet[g->planet_focus_i[api]]);
+    if (p->owner != api) {
+        return -1;
+    }
+    if (num_param > 0) {
+        const char *s = param[0].str;
+        if ((s[0] == 's') || (s[0] == 'S')) {
+            p->governor = PLANET_GOVERNOR_SHIP;
+        } else if ((s[0] == 't') || (s[0] == 'T')) {
+            p->governor = PLANET_GOVERNOR_TECH;
+        } else if ((s[0] == 'd') || (s[0] == 'D')) {
+            p->governor = PLANET_GOVERNOR_DEF;
+        } else if ((s[0] == 'o') || (s[0] == 'O')) {
+            p->governor = PLANET_GOVERNOR_OFF;
+        } else {
+            return -1;
+        }
+        game_planet_govern(g, g->planet_focus_i[api]);
+    }
+    printf("Governor of %s: %s\n", p->name, names[p->governor]);
+    return 0;
+}
