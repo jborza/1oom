@@ -150,6 +150,19 @@ static void newtech_draw_cb1(void *vptr)
     }
 }
 
+/* research cost as shown to the player (Rules screen multipliers applied) */
+static uint32_t newtech_shown_cost(const struct newtech_data_s *d, uint8_t tech)
+{
+    uint32_t cost = game_tech_get_next_rp(d->g, d->api, d->nt.field, tech);
+    if (game_num_tech_costmuld2 != 100) {
+        cost = (cost * game_num_tech_costmuld2) / 100;
+    }
+    if (game_num_tech_costmul != 100) {
+        cost = (cost * game_num_tech_costmul) / 100;
+    }
+    return cost;
+}
+
 static void newtech_choose_next_draw_cb(void *vptr)
 {
     struct newtech_data_s *d = vptr;
@@ -174,20 +187,14 @@ static void newtech_choose_next_draw_cb(void *vptr)
     lbxfont_select_set_12_1(0, 0, 0xe, 0);
     game_tech_get_descr(d->g->gaux, d->nt.field, tech, buf, sizeof(buf));
     pos = strlen(buf);
-    cost = game_tech_get_next_rp(d->g, d->api, d->nt.field, tech);
-    if (game_num_tech_costmuld2 != 100) {
-        cost = (cost * game_num_tech_costmuld2) / 100;
-    }
-    if (game_num_tech_costmul != 100) {
-        cost = (cost * game_num_tech_costmul) / 100;
-    }
+    cost = newtech_shown_cost(d, tech);
     lib_sprintf(&buf[pos], sizeof(buf) - pos, " \x02(%u %s)\x1", cost, game_str_te_rp);
     lbxfont_print_str_split(151, y + yo + 18, 156, buf, 0, UI_SCREEN_W, UI_SCREEN_H, ui_scale);
 }
 
 static void ui_newtech_choose_next(struct newtech_data_s *d)
 {
-    char tname[TECH_NEXT_MAX][35];
+    char tname[TECH_NEXT_MAX][48];
     const char *nptr[TECH_NEXT_MAX + 1];
     bool cond[TECH_NEXT_MAX + 1];
     int di = (d->num_next > 10) ? 8 : 9;
@@ -199,6 +206,11 @@ static void ui_newtech_choose_next(struct newtech_data_s *d)
         tech = d->tech_next[i];
         d->tbl_tech[i] = tech; /* WASBUG overwrites flag_copybuf, flag_dialog and d->tech_next */
         game_tech_get_name(d->g->gaux, d->nt.field, tech, tname[i], 35);
+        {
+            /* UI-04: every option's cost in its label, for comparison */
+            int len = strlen(tname[i]);
+            lib_sprintf(tname[i] + len, sizeof(tname[i]) - len, " (%u)", (unsigned)newtech_shown_cost(d, tech));
+        }
         nptr[i] = tname[i];
     }
     nptr[d->num_next] = 0;

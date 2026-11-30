@@ -1,6 +1,7 @@
 #include "config.h"
 
 #include <stdio.h>
+#include <string.h>
 
 #include "ui.h"
 #include "game.h"
@@ -58,12 +59,15 @@ static void ui_newtech_choose_next(struct newtech_data_s *d)
         { -1, "C", NULL, NULL },
         { 0, NULL, NULL, NULL }
     };
-    char tname[TECH_NEXT_MAX][35];
+    char tname[TECH_NEXT_MAX][48];
     int i;
     for (i = 0; i < d->num_next; ++i) {
         uint8_t tech;
+        int len;
         tech = d->tech_next[i];
         game_tech_get_name(d->g->gaux, d->nt.field, tech, tname[i], 35);
+        len = strlen(tname[i]);
+        lib_sprintf(tname[i] + len, sizeof(tname[i]) - len, " (%u RP)", (unsigned)game_tech_get_next_rp(d->g, d->api, d->nt.field, tech));   /* UI-04 */
         rl_in[i].value = tech;
         rl_in[i].display = tname[i];
     }

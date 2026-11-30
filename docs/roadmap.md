@@ -35,7 +35,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | CBT-02 | Battle speed controls | done | |
 | UI-02 | Planet management dashboard | exists? | 1oom has a Planets screen (`ui/classic/uiplanets.c`); check what is missing before building. |
 | UI-03 | Fleet management dashboard | exists? | 1oom has a Fleets screen (`ui/classic/uifleet.c`); check what is missing. |
-| UI-04 | Research comparison | idea | |
+| UI-04 | Research comparison | done | Costs of all choices shown. |
 | UI-05 | Colony notifications | exists? | 1oom has message filters (UI Options → Addons → Message Filter, `msg_filter_*`). |
 | UI-01 | Improved galaxy map | idea | |
 | UI-10 | Game statistics | idea | Needs per-turn history storage; may share with UI-06. |
