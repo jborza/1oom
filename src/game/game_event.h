@@ -11,4 +11,6 @@ extern bool game_event_run(struct game_s *g, struct game_end_s *ge);
 
 extern bool game_opt_skip_random_news;
 
+extern void game_event_pirates_turn(struct game_s *g);   /* EVT-05 */
+
 #endif

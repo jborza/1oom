@@ -85,7 +85,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ECO-03 | Empire-wide policies | idea | |
 | ECO-04 | Supply lines | idea | |
 | SHP-04 | Fleet commanders | idea | |
-| EVT-03..06 | Ancient ruins, rogue AI, pirates, precursors | idea | Pirate enclaves is **high priority**. |
+| EVT-05 | Pirate enclaves | done (v1) | **High priority.** See feature file. |
+| EVT-03, 04, 06 | Ancient ruins, rogue AI, precursors | idea | |
 | UI-11..13 | Achievements, scenarios, challenge modes | idea | |
 | RAC-01 | Racial techs and ships | idea | |
 | RAC-02 | Racial events | idea | |

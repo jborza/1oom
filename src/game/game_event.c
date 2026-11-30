@@ -18,6 +18,7 @@
 #include "game_stat.h"
 #include "game_str.h"
 #include "game_tech.h"
+#include "lib.h"
 #include "log.h"
 #include "rnd.h"
 #include "types.h"
@@ -1181,4 +1182,201 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
     /*11538*/
     ui_news_end();
     return false;
+}
+
+/* -------------------------------------------------------------------------- */
+/* EVT-05 pirate enclaves: a base is a strength value on an empty star system. */
+
+#define PIRATE_STRENGTH_MAX 250
+#define PIRATE_RAID_RANGE   4   /* parsecs */
+
+static bool game_pirates_design_armed(const shipdesign_t *sd)
+{
+    for (int k = 0; k < WEAPON_SLOT_NUM; ++k) {
+        if ((sd->wpnt[k] != WEAPON_NONE) && (sd->wpnn[k] > 0)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* armed ships x hull weight (1/5/25/125) */
+static int game_pirates_fleet_power(const struct game_s *g, player_id_t pi, uint8_t pli)
+{
+    const shipresearch_t *srd = &(g->srd[pi]);
+    const fleet_orbit_t *r = &(g->eto[pi].orbit[pli]);
+    int power = 0;
+    for (int j = 0; j < g->eto[pi].shipdesigns_num; ++j) {
+        if ((r->ships[j] > 0) && game_pirates_design_armed(&srd->design[j])) {
+            power += r->ships[j] * game_num_tbl_hull_w[srd->design[j].hull];
+        }
+    }
+    return power;
+}
+
+/* destroys percent % (rounded up) of the armed ships of pi orbiting pli */
+static void game_pirates_lose_ships(struct game_s *g, player_id_t pi, uint8_t pli, int percent)
+{
+    shipresearch_t *srd = &(g->srd[pi]);
+    fleet_orbit_t *r = &(g->eto[pi].orbit[pli]);
+    for (int j = 0; j < g->eto[pi].shipdesigns_num; ++j) {
+        if ((r->ships[j] > 0) && game_pirates_design_armed(&srd->design[j])) {
+            int k = (r->ships[j] * percent + 99) / 100;
+            SETMIN(k, r->ships[j]);
+            r->ships[j] -= k;
+            srd->shipcount[j] -= k;
+        }
+    }
+}
+
+static void game_pirates_msg(struct game_s *g, player_id_t pi, const char *str)
+{
+    if (IS_HUMAN(g, pi)) {
+        ui_turn_msg(g, pi, str);
+    }
+}
+
+static void game_pirates_fight(struct game_s *g, uint8_t pli)
+{
+    planet_t *p = &(g->planet[pli]);
+    char buf[160];
+    for (player_id_t i = PLAYER_0; (i < g->players) && (p->pirates > 0); ++i) {
+        int power = game_pirates_fleet_power(g, i, pli), strength = p->pirates;
+        if (power == 0) {
+            continue;
+        }
+        if (power >= strength) {
+            int loot = strength * 5;
+            game_pirates_lose_ships(g, i, pli, (strength * 50) / power);  /* an even fight costs half the fleet */
+            g->eto[i].reserve_bc += loot;
+            p->pirates = 0;
+            game_tech_get_artifact_loot(g, pli, i);  /* one tech roll like Artifacts; humans only, as in vanilla */
+            lib_sprintf(buf, sizeof(buf), "Our fleet destroyed the pirate base at %s and seized %i BC of loot.", p->name, loot);
+            game_pirates_msg(g, i, buf);
+            log_message("Pirates: player %i destroyed base at %s (strength %i, power %i)\n", i, p->name, strength, power);
+        } else {
+            game_pirates_lose_ships(g, i, pli, 100);
+            p->pirates -= power / 2;
+            SETMAX(p->pirates, 1);
+            lib_sprintf(buf, sizeof(buf), "Our fleet was destroyed attacking the pirate base at %s.", p->name);
+            game_pirates_msg(g, i, buf);
+        }
+    }
+}
+
+static void game_pirates_raid(struct game_s *g, uint8_t pli)
+{
+    planet_t *p = &(g->planet[pli]);
+    int best = -1, bestdist = PIRATE_RAID_RANGE + 1;
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        int d = g->gaux->star_dist[pli][i];
+        if ((g->planet[i].owner != PLAYER_NONE) && (d < bestdist)) {
+            best = i;
+            bestdist = d;
+        }
+    }
+    if (best >= 0) {
+        planet_t *t = &(g->planet[best]);
+        int f = p->pirates / 25 + 1;
+        char buf[160];
+        SETMIN(f, t->factories);
+        t->factories -= f;
+        lib_sprintf(buf, sizeof(buf), "Pirates from %s raided %s and destroyed %i factories.", p->name, t->name, f);
+        game_pirates_msg(g, t->owner, buf);
+    }
+}
+
+static void game_pirates_spawn(struct game_s *g, int num_bases)
+{
+    uint8_t cand[PLANETS_MAX];
+    int n = 0;
+    if ((g->year < 30) || (num_bases > g->players / 2) || (rnd_1_n(25, &g->seed) != 1)) {
+        return;
+    }
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        const planet_t *p = &(g->planet[i]);
+        int mind = 255;
+        bool fleets = false;
+        if ((p->owner != PLAYER_NONE) || (p->pirates > 0) || (i == g->evn.planet_orion_i)) {
+            continue;
+        }
+        for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+            for (int j = 0; j < NUM_SHIPDESIGNS; ++j) {
+                fleets |= (g->eto[pi].orbit[i].ships[j] > 0);
+            }
+        }
+        for (int j = 0; j < g->galaxy_stars; ++j) {
+            if (g->planet[j].owner != PLAYER_NONE) {
+                SETMIN(mind, g->gaux->star_dist[i][j]);
+            }
+        }
+        if (!fleets && (mind >= 3) && (mind <= 7)) {
+            cand[n++] = i;
+        }
+    }
+    if (n > 0) {
+        planet_t *p = &(g->planet[cand[rnd_0_nm1(n, &g->seed)]]);
+        int strength = 20 + g->year / 4;
+        char buf[160];
+        SETMIN(strength, PIRATE_STRENGTH_MAX);
+        p->pirates = strength;
+        lib_sprintf(buf, sizeof(buf), "Pirates have established a base at %s.", p->name);
+        for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+            game_pirates_msg(g, pi, buf);
+        }
+        log_message("Pirates: new base at %s (strength %i)\n", p->name, strength);
+    }
+}
+
+/* AI: send idle armed ships that clearly outmatch a reachable base */
+static void game_pirates_ai(struct game_s *g, uint8_t pli)
+{
+    const planet_t *p = &(g->planet[pli]);
+    for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+        if (IS_HUMAN(g, pi) || !IS_ALIVE(g, pi) || (p->within_frange[pi] != 1) || (game_pirates_fleet_power(g, pi, pli) > 0)) {
+            continue;
+        }
+        for (int from = 0; from < g->galaxy_stars; ++from) {
+            if ((g->planet[from].owner == pi) && (game_pirates_fleet_power(g, pi, from) * 2 >= p->pirates * 3)) {
+                const shipresearch_t *srd = &(g->srd[pi]);
+                shipcount_t ships[NUM_SHIPDESIGNS];
+                uint8_t types[NUM_SHIPDESIGNS];
+                uint8_t num = 0;
+                for (int j = 0; j < g->eto[pi].shipdesigns_num; ++j) {
+                    if ((g->eto[pi].orbit[from].ships[j] > 0) && game_pirates_design_armed(&srd->design[j])) {
+                        ships[num] = g->eto[pi].orbit[from].ships[j];
+                        types[num++] = j;
+                    }
+                }
+                if (game_send_fleet_from_orbit(g, pi, from, pli, ships, types, num)) {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+void game_event_pirates_turn(struct game_s *g)
+{
+    int num_bases = 0;
+    if (!g->rules_pirates) {
+        return;
+    }
+    for (int pli = 0; pli < g->galaxy_stars; ++pli) {
+        planet_t *p = &(g->planet[pli]);
+        if (p->pirates == 0) {
+            continue;
+        }
+        game_pirates_fight(g, pli);
+        if (p->pirates == 0) {
+            continue;
+        }
+        ++num_bases;
+        if (p->pirates < PIRATE_STRENGTH_MAX) {
+            ++p->pirates;
+        }
+        game_pirates_raid(g, pli);
+        game_pirates_ai(g, pli);
+    }
+    game_pirates_spawn(g, num_bases);
 }

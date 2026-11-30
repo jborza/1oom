@@ -174,6 +174,7 @@ typedef struct planet_s {
     uint16_t traits;    /* PLANET_TRAIT_BIT bitmask */
     bool traits_revealed;   /* hidden traits visible */
     uint8_t governor;   /* ECO-01: planet_governor_t */
+    uint8_t pirates;    /* EVT-05: pirate base strength, 0 = none */
     /* remaining variables used only during game_turn_process */
     uint16_t inbound[PLAYER_NUM];
     uint16_t total_inbound[PLAYER_NUM];

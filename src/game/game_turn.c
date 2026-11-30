@@ -998,7 +998,7 @@ static void game_turn_explore(struct game_s *g)
                             flag_do_colonize = true;
                         }
                     }
-                    if (flag_do_colonize) {
+                    if (flag_do_colonize && (p->pirates == 0)) {   /* EVT-05: bases block colonies */
                         p->owner = i;
                         p->pop = 2;
                         p->traits_revealed = (p->traits != 0); /* keep traitless saves byte-identical to vanilla */
@@ -1672,6 +1672,7 @@ struct game_end_s game_turn_process(struct game_s *g)
     game_remove_empty_fleets(g);
     game_spy_report(g);
     game_battle_handle_all(g);
+    game_event_pirates_turn(g);
     /*game_turn_unrest_hmm1(g);*/
     for (int i = 0; i < g->players; ++i) {
         g->evn.newtech[i].num = 0;

@@ -77,7 +77,7 @@ static void ui_starmap_draw_planetinfo_do(const struct game_s *g, player_id_t ap
                 str = game_str_sm_nova;
             } else if (g->evn.have_comet && (g->evn.comet_planet_i == planet_i)) {
                 str = game_str_sm_comet;
-            } else if (g->evn.have_pirates && (g->evn.pirates_planet_i == planet_i)) {
+            } else if ((g->evn.have_pirates && (g->evn.pirates_planet_i == planet_i)) || (p->pirates > 0)) {
                 str = game_str_sm_pirates;
             } else if (p->unrest == PLANET_UNREST_REBELLION) {
                 str = game_str_sm_rebellion;

@@ -179,6 +179,9 @@ void ui_planet_look(const struct game_s *g, int api, uint8_t planet_i, bool show
                 if (game_planet_get_traits_text(p, tbuf, sizeof(tbuf)) > 0) {
                     printf(", %s", tbuf);
                 }
+                if (p->pirates > 0) {
+                    printf(", PIRATE BASE (strength %i)", p->pirates);
+                }
             }
             if (g->evn.have_plague && (g->evn.plague_planet_i == planet_i)) {
                 str = game_str_sm_plague;
