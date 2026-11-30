@@ -16,10 +16,10 @@ Improved AI retreats when it loses its own HP share faster than the enemy by a t
 | classic (fight on), as committed | **54 %** | **53 %** |
 | retreat at 1.4× (3× at own planet) | 52 % | 50 % |
 | retreat at 2× (4× at own planet) | 51 % | 51 % |
+| decline before the first shot when losing > 3× faster (never at own planet) | 53 % | 51 % |
 
-Earlier retreats lose planets and position more than they save ships, so the classic "fight on" rule stays.
+Earlier retreats lose planets and position more than they save ships, and declining hopeless fights before they start doesn't help either (within noise, slightly worse). So the classic "fight on" rule stays.
 
 ## Ideas not yet tried
 
-- Retreat only *before* engaging (decline hopeless fights) rather than mid-battle.
 - Movement and range keeping per weapon type (`game_battle_ai_best_range`).
