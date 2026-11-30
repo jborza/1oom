@@ -42,7 +42,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | UI-06 | Turn history | idea | |
 | UI-07 | Undo planned orders | exists? | 1oom saves an Undo slot before each turn (`undo`, load slot 8); finer-grained undo would be new. |
 | CBT-03 | Combat statistics | idea | |
-| ECO-02 | Production presets | idea | |
+| ECO-02 | Production presets | done | |
 
 ## Phase 2 — New content within original limits
 

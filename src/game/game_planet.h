@@ -206,6 +206,8 @@ extern void game_planet_update_home(struct game_s *g);
 extern const char *game_planet_get_finished_text(const struct game_s *g, const planet_t *p, planet_finished_t type, char *buf, size_t bufsize);
 extern int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, planet_slider_i_t si, char *buf, size_t bufsize);
 extern void game_planet_govern(struct game_s *g, uint8_t planet_i);
+extern int game_planet_slider_pack(const planet_t *p);
+extern bool game_planet_slider_unpack(planet_t *p, int v);
 extern uint16_t game_planet_get_visible_traits(const planet_t *p);
 extern int game_planet_get_traits_text(const planet_t *p, char *buf, size_t bufsize);
 extern void game_planet_add_trait(planet_t *p, planet_trait_t t);

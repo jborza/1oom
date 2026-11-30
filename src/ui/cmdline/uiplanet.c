@@ -578,3 +578,28 @@ int ui_cmd_planet_focus(struct game_s *g, int api, struct input_token_s *param, 
     printf("Focus of %s: %s\n", p->name, names[p->focus]);
     return 0;
 }
+
+/* ECO-02: preset N applies, preset save N stores the current planet's sliders (N = 1..3) */
+int ui_cmd_planet_preset(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    planet_t *p = &(g->planet[g->planet_focus_i[api]]);
+    bool save = (num_param == 2) && (param[0].str[0] == 's');
+    const struct input_token_s *t = &param[num_param - 1];
+    int n;
+    if ((p->owner != api) || (t->type != INPUT_TOKEN_NUMBER)) {
+        return -1;
+    }
+    n = t->data.num - 1;
+    if ((n < 0) || (n >= GAME_SLIDER_PRESET_NUM)) {
+        return -1;
+    }
+    if (save) {
+        game_opt_slider_preset[n] = game_planet_slider_pack(p);
+        printf("Preset %i saved from %s\n", n + 1, p->name);
+    } else if (game_planet_slider_unpack(p, game_opt_slider_preset[n])) {
+        printf("Preset %i applied to %s\n", n + 1, p->name);
+    } else {
+        printf("Preset %i is empty\n", n + 1);
+    }
+    return 0;
+}

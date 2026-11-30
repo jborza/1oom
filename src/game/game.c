@@ -39,6 +39,7 @@ static const char *game_opt_load_fname = 0;
 static bool game_opt_undo_enabled = true;
 bool game_opt_year_save_enabled = false;
 int game_opt_year_save_keep = 0;    /* UI-08: 0 = keep all yearly saves */
+int game_opt_slider_preset[GAME_SLIDER_PRESET_NUM] = { 0, 0, 0 };   /* ECO-02, see game_planet_slider_pack */
 static bool game_opt_init_save_enabled = true;
 static bool game_opt_next_turn = false;
 static bool game_opt_save_quit = false;
@@ -641,6 +642,9 @@ const struct cfg_items_s game_cfg_items[] = {
     CFG_ITEM_BOOL("undo", &game_opt_undo_enabled),
     CFG_ITEM_BOOL("yearsave", &game_opt_year_save_enabled),
     CFG_ITEM_INT("yearsave_keep", &game_opt_year_save_keep, NULL),
+    CFG_ITEM_INT("slider_preset1", &game_opt_slider_preset[0], NULL),
+    CFG_ITEM_INT("slider_preset2", &game_opt_slider_preset[1], NULL),
+    CFG_ITEM_INT("slider_preset3", &game_opt_slider_preset[2], NULL),
     CFG_ITEM_BOOL("initsave", &game_opt_init_save_enabled),
     CFG_ITEM_BOOL("skipintro", &game_opt_skip_intro_always),
     CFG_ITEM_BOOL("skiprandomnews", &game_opt_skip_random_news),

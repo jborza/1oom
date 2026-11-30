@@ -1,7 +1,7 @@
 #!/bin/bash
 # Headless classic-UI screenshots (uses the ONEOOM_SCRIPT debug harness in src/hw/sdl/2/hwsdl2.c).
 # usage: ui_shot.sh SAVE OUTDIR "SCRIPT" [extra 1oom options]   (SAVE "-" = start at the main menu)
-#   SCRIPT steps: "w MS; k KEY; a KEY (Alt); c X Y; s NAME; q"  (NAME.png lands in OUTDIR, scaled 3x)
+#   SCRIPT steps: "w MS; k KEY; a KEY (Alt); ^ KEY (Ctrl); c X Y; s NAME; q"  (NAME.png lands in OUTDIR, scaled 3x)
 # env: BIN (default build-native/src/1oom_classic_sdl2), DATA, CFG (config lines for the classic UI)
 SAVE=$1; OUT=$2; SCRIPT=$3; shift 3
 BIN=${BIN:-$(dirname "$0")/../../build-native/src/1oom_classic_sdl2}

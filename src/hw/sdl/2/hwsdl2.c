@@ -288,7 +288,7 @@ void hw_textinput_stop(void)
 /* Debug harness for testing the classic UI without a person at the keyboard.
    ONEOOM_SCRIPT="w 2000;k n;c 160 100;s name;k ESC;q" with steps separated by ';':
      w MS     wait MS milliseconds        k KEY   press a key (one character, or ESC RET SPC TAB UP DOWN LEFT RIGHT)
-     a KEY    press Alt+KEY
+     a KEY    press Alt+KEY               ^ KEY   press Ctrl+KEY
      c X Y    left click at 320x200 coords s NAME  save the last frame as $ONEOOM_SHOT_DIR/NAME.ppm
      q        quit immediately
    Typical use: SDL_VIDEODRIVER=dummy ONEOOM_SCRIPT=... 1oom_classic_sdl2 -load ... */
@@ -330,7 +330,7 @@ static void hw_debug_script_step(void)
         pos += n;
         if (cmd[0] == 'w') {
             wait_until = SDL_GetTicks() + atoi(cmd + 1);
-        } else if ((cmd[0] == 'k') || (cmd[0] == 'a')) {
+        } else if ((cmd[0] == 'k') || (cmd[0] == 'a') || (cmd[0] == '^')) {
             const char *k = cmd + 2;
             mookey_t key = MOO_KEY_UNKNOWN;
             char c = 0;
@@ -343,8 +343,11 @@ static void hw_debug_script_step(void)
             else if (!strcmp(k, "LEFT")) { key = MOO_KEY_LEFT; }
             else if (!strcmp(k, "RIGHT")) { key = MOO_KEY_RIGHT; }
             else if (k[0] != '\0') { key = (mookey_t)k[0]; c = k[0]; }
-            kbd_add_keypress(key, (cmd[0] == 'a') ? MOO_MOD_ALT : 0, (cmd[0] == 'a') ? 0 : c);
-            kbd_set_pressed(key, (cmd[0] == 'a') ? MOO_MOD_ALT : 0, false);   /* release, as a real key-up would */
+            {
+                uint32_t mod = (cmd[0] == 'a') ? MOO_MOD_ALT : ((cmd[0] == '^') ? MOO_MOD_CTRL : 0);
+                kbd_add_keypress(key, mod, mod ? 0 : c);
+                kbd_set_pressed(key, mod, false);   /* release, as a real key-up would */
+            }
             wait_until = SDL_GetTicks() + 1500;   /* the UI loop needs time to consume it */
         } else if (cmd[0] == 'c') {
             int x = 0, y = 0;

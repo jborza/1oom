@@ -956,6 +956,10 @@ void ui_starmap_add_oi_misc(struct starmap_data_s *d)
     d->oi_alt_g = uiobj_add_inputkey(MOO_KEY_g | MOO_MOD_ALT);
     d->oi_alt_p = uiobj_add_inputkey(MOO_KEY_p | MOO_MOD_ALT);
     d->oi_alt_u = uiobj_add_inputkey(MOO_KEY_u | MOO_MOD_ALT);
+    for (int i = 0; i < GAME_SLIDER_PRESET_NUM; ++i) {
+        d->oi_preset_set[i] = uiobj_add_inputkey((MOO_KEY_1 + i) | MOO_MOD_CTRL);
+        d->oi_preset_use[i] = uiobj_add_inputkey((MOO_KEY_1 + i) | MOO_MOD_ALT);
+    }
 }
 
 /* SHP-02: refit every design orbiting the planet into the newest same-hull design (not colony ships) */
@@ -1006,6 +1010,17 @@ bool ui_starmap_handle_oi_misc(struct starmap_data_s *d, int16_t oi)
         match = true;
     } else if (oi == d->oi_alt_o) {
         ui_data.starmap.star_text_type = (ui_data.starmap.star_text_type + 1) % UI_SM_STAR_TEXT_NUM;
+        match = true;
+    } else if ((oi != UIOBJI_INVALID) && (g->planet[planet_focus_i].owner == d->api)
+      && ((oi == d->oi_preset_set[0]) || (oi == d->oi_preset_set[1]) || (oi == d->oi_preset_set[2])
+       || (oi == d->oi_preset_use[0]) || (oi == d->oi_preset_use[1]) || (oi == d->oi_preset_use[2]))) {
+        for (int i = 0; i < GAME_SLIDER_PRESET_NUM; ++i) {
+            if (oi == d->oi_preset_set[i]) {
+                game_opt_slider_preset[i] = game_planet_slider_pack(&(g->planet[planet_focus_i]));
+            } else if (oi == d->oi_preset_use[i]) {
+                game_planet_slider_unpack(&(g->planet[planet_focus_i]), game_opt_slider_preset[i]);
+            }
+        }
         match = true;
     } else if ((oi == d->oi_alt_g) && (g->planet[planet_focus_i].owner == d->api)) {
         planet_t *p = &(g->planet[planet_focus_i]);

@@ -586,3 +586,37 @@ void game_planet_govern(struct game_s *g, uint8_t planet_i)
     p->slider[PLANET_SLIDER_IND] = ind;
     p->slider[goal_si] += 100 - eco - ind;
 }
+
+/* -------------------------------------------------------------------------- */
+/* ECO-02 production presets: SHIP, DEF, IND, ECO in 7 bits each, TECH = the rest, bit 30 = set */
+
+int game_planet_slider_pack(const planet_t *p)
+{
+    int v = 1 << 30;
+    for (int i = 0; i < 4; ++i) {
+        v |= (p->slider[i] & 0x7f) << (i * 7);
+    }
+    return v;
+}
+
+bool game_planet_slider_unpack(planet_t *p, int v)
+{
+    int sl[PLANET_SLIDER_NUM], sum = 0;
+    if (!(v & (1 << 30))) {
+        return false;
+    }
+    for (int i = 0; i < 4; ++i) {
+        sl[i] = (v >> (i * 7)) & 0x7f;
+        sum += sl[i];
+    }
+    if (sum > 100) {
+        return false;
+    }
+    sl[PLANET_SLIDER_TECH] = 100 - sum;
+    for (int i = 0; i < PLANET_SLIDER_NUM; ++i) {
+        p->slider[i] = sl[i];
+        p->slider_lock[i] = 0;
+    }
+    p->governor = PLANET_GOVERNOR_OFF;  /* a manual preset ends governing */
+    return true;
+}
