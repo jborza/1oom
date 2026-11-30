@@ -1416,6 +1416,58 @@ static void game_generate_traits(struct game_s *g)
     }
 }
 
+/* GAL-03 unique star systems (part of the planet traits rule): rare, valuable systems built from
+   existing specials and traits, at least 4 parsecs from every homeworld */
+static void game_generate_unique_systems(struct game_s *g)
+{
+    uint32_t seed = (g->galaxy_seed * 3266489917u) ^ 0x554e4951;
+    int num = (g->galaxy_size >= GALAXY_SIZE_LARGE) ? 3 : 2;
+    if (!g->rules_planet_traits) {
+        return;
+    }
+    for (int w = 0; w < 8; ++w) {
+        rnd_0_nm1(2, &seed);
+    }
+    for (int k = 0; k < num; ++k) {
+        for (int loops = 0; loops < 200; ++loops) {
+            int i = rnd_0_nm1(g->galaxy_stars, &seed);
+            planet_t *p = &(g->planet[i]);
+            bool ok = (i != g->evn.planet_orion_i) && (p->type != PLANET_TYPE_NOT_HABITABLE) && (p->traits == 0) && (p->special == PLANET_SPECIAL_NORMAL);
+            for (player_id_t pl = PLAYER_0; ok && (pl < g->players); ++pl) {
+                const planet_t *h = &(g->planet[g->evn.home[pl]]);
+                ok = (util_math_dist_steps(p->x, p->y, h->x, h->y) >= 4);
+            }
+            if (!ok) {
+                continue;
+            }
+            switch (k % 3) {
+                case 0: /* garden world */
+                    p->type = PLANET_TYPE_TERRAN;
+                    p->growth = PLANET_GROWTH_GAIA;
+                    p->max_pop1 = p->max_pop2 = p->max_pop3 = 110;
+                    break;
+                case 1: /* treasure world */
+                    p->type = PLANET_TYPE_BARREN;
+                    p->growth = PLANET_GROWTH_HOSTILE;
+                    p->special = PLANET_SPECIAL_ULTRA_RICH;
+                    p->max_pop1 = p->max_pop2 = p->max_pop3 = 50;
+                    game_planet_add_trait(p, PLANET_TRAIT_CRYSTALLINE);
+                    break;
+                default: /* ancient capital */
+                    p->type = PLANET_TYPE_JUNGLE;
+                    p->growth = PLANET_GROWTH_NORMAL;
+                    p->special = PLANET_SPECIAL_ARTIFACTS;
+                    p->max_pop1 = p->max_pop2 = p->max_pop3 = 80;
+                    game_planet_add_trait(p, PLANET_TRAIT_UNUSUAL_BIOSPHERE);
+                    break;
+            }
+            p->infogfx = tbl_planet_type_infogfx[p->type][rnd_0_nm1(6, &seed)] - 1;
+            log_message("Unique system: %s (%i)\n", p->name, k % 3);
+            break;
+        }
+    }
+}
+
 int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_s *opt)
 {
     uint8_t researchflag[6 * 50];
@@ -1478,6 +1530,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
     }
     game_generate_home_etc(g, opt);
     game_generate_traits(g);
+    game_generate_unique_systems(g);
     if (g->rules_anomalies) {
         /* GAL-04: ~1 in 12 stars, own random stream so vanilla rolls are untouched */
         uint32_t seed = (g->galaxy_seed * 2246822519u) ^ 0x414e4f4d;
