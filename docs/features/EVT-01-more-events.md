@@ -8,7 +8,7 @@ MOO1 has 16 events (`gameevent_type_t`). Each fires at most once per game and ha
 
 ## 3. Spec (as built, all ⚑ defaults)
 
-- **Rule:** Rules → Planetary Development → "More Random Events (new games)" (`rules_more_events`, game rules byte bit 4).
+- **Rule:** Rules → Expansion (new games) → "More Events" (`rules_more_events`, game rules byte bit 4).
 - From year 10, a 1-in-15 chance each turn that a random living empire gets one of these at a random planet of theirs. They can repeat, and they're reported as turn messages, so no new artwork is needed:
 
 | Event | Effect |

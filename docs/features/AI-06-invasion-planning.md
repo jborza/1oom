@@ -5,7 +5,7 @@
 ## Framework for all AI improvements
 
 - Each player has an "improved AI" flag, fixed at new game and stored in the save (game-level padding byte).
-- **Rules → AI → "Improved AI (new games)"** (`rules_ai_improved`) turns it on for every AI player.
+- **Rules → Expansion (new games) → "Improved AI"** (`rules_ai_improved`) turns it on for every AI player.
 - **Testing:** `-aiimproved MASK` sets it per player (bit 0 = player 1), so improved and classic AIs play in the same game.
 - **`tests/tools/ai_h2h.sh BINARY TURNS SEEDS…`** runs every seed twice (improved on players 1, 3, 5, then 2, 4, 6) and prints the improved empires' share of planets and population; 50 % = no difference.
 - Improvements check `AI_IMPROVED(g, player)`. With the flag off the classic code runs unchanged, and vanilla saves stay byte-identical.

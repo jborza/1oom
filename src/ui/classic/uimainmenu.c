@@ -157,6 +157,7 @@ typedef enum {
     MAIN_MENU_PAGE_OPTIONS_RULES_PLANETARY_DEVELOPMENT,
     MAIN_MENU_PAGE_OPTIONS_RULES_SLIDER_BEHAVIOR,
     MAIN_MENU_PAGE_OPTIONS_RULES_OTHER,
+    MAIN_MENU_PAGE_OPTIONS_RULES_EXPANSION,
     MAIN_MENU_PAGE_PRESET,
     MAIN_MENU_PAGE_NUM,
 } main_menu_page_id_t;
@@ -560,14 +561,27 @@ static void main_menu_make_options_rules_page(struct main_menu_data_s *d)
     menu_make_page(menu_allocate_item(), "Slider Behavior", MAIN_MENU_PAGE_OPTIONS_RULES_SLIDER_BEHAVIOR, MOO_KEY_l);
     menu_make_page(menu_allocate_item(), "Space Battle", MAIN_MENU_PAGE_OPTIONS_RULES_BATTLE, MOO_KEY_s);
     menu_make_page(menu_allocate_item(), "Other", MAIN_MENU_PAGE_OPTIONS_RULES_OTHER, MOO_KEY_t);
+    menu_make_page(menu_allocate_item(), "Expansion (new games)", MAIN_MENU_PAGE_OPTIONS_RULES_EXPANSION, MOO_KEY_e);
+    menu_make_back(menu_allocate_item());
+}
+
+/* rules of this fork; each is copied into a game when it is created and saved with it */
+static void main_menu_make_options_rules_expansion_page(struct main_menu_data_s *d)
+{
+    d->set_item_dimensions = mm_options_set_item_dimensions;
+    menu_make_bool(menu_allocate_item(), "Planet Traits", &game_num_planet_traits, MOO_KEY_t);
+    menu_make_bool(menu_allocate_item(), "Ship Retrofit", &game_num_retrofit, MOO_KEY_r);
+    menu_make_bool(menu_allocate_item(), "Pirate Enclaves", &game_num_pirates, MOO_KEY_p);
+    menu_make_bool(menu_allocate_item(), "Planet Focus", &game_num_specialization, MOO_KEY_f);
+    menu_make_bool(menu_allocate_item(), "More Events", &game_num_more_events, MOO_KEY_e);
+    menu_make_bool(menu_allocate_item(), "Improved AI", &game_num_ai_improved, MOO_KEY_i);
+    menu_make_bool(menu_allocate_item(), "Fair AI", &game_num_fair_ai, MOO_KEY_a);
     menu_make_back(menu_allocate_item());
 }
 
 static void main_menu_make_options_rules_ai_page(struct main_menu_data_s *d)
 {
     d->set_item_dimensions = mm_options_set_item_dimensions;
-    menu_make_bool(menu_allocate_item(), "Improved AI (new games)", &game_num_ai_improved, MOO_KEY_UNKNOWN);
-    menu_make_bool(menu_allocate_item(), "Fair AI, no bonuses (new games)", &game_num_fair_ai, MOO_KEY_UNKNOWN);
     menu_make_bool(menu_allocate_item(), "Transport Range Fix", &game_num_ai_trans_range_fix, MOO_KEY_UNKNOWN);
     menu_make_bool(menu_allocate_item(), "Doom Stack Fix", &game_num_doom_stack_fix, MOO_KEY_UNKNOWN);
     menu_make_bool(menu_allocate_item(), "First Tech Cost Fix", &game_num_ai_first_tech_cost_fix, MOO_KEY_UNKNOWN);
@@ -621,11 +635,6 @@ static void main_menu_make_options_rules_planetary_development_page(struct main_
     menu_make_bool(menu_allocate_item(), "Soil Rounding Fix", &game_num_soil_rounding_fix, MOO_KEY_UNKNOWN);
     menu_make_bool(menu_allocate_item(), "Waste Calc Fix", &game_num_waste_calc_fix, MOO_KEY_UNKNOWN);
     menu_make_bool(menu_allocate_item(), "Colonized Factories Fix", &game_num_colonized_factories_fix, MOO_KEY_UNKNOWN);
-    menu_make_bool(menu_allocate_item(), "Planet Traits (new games)", &game_num_planet_traits, MOO_KEY_UNKNOWN);
-    menu_make_bool(menu_allocate_item(), "Ship Retrofit (new games)", &game_num_retrofit, MOO_KEY_UNKNOWN);
-    menu_make_bool(menu_allocate_item(), "Pirate Enclaves (new games)", &game_num_pirates, MOO_KEY_UNKNOWN);
-    menu_make_bool(menu_allocate_item(), "Planet Focus (new games)", &game_num_specialization, MOO_KEY_UNKNOWN);
-    menu_make_bool(menu_allocate_item(), "More Random Events (new games)", &game_num_more_events, MOO_KEY_UNKNOWN);
     menu_make_back(menu_allocate_item());
 }
 
@@ -732,6 +741,9 @@ static struct main_menu_page_s mm_pages[MAIN_MENU_PAGE_NUM] = {
     },
     {
         main_menu_make_options_rules_other_page,
+    },
+    {
+        main_menu_make_options_rules_expansion_page,
     },
     {
         main_menu_make_preset_page,

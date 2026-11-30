@@ -14,7 +14,7 @@
 
 ## 3. Spec (as built)
 
-- **Rule:** Rules → AI → "Fair AI, no bonuses (new games)" (`rules_fair_ai`, game rules byte bit 5). It is orthogonal to the difficulty level: the difficulty still sets AI behavior (aggression, diplomacy), only the bonuses go.
+- **Rule:** Rules → Expansion (new games) → "Fair AI" (`rules_fair_ai`, game rules byte bit 5). It is orthogonal to the difficulty level: the difficulty still sets AI behavior (aggression, diplomacy), only the bonuses go.
 - **Removed:** the production bonus, the missile base discount, and the human research penalty (everyone pays the AI rate).
 - **Free colony ships replaced:** the AI builds them (see below).
 

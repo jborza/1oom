@@ -5,7 +5,7 @@
 
 ## 3. Spec (as built)
 
-- **Rule:** Rules → Planetary Development → "Planet Focus (new games)" (`rules_specialization`, game rules byte bit 3).
+- **Rule:** Rules → Expansion (new games) → "Planet Focus" (`rules_specialization`, game rules byte bit 3).
 - **Focus per planet** (stored in a spare planet byte; old saves load as Balanced):
   - Industrial: +15 % IND spending
   - Military: +15 % SHIP and DEF spending

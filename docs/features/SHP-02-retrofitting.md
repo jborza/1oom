@@ -9,7 +9,7 @@ MOO1 designs can't be edited. Obsolete ships are scrapped for 25 % of their cost
 
 ## 3. Spec (as built)
 
-- **Rule:** Rules → Planetary Development → "Ship Retrofit (new games)" (`rules_retrofit`). Stored in the save (game rules byte, bit 1).
+- **Rule:** Rules → Expansion (new games) → "Ship Retrofit" (`rules_retrofit`). Stored in the save (game rules byte, bit 1).
 - **Refit:** ships of design A orbiting one of your colonies become design B of the **same hull**. They're available immediately.
 - **Cost per ship:** max(0, cost B − cost A) + 10 % of cost B, paid from the empire reserve. Only as many ships as the reserve covers are refitted. Downgrades pay just the fee.
 - **Command-line UI:** `refit FROM TO [NUM]` at the selected planet (design numbers as in `des`).

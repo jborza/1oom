@@ -115,6 +115,16 @@ static int game_get_opts_value(const struct game_s *g)
 
 static void game_set_custom_opts_from_cfg(struct game_new_options_s *go)
 {
+    /* GAL-01: show the real defaults instead of 0 = "default" */
+    if ((go->galaxy_shape_arms < 2) || (go->galaxy_shape_arms > 4)) {
+        go->galaxy_shape_arms = 2;
+    }
+    if ((go->galaxy_shape_strength < 25) || (go->galaxy_shape_strength > 100)) {
+        go->galaxy_shape_strength = 75;
+    }
+    if (go->galaxy_shape >= GALAXY_SHAPE_NUM) {
+        go->galaxy_shape = GALAXY_SHAPE_CLASSIC;
+    }
     uint32_t races = game_opt_custom_race_value;
     uint32_t banners = game_opt_custom_banner_value;
     uint32_t is_ai = game_opt_custom_isai_value;

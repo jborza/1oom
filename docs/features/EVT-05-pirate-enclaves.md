@@ -9,7 +9,7 @@ MOO1 has no third-party factions except monsters (Crystal, Amoeba, Guardian), an
 
 ## 3. Spec (as built)
 
-- **Rule:** Rules → Planetary Development → "Pirate Enclaves (new games)" (`rules_pirates`, game rules byte bit 2).
+- **Rule:** Rules → Expansion (new games) → "Pirate Enclaves" (`rules_pirates`, game rules byte bit 2).
 - **Base:** a strength value 1–250 on an unowned star (the last spare byte of the planet record). It blocks colonizing that star; AI colony ships ignore it.
 - **Spawning (⚑):** from year 30, a 1-in-25 chance each turn while there are at most players/2 bases. It picks an unowned, fleet-free star 3–7 parsecs from the nearest colony. Starting strength is 20 + year/4. All humans get a message.
 - **Growth:** +1 strength per turn.
