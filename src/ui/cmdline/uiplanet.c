@@ -182,6 +182,10 @@ void ui_planet_look(const struct game_s *g, int api, uint8_t planet_i, bool show
                 if (p->pirates > 0) {
                     printf(", PIRATE BASE (strength %i)", p->pirates);
                 }
+                if (p->focus != PLANET_FOCUS_BALANCED) {
+                    static const char *fn[PLANET_FOCUS_NUM] = { "", "INDUSTRIAL", "MILITARY", "RESEARCH", "GROWTH" };
+                    printf(", %s FOCUS", fn[p->focus]);
+                }
             }
             if (g->evn.have_plague && (g->evn.plague_planet_i == planet_i)) {
                 str = game_str_sm_plague;
@@ -547,5 +551,30 @@ int ui_cmd_planet_governor(struct game_s *g, int api, struct input_token_s *para
         game_planet_govern(g, g->planet_focus_i[api]);
     }
     printf("Governor of %s: %s\n", p->name, names[p->governor]);
+    return 0;
+}
+
+/* PLN-02: focus [b|i|m|r|g] */
+int ui_cmd_planet_focus(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    static const char *names[PLANET_FOCUS_NUM] = { "balanced", "industrial (+15% IND)", "military (+15% SHIP, DEF)", "research (+15% TECH)", "growth (+15% ECO)" };
+    static const char keys[PLANET_FOCUS_NUM] = { 'b', 'i', 'm', 'r', 'g' };
+    planet_t *p = &(g->planet[g->planet_focus_i[api]]);
+    if ((p->owner != api) || !g->rules_specialization) {
+        if (!g->rules_specialization) {
+            printf("Planet focus is off for this game (Rules: Planet Focus, new games)\n");
+        }
+        return -1;
+    }
+    if (num_param > 0) {
+        int f;
+        for (f = 0; (f < PLANET_FOCUS_NUM) && (keys[f] != (param[0].str[0] | 0x20)); ++f) {
+        }
+        if (f == PLANET_FOCUS_NUM) {
+            return -1;
+        }
+        p->focus = f;
+    }
+    printf("Focus of %s: %s\n", p->name, names[p->focus]);
     return 0;
 }

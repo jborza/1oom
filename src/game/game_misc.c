@@ -720,11 +720,23 @@ int game_get_pop_growth_for_eco(const struct game_s *g, const planet_t *p, int e
     return MIN(v, vmax);
 }
 
-int game_adjust_prod_by_planet(int prod, const planet_t *p, race_t race)
+/* PLN-02: +15 % for the slider(s) a planet specializes in */
+int game_planet_focus_bonus(const planet_t *p, planet_slider_i_t si)
 {
-    int pct = 0;
+    switch (p->focus) {
+        case PLANET_FOCUS_INDUSTRIAL: return (si == PLANET_SLIDER_IND) ? 15 : 0;
+        case PLANET_FOCUS_MILITARY: return ((si == PLANET_SLIDER_SHIP) || (si == PLANET_SLIDER_DEF)) ? 15 : 0;
+        case PLANET_FOCUS_RESEARCH: return (si == PLANET_SLIDER_TECH) ? 15 : 0;
+        case PLANET_FOCUS_GROWTH: return (si == PLANET_SLIDER_ECO) ? 15 : 0;
+        default: return 0;
+    }
+}
+
+int game_adjust_prod_by_planet(int prod, const planet_t *p, race_t race, planet_slider_i_t si)
+{
+    int pct = game_planet_focus_bonus(p, si);
     prod = game_adjust_prod_by_special(prod, p->special);
-    if (p->traits == 0) {
+    if ((p->traits == 0) && (pct == 0)) {
         return prod;
     }
     if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_VOLCANIC)) { pct += 25; }
@@ -757,6 +769,7 @@ int game_get_tech_prod(int prod, int slider, race_t race, const planet_t *p)
     if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_MAGNETIC_ANOMALY)) {
         v += v / 2;
     }
+    v += (v * game_planet_focus_bonus(p, PLANET_SLIDER_TECH)) / 100;
     return MIN(v, 0x7fff);
 }
 

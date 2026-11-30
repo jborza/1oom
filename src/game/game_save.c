@@ -120,7 +120,8 @@ static int game_save_encode_planet(uint8_t *buf, int pos, const planet_t *p, int
     SG_1OOM_EN_U8(p->pop_tenths);
     SG_1OOM_EN_BV(p->explored, PLAYER_NUM);
     SG_1OOM_EN_BV(p->unrefuel, PLAYER_NUM);
-    SG_1OOM_EN_DUMMY(4);
+    SG_1OOM_EN_U8(p->focus);    /* was padding */
+    SG_1OOM_EN_DUMMY(3);
     SG_1OOM_EN_U8(p->pop_oper_fact);
     SG_1OOM_EN_U16(p->bc_to_refit);
     SG_1OOM_EN_U16(p->rebels);
@@ -177,7 +178,11 @@ static int game_save_decode_planet(const uint8_t *buf, int pos, planet_t *p, int
     SG_1OOM_DE_U8(p->pop_tenths);
     SG_1OOM_DE_BV(p->explored, PLAYER_NUM);
     SG_1OOM_DE_BV(p->unrefuel, PLAYER_NUM);
-    SG_1OOM_DE_DUMMY(4);
+    SG_1OOM_DE_U8(p->focus);
+    if (p->focus >= PLANET_FOCUS_NUM) {
+        p->focus = PLANET_FOCUS_BALANCED;
+    }
+    SG_1OOM_DE_DUMMY(3);
     SG_1OOM_DE_U8(p->pop_oper_fact);
     SG_1OOM_DE_U16(p->bc_to_refit);
     SG_1OOM_DE_U16(p->rebels);
@@ -681,7 +686,7 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     SG_1OOM_EN_BV(g->is_ai, PLAYER_NUM);
     SG_1OOM_EN_BV(g->refuse, PLAYER_NUM);
     SG_1OOM_EN_U8(g->ai_id);
-    SG_1OOM_EN_U8((g->rules_planet_traits ? 1 : 0) | (g->rules_retrofit ? 2 : 0) | (g->rules_pirates ? 4 : 0)); /* was padding; old saves read as 0 */
+    SG_1OOM_EN_U8((g->rules_planet_traits ? 1 : 0) | (g->rules_retrofit ? 2 : 0) | (g->rules_pirates ? 4 : 0) | (g->rules_specialization ? 8 : 0)); /* was padding; old saves read as 0 */
     SG_1OOM_EN_DUMMY(2);
     SG_1OOM_EN_U8(g->active_player);
     SG_1OOM_EN_U8(g->difficulty);
@@ -767,6 +772,7 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
         g->rules_planet_traits = (rules & 1) != 0;
         g->rules_retrofit = (rules & 2) != 0;
         g->rules_pirates = (rules & 4) != 0;
+        g->rules_specialization = (rules & 8) != 0;
     }
     SG_1OOM_DE_DUMMY(2);
     SG_1OOM_DE_U8(g->active_player);

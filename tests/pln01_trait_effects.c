@@ -24,19 +24,19 @@ int main(void)
     p->owner = PLAYER_0;
     p->special = PLANET_SPECIAL_RICH;
     /* no traits: same as vanilla */
-    assert(game_adjust_prod_by_planet(100, p, RACE_HUMAN) == 200);
+    assert(game_adjust_prod_by_planet(100, p, RACE_HUMAN, PLANET_SLIDER_IND) == 200);
     assert(game_get_tech_prod(100, 100, RACE_HUMAN, p) == 100);
     /* Volcanic Rich = Rich x 1.25 */
     p->traits = PLANET_TRAIT_BIT(PLANET_TRAIT_VOLCANIC);
-    assert(game_adjust_prod_by_planet(100, p, RACE_HUMAN) == 250);
+    assert(game_adjust_prod_by_planet(100, p, RACE_HUMAN, PLANET_SLIDER_IND) == 250);
     /* Crystalline: +25%, Silicoid +50% */
     p->special = PLANET_SPECIAL_NORMAL;
     p->traits = PLANET_TRAIT_BIT(PLANET_TRAIT_CRYSTALLINE);
-    assert(game_adjust_prod_by_planet(100, p, RACE_HUMAN) == 125);
-    assert(game_adjust_prod_by_planet(100, p, RACE_SILICOID) == 150);
+    assert(game_adjust_prod_by_planet(100, p, RACE_HUMAN, PLANET_SLIDER_IND) == 125);
+    assert(game_adjust_prod_by_planet(100, p, RACE_SILICOID, PLANET_SLIDER_IND) == 150);
     /* Low gravity -20% */
     p->traits = PLANET_TRAIT_BIT(PLANET_TRAIT_LOW_GRAVITY);
-    assert(game_adjust_prod_by_planet(100, p, RACE_HUMAN) == 80);
+    assert(game_adjust_prod_by_planet(100, p, RACE_HUMAN, PLANET_SLIDER_IND) == 80);
     /* research +50% each for biosphere and magnetic */
     p->traits = PLANET_TRAIT_BIT(PLANET_TRAIT_UNUSUAL_BIOSPHERE);
     assert(game_get_tech_prod(100, 100, RACE_HUMAN, p) == 150);
@@ -91,6 +91,21 @@ int main(void)
         assert(game_battle_get_priority(&bt, &bt.item[0], RACE_HUMAN) == 0);
         game_battle_build_priority(&bt);
         assert(bt.priority[0] == 1);    /* defender now moves first */
+    }
+    /* PLN-02 focus: +15 % on its sliders only, stacks with traits */
+    {
+        static planet_t q;
+        memset(&q, 0, sizeof(q));
+        q.special = PLANET_SPECIAL_NORMAL;
+        q.focus = PLANET_FOCUS_INDUSTRIAL;
+        assert(game_adjust_prod_by_planet(100, &q, RACE_HUMAN, PLANET_SLIDER_IND) == 115);
+        assert(game_adjust_prod_by_planet(100, &q, RACE_HUMAN, PLANET_SLIDER_SHIP) == 100);
+        q.focus = PLANET_FOCUS_MILITARY;
+        assert(game_adjust_prod_by_planet(100, &q, RACE_HUMAN, PLANET_SLIDER_DEF) == 115);
+        q.focus = PLANET_FOCUS_RESEARCH;
+        assert(game_get_tech_prod(100, 100, RACE_HUMAN, &q) == 115);
+        q.traits = PLANET_TRAIT_BIT(PLANET_TRAIT_UNUSUAL_BIOSPHERE);
+        assert(game_get_tech_prod(100, 100, RACE_HUMAN, &q) == 172);   /* 150 + 15 % */
     }
     puts("PLN-01 trait effects: all checks passed");
     return 0;

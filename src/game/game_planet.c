@@ -265,7 +265,7 @@ int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, plane
         case PLANET_SLIDER_SHIP:
             {
                 int vthis, vtotal, cost;
-                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_SHIP]) / 100, p, g->eto[p->owner].race);
+                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_SHIP]) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_SHIP);
                 vtotal = vthis + p->bc_to_ship;
                 if (p->buildship == BUILDSHIP_STARGATE) {
                     cost = game_num_stargate_cost;
@@ -303,7 +303,7 @@ int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, plane
             {
                 int vthis, vtotal, cost, v8, va;
                 cost = game_get_base_cost(g, player);
-                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_DEF]) / 100, p, g->eto[p->owner].race);
+                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_DEF]) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_DEF);
                 vtotal = vthis + p->bc_to_base;
                 v8 = p->bc_upgrade_base;
                 if (vthis == 0) {
@@ -345,7 +345,7 @@ int game_planet_get_slider_text(const struct game_s *g, const planet_t *p, plane
                 const char *str = NULL;
                 int vthis, cost;
                 cost = game_planet_get_fact_adj_cost(g, p);
-                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_IND]) / 100, p, g->eto[p->owner].race);
+                vthis = game_adjust_prod_by_planet((p->prod_after_maint * p->slider[PLANET_SLIDER_IND]) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_IND);
                 if (vthis != 0) {
                     int v20;
                     v20 = (vthis * 10) / cost;

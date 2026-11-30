@@ -6,6 +6,7 @@
 
 extern bool game_num_deterministic;
 extern bool game_num_ai_trans_range_fix;
+extern bool game_num_specialization; /* PLN-02 new-game default, copied to g->rules_specialization */
 extern bool game_num_pirates;    /* EVT-05 new-game default, copied to g->rules_pirates */
 extern bool game_num_retrofit;   /* SHP-02 new-game default, copied to g->rules_retrofit */
 extern bool game_num_planet_traits; /* new-game default; the game keeps its own copy in g->rules_planet_traits */

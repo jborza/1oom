@@ -2012,6 +2012,14 @@ static void game_ai_classic_turn_p3(struct game_s *g)
                     sl[PLANET_SLIDER_SHIP] += v;
                     sl[PLANET_SLIDER_DEF] = 0;
                 }
+                if (g->rules_specialization) {
+                    /* PLN-02: focus on whatever this planet spends most on */
+                    int mil = sl[PLANET_SLIDER_SHIP] + sl[PLANET_SLIDER_DEF], best = mil;
+                    p->focus = PLANET_FOCUS_MILITARY;
+                    if (sl[PLANET_SLIDER_IND] > best) { best = sl[PLANET_SLIDER_IND]; p->focus = PLANET_FOCUS_INDUSTRIAL; }
+                    if (sl[PLANET_SLIDER_TECH] > best) { best = sl[PLANET_SLIDER_TECH]; p->focus = PLANET_FOCUS_RESEARCH; }
+                    if (sl[PLANET_SLIDER_ECO] > best) { p->focus = PLANET_FOCUS_GROWTH; }
+                }
             }
         }
         if ((g->year % 10) == pi) {

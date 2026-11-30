@@ -59,7 +59,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | SHP-01 | Additional weapons | idea | Touches ship tech tables. |
 | ECO-01 | Colony governor | done (no classic UI yet) | |
 | ECO-05 | Colony development automation | done via ECO-01 | The governor switches from factories to its goal when they are full. |
-| PLN-02 | Planet specialization | idea | |
+| PLN-02 | Planet specialization | done (no classic UI yet) | |
 | PLN-03 | Planetary projects | idea | |
 | CBT-01 | Improved battle AI | idea | |
 | AI-05 | Stronger ship-design AI | idea | After SHP-01. |
