@@ -63,7 +63,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | PLN-03 | Planetary projects | idea | |
 | CBT-01 | Improved battle AI | idea | |
 | AI-05 | Stronger ship-design AI | idea | After SHP-01. |
-| AI-06 | Better invasion planning | idea | |
+| AI-06 | Better invasion planning | done, no measurable effect | AIs rarely invade at all; see feature file. |
 
 ## Phase 3 — Raising original limits
 

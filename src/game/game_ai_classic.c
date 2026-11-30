@@ -911,9 +911,86 @@ static void game_ai_classic_turn_p1_send_idle(struct game_s *g, struct ai_turn_p
     }
 }
 
+/* AI-06 improved invasions: only undefended targets, enough troops, pooled from up to 3 planets */
+static void game_ai_improved_trans_en(struct game_s *g, player_id_t pi)
+{
+    int bestspeed = game_ai_best_speed(g, pi) * 30 + 30;
+    empiretechorbit_t *e = &(g->eto[pi]);
+    BOOLVEC_DECLARE(tbl_from, PLANETS_MAX);
+    BOOLVEC_DECLARE(tbl_busy, PLANETS_MAX);
+    BOOLVEC_CLEAR(tbl_busy, PLANETS_MAX);
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        const planet_t *p = &(g->planet[i]);
+        BOOLVEC_SET(tbl_from, i, (p->owner == pi) && (p->pop >= (p->max_pop3 / 2)) && (p->pop > 20) && (p->unrest != PLANET_UNREST_REBELLION) && (p->trans_num == 0));
+    }
+    for (int i = 0; i < g->transport_num; ++i) {
+        if (g->transport[i].owner == pi) {
+            BOOLVEC_SET1(tbl_busy, g->transport[i].dest);
+        }
+    }
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        const planet_t *pt = &(g->planet[i]);
+        player_id_t owner = pt->owner;
+        bool have_orbit = false, defended = (pt->missile_bases > 0);
+        int need, got = 0, n = 0;
+        uint8_t src[3];
+        if (0
+          || (owner == PLAYER_NONE) || (owner == pi) || BOOLVEC_IS1(tbl_busy, i)
+          || !(IS_AI(g, owner) || (g->evn.ceasefire[owner][pi] <= 0))
+          || (e->treaty[owner] == TREATY_ALLIANCE)
+          || (e->have_colony_for > pt->type)
+          || (pt->within_frange[pi] != 1)
+        ) {
+            continue;
+        }
+        for (int j = 0; j < NUM_SHIPDESIGNS; ++j) {
+            have_orbit |= (e->orbit[i].ships[j] > 0);
+            defended |= (g->eto[owner].orbit[i].ships[j] > 0);
+        }
+        if (!have_orbit || defended) {
+            continue;   /* transports would be shot down */
+        }
+        need = (pt->pop * 3) / 2 + 5;
+        /* nearest sources first */
+        while ((n < 3) && (got < need)) {
+            int best = -1, bestd = bestspeed;
+            for (int j = 0; j < g->galaxy_stars; ++j) {
+                if (BOOLVEC_IS1(tbl_from, j)) {
+                    int d = util_math_dist_fast(pt->x, pt->y, g->planet[j].x, g->planet[j].y);
+                    if (d < bestd) {
+                        bestd = d;
+                        best = j;
+                    }
+                }
+            }
+            if (best < 0) {
+                break;
+            }
+            BOOLVEC_SET0(tbl_from, best);
+            src[n++] = best;
+            got += g->planet[best].pop / 2;
+        }
+        if (got < need) {
+            for (int k = 0; k < n; ++k) {
+                BOOLVEC_SET1(tbl_from, src[k]);   /* not enough: keep the troops home */
+            }
+            continue;
+        }
+        for (int k = 0; k < n; ++k) {
+            planet_t *pf = &(g->planet[src[k]]);
+            pf->trans_num = pf->pop / 2;
+            pf->trans_dest = i;
+        }
+    }
+}
+
 static void game_ai_classic_turn_p1_trans_en(struct game_s *g, struct ai_turn_p1_s *ait, player_id_t pi)
 {
     int bestspeed = game_ai_best_speed(g, pi) * 30 + 30;
+    if (AI_IMPROVED(g, pi)) {
+        game_ai_improved_trans_en(g, pi);
+        return;
+    }
     empiretechorbit_t *e = &(g->eto[pi]);
     BOOLVEC_DECLARE(tbl_trans_from, PLANETS_MAX); /* NOTE overwrites ait->tbl_planet_own_i */
     BOOLVEC_DECLARE(tbl_trans_to, PLANETS_MAX);

@@ -479,6 +479,10 @@ const struct cmdline_options_s main_cmdline_options[] = {
     { "-shapestrength", 1,
       options_set_int_var, (void *)&game_opt_new.galaxy_shape_strength,
       "PERCENT", "Galaxy shape strength (25..100, default 75)" },
+    { "-aiimproved", 1,
+      options_set_int_var, (void *)&game_num_ai_improved_mask,
+      "MASK", "New game: improved AI for these players (bit 0 = player 1);\n"
+              "for head-to-head AI tests" },
     { "-savequit", 0,
       options_enable_bool_var, (void *)&game_opt_save_quit,
       NULL, "Save and quit (for debugging)" },
@@ -665,6 +669,7 @@ const struct cfg_items_s game_cfg_items[] = {
     CFG_ITEM_BOOL("rules_pirates", &game_num_pirates),
     CFG_ITEM_BOOL("rules_specialization", &game_num_specialization),
     CFG_ITEM_BOOL("rules_more_events", &game_num_more_events),
+    CFG_ITEM_BOOL("rules_ai_improved", &game_num_ai_improved),
     CFG_ITEM_BOOL("rules_ai_first_tech_cost_fix", &game_num_ai_first_tech_cost_fix),
     CFG_ITEM_BOOL("rules_doom_stack_fix", &game_num_doom_stack_fix),
     CFG_ITEM_BOOL("rules_bt_no_tohit_acc", &game_num_bt_no_tohit_acc),

@@ -296,6 +296,7 @@ struct game_s {
     bool rules_pirates;         /* EVT-05, fixed at new game */
     bool rules_specialization;  /* PLN-02, fixed at new game */
     bool rules_more_events;     /* EVT-01, fixed at new game */
+    BOOLVEC_DECLARE(ai_improved, PLAYER_NUM);   /* AI-0x improvements per player, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */
     uint8_t galaxy_h;  /* 4 6 7 9 */
     uint8_t galaxy_stars;  /* w*h */
@@ -343,6 +344,8 @@ static inline bool IS_HUMAN(const struct game_s *g, player_id_t i)
     */
     return IS_PLAYER(g, i) && BOOLVEC_IS0(g->is_ai, i);
 }
+
+#define AI_IMPROVED(_g_, _p_) (BOOLVEC_IS1((_g_)->ai_improved, (_p_)) && IS_AI((_g_), (_p_)))
 
 static inline bool IS_ALIVE(const struct game_s *g, player_id_t i)
 {
