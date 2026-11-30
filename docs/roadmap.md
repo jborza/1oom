@@ -55,11 +55,11 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | EVT-01 | Additional random events | done (v1) | Six text-only events; vanilla events untouched. |
 | EVT-02 | Space monsters | idea | |
 | EVT-07 | Multiple Orion-like mysteries | idea | |
-| SHP-02 | Ship retrofitting | done (no classic UI yet) | **High priority.** |
+| SHP-02 | Ship retrofitting | done | **High priority.** |
 | SHP-01 | Additional weapons | idea | Touches ship tech tables. |
-| ECO-01 | Colony governor | done (no classic UI yet) | |
+| ECO-01 | Colony governor | done | |
 | ECO-05 | Colony development automation | done via ECO-01 | The governor switches from factories to its goal when they are full. |
-| PLN-02 | Planet specialization | done (no classic UI yet) | |
+| PLN-02 | Planet specialization | done | |
 | PLN-03 | Planetary projects | idea | |
 | CBT-01 | Improved battle AI | tried, nothing kept | Retreat and pre-battle decline both made the AI weaker; see feature file. |
 | AI-05 | Stronger ship-design AI | done | Best-of-6 by combat value; +3 pts head-to-head in real battles. |

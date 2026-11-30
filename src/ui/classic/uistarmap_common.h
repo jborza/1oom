@@ -46,6 +46,9 @@ struct starmap_data_s {
     int16_t oi_alt_r;
     int16_t oi_ctrl_r;
     int16_t oi_alt_o;
+    int16_t oi_alt_g;   /* ECO-01 governor */
+    int16_t oi_alt_p;   /* PLN-02 focus */
+    int16_t oi_alt_u;   /* SHP-02 refit */
     int16_t oi_tbl_stars[PLANETS_MAX];
     int16_t oi_scroll;
     int16_t oi_ctrl_left;
@@ -118,6 +121,9 @@ struct starmap_data_s {
         d.oi_alt_o = UIOBJI_INVALID; \
         d.oi_alt_r = UIOBJI_INVALID; \
         d.oi_ctrl_r = UIOBJI_INVALID; \
+        d.oi_alt_g = UIOBJI_INVALID; \
+        d.oi_alt_p = UIOBJI_INVALID; \
+        d.oi_alt_u = UIOBJI_INVALID; \
         for (int i = 0; i < g->galaxy_stars; ++i) { \
             d.oi_tbl_stars[i] = UIOBJI_INVALID; \
         } \

@@ -1,6 +1,6 @@
 # SHP-02 — Ship retrofitting
 
-**Status:** game logic, AI and command-line UI done; **classic UI not built yet**
+**Status:** done, including classic UI (checked on screen with tests/tools/ui_shot.sh)
 **Decision:** derive a new design; old-design ships at a colony convert, paying the cost difference plus a small fee.
 
 ## 1. How it worked before
@@ -21,6 +21,4 @@ MOO1 designs can't be edited. Obsolete ships are scrapped for 25 % of their cost
 - `tests/shp02_refit.c`: cost formula, hull and ownership checks, reserve limit, rule off.
 - All-AI runs with the rule on, 3 seeds × 250 turns: no crashes.
 
-## 4. Not built yet
-
-- **Classic UI** to order a refit (e.g. on the ship design or fleet screen). It needs on-screen checking, so it is batched with the other classic UI work.
+- **Classic UI:** on the starmap with one of your colonies selected, **Alt+U** refits every ship orbiting it into the newest design of the same hull (never into a colony ship design), after a yes/no dialog showing the total cost and the reserve. If the reserve can't pay for all of them, the dialog says so and only what it covers is refitted.

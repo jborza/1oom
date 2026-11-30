@@ -6,6 +6,7 @@
 #include "comp.h"
 #include "game.h"
 #include "game_aux.h"
+#include "game_design.h"
 #include "game_fleet.h"
 #include "game_misc.h"
 #include "game_num.h"
@@ -24,6 +25,7 @@
 #include "uidraw.h"
 #include "uidefs.h"
 #include "uidelay.h"
+#include "uidialog.h"
 #include "uiobj.h"
 #include "uisound.h"
 #include "uistarmap.h"
@@ -69,6 +71,18 @@ static void ui_starmap_draw_planetinfo_do(const struct game_s *g, player_id_t ap
         } else {
             const char *str = NULL;
             lbxgfx_draw_frame(229, 27, ui_data.gfx.planets.planet[p->infogfx], UI_SCREEN_W, ui_scale);
+            if ((p->owner == api) && ((p->governor != PLANET_GOVERNOR_OFF) || (p->focus != PLANET_FOCUS_BALANCED))) {
+                /* ECO-01 / PLN-02 indicator over the planet picture (Alt+G governor, Alt+P focus) */
+                static const char *gov[PLANET_GOVERNOR_NUM] = { "", "GOV S", "GOV T", "GOV D" };
+                static const char *foc[PLANET_FOCUS_NUM] = { "", "IND", "MIL", "RES", "GRO" };
+                lbxfont_select(2, 0xe, 0, 0);
+                if (p->governor != PLANET_GOVERNOR_OFF) {
+                    lbxfont_print_str_normal(230, 28, gov[p->governor], UI_SCREEN_W, ui_scale);
+                }
+                if (p->focus != PLANET_FOCUS_BALANCED) {
+                    lbxfont_print_str_normal(230, 44, foc[p->focus], UI_SCREEN_W, ui_scale);
+                }
+            }
             lbxfont_select(0, 0xd, 0, 0);
             lbxfont_print_str_right(305, 28, game_str_tbl_sm_pltype[p->type], UI_SCREEN_W, ui_scale);
             if (g->evn.have_plague && (g->evn.plague_planet_i == planet_i)) {
@@ -939,6 +953,41 @@ void ui_starmap_add_oi_misc(struct starmap_data_s *d)
         d->oi_alt_f = uiobj_add_inputkey(MOO_KEY_f | MOO_MOD_ALT);
         d->oi_alt_o = uiobj_add_inputkey(MOO_KEY_o | MOO_MOD_ALT);
     }
+    d->oi_alt_g = uiobj_add_inputkey(MOO_KEY_g | MOO_MOD_ALT);
+    d->oi_alt_p = uiobj_add_inputkey(MOO_KEY_p | MOO_MOD_ALT);
+    d->oi_alt_u = uiobj_add_inputkey(MOO_KEY_u | MOO_MOD_ALT);
+}
+
+/* SHP-02: refit every design orbiting the planet into the newest same-hull design (not colony ships) */
+static bool ui_starmap_refit_plan(const struct game_s *g, player_id_t api, uint8_t pli, int *to_tbl, int *num, int *cost)
+{
+    const empiretechorbit_t *e = &(g->eto[api]);
+    const shipresearch_t *srd = &(g->srd[api]);
+    *num = 0;
+    *cost = 0;
+    for (int i = 0; i < e->shipdesigns_num; ++i) {
+        int to = -1;
+        to_tbl[i] = -1;
+        if (e->orbit[pli].ships[i] == 0) {
+            continue;
+        }
+        for (int j = 0; j < e->shipdesigns_num; ++j) {
+            bool colony = false;
+            for (int k = 0; k < SPECIAL_SLOT_NUM; ++k) {
+                colony |= (srd->design[j].special[k] >= SHIP_SPECIAL_STANDARD_COLONY_BASE) && (srd->design[j].special[k] <= SHIP_SPECIAL_RADIATED_COLONY_BASE);
+            }
+            if ((j != i) && !colony && (srd->design[j].hull == srd->design[i].hull) && (srd->year[j] > srd->year[i])
+              && ((to < 0) || (srd->year[j] > srd->year[to]))) {
+                to = j;
+            }
+        }
+        if (to >= 0) {
+            to_tbl[i] = to;
+            *num += e->orbit[pli].ships[i];
+            *cost += e->orbit[pli].ships[i] * game_design_refit_cost(g, api, i, to);
+        }
+    }
+    return *num > 0;
 }
 
 bool ui_starmap_handle_oi_misc(struct starmap_data_s *d, int16_t oi)
@@ -957,6 +1006,34 @@ bool ui_starmap_handle_oi_misc(struct starmap_data_s *d, int16_t oi)
         match = true;
     } else if (oi == d->oi_alt_o) {
         ui_data.starmap.star_text_type = (ui_data.starmap.star_text_type + 1) % UI_SM_STAR_TEXT_NUM;
+        match = true;
+    } else if ((oi == d->oi_alt_g) && (g->planet[planet_focus_i].owner == d->api)) {
+        planet_t *p = &(g->planet[planet_focus_i]);
+        p->governor = (p->governor + 1) % PLANET_GOVERNOR_NUM;
+        game_planet_govern(g, planet_focus_i);
+        match = true;
+    } else if ((oi == d->oi_alt_p) && g->rules_specialization && (g->planet[planet_focus_i].owner == d->api)) {
+        planet_t *p = &(g->planet[planet_focus_i]);
+        p->focus = (p->focus + 1) % PLANET_FOCUS_NUM;
+        match = true;
+    } else if ((oi == d->oi_alt_u) && g->rules_retrofit && (g->planet[planet_focus_i].owner == d->api)) {
+        int to_tbl[NUM_SHIPDESIGNS], num, cost;
+        char buf[128];
+        if (ui_starmap_refit_plan(g, d->api, planet_focus_i, to_tbl, &num, &cost)) {
+            /* the dialog prefixes "Do you want to" */
+            if ((int)g->eto[d->api].reserve_bc >= cost) {
+                lib_sprintf(buf, sizeof(buf), "refit %i ships here to the newest designs for %i BC (reserve %i BC)?", num, cost, (int)g->eto[d->api].reserve_bc);
+            } else {
+                lib_sprintf(buf, sizeof(buf), "refit what the reserve (%i BC) pays for? All %i ships would cost %i BC.", (int)g->eto[d->api].reserve_bc, num, cost);
+            }
+            if (ui_dialog_yesno(g, d->api, buf, 50, 30, 0)) {
+                for (int i = 0; i < NUM_SHIPDESIGNS; ++i) {
+                    if (to_tbl[i] >= 0) {
+                        game_design_refit(g, d->api, planet_focus_i, i, to_tbl[i], g->eto[d->api].orbit[planet_focus_i].ships[i]);
+                    }
+                }
+            }
+        }
         match = true;
     } else if ((oi == d->oi_alt_r) && game_reloc_dest_ok(g, planet_focus_i, d->api)) {
         for (int i = 0; i < g->galaxy_stars; ++i) {

@@ -1,6 +1,6 @@
 # PLN-02 — Planet specialization
 
-**Status:** game logic, AI and command-line UI done; **classic UI not built yet**
+**Status:** done, including classic UI (checked on screen: Industrial focus raised the factory rate 2.9 → 3.3 per year)
 **Decision:** the player sets the focus (Industrial / Research / Military / Growth / Balanced), ~10–15 % bonus; Balanced = vanilla.
 
 ## 3. Spec (as built)
@@ -15,6 +15,7 @@
 - Bonuses stack additively with planet traits (PLN-01) and apply after Rich/Poor and Artifacts, the same way the traits do.
 - **AI** (rule on): every turn each AI planet focuses on whatever it spends most on.
 - **Command-line UI:** `focus [b|i|m|r|g]`; the planet view shows `… FOCUS`.
+- **Classic UI:** starmap, own planet selected: **Alt+P** cycles Balanced → IND → MIL → RES → GRO; the planet picture shows the focus.
 
 ## Tests
 
@@ -24,5 +25,4 @@
 
 ## 4. Not built yet
 
-- **Classic UI** selector on the planet panel.
 - "Specialization evolution" (bonus growing over time) was among the 40 planet ideas but not picked.

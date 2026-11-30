@@ -1,6 +1,6 @@
 # ECO-01 — Colony governor (and ECO-05)
 
-**Status:** game logic and command-line UI done; **classic UI not built yet**
+**Status:** done, including classic UI (checked on screen)
 **Decision:** per planet, goal-based: stop waste with ECO, fill factories, then the rest to a chosen goal (ships / tech / defense).
 
 ## 1. How it worked before
@@ -18,6 +18,7 @@ The original 1oom colony governor was removed in v1.10.0. Players set the five s
 - **ECO-05** (reassign production when a colony completes a goal) is covered by step 3.
 - AI planets are never governed, and the AI is unchanged; vanilla saves stay byte-identical.
 - **Command-line UI:** `gov [s|t|d|off]` on the selected planet.
+- **Classic UI:** starmap, own planet selected: **Alt+G** cycles off → ships → tech → defense. The planet picture shows `GOV S` / `GOV T` / `GOV D`.
 
 ## Tests
 
@@ -26,5 +27,4 @@ The original 1oom colony governor was removed in v1.10.0. Players set the five s
 
 ## 4. Not built yet
 
-- **Classic UI** toggle on the planet panel (batched with the other on-screen work).
 - Terraforming and population growth (extra ECO) are not part of the governor's plan.

@@ -344,14 +344,15 @@ static void hw_debug_script_step(void)
             else if (!strcmp(k, "RIGHT")) { key = MOO_KEY_RIGHT; }
             else if (k[0] != '\0') { key = (mookey_t)k[0]; c = k[0]; }
             kbd_add_keypress(key, (cmd[0] == 'a') ? MOO_MOD_ALT : 0, (cmd[0] == 'a') ? 0 : c);
-            wait_until = SDL_GetTicks() + 300;
+            kbd_set_pressed(key, (cmd[0] == 'a') ? MOO_MOD_ALT : 0, false);   /* release, as a real key-up would */
+            wait_until = SDL_GetTicks() + 1500;   /* the UI loop needs time to consume it */
         } else if (cmd[0] == 'c') {
             int x = 0, y = 0;
             sscanf(cmd + 1, "%d %d", &x, &y);
             mouse_set_xy_from_hw(x, y);
             mouse_set_buttons_from_hw(1);
             release_click = 3;
-            wait_until = SDL_GetTicks() + 300;
+            wait_until = SDL_GetTicks() + 1500;   /* the UI loop needs time to consume it */
         } else if (cmd[0] == 's') {
             char fname[512];
             const char *dir = getenv("ONEOOM_SHOT_DIR");
