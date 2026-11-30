@@ -1148,7 +1148,7 @@ bool game_load_custom_preset(int i, struct game_new_options_s *go)
     ok = (fread(&size, sizeof(size), 1, fd) == 1) && (size == sizeof(tmp)) && (fread(&tmp, sizeof(tmp), 1, fd) == 1);
     fclose(fd);
     /* validate like the config checks do before using it */
-    ok = ok && (tmp.players >= 2) && (tmp.players <= PLAYER_NUM) && (tmp.galaxy_size <= GALAXY_SIZE_HUGE)
+    ok = ok && (tmp.players >= 2) && (tmp.players <= PLAYER_NUM) && (tmp.galaxy_size < GALAXY_SIZE_NUM)
             && (tmp.difficulty < DIFFICULTY_NUM) && (tmp.ai_id < GAME_AI_NUM);
     if (ok) {
         *go = tmp;

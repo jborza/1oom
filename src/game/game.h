@@ -171,7 +171,7 @@ typedef struct newtech_s {
     tech_field_t field;
     uint8_t tech;
     techsource_t source;
-    int8_t v06;    /* 4: race_t giver  2: NEWTECH_V06_ORION or planet_i ruins or -(planet_i+1) artifact */
+    int16_t v06;   /* 4: race_t giver  2: NEWTECH_V06_ORION or planet_i ruins or -(planet_i+1) artifact (16 bit for > 127 stars) */
     player_id_t stolen_from;
     bool frame;
     player_id_t other1;
@@ -183,7 +183,7 @@ typedef struct nexttech_s {
     uint8_t tech[TECH_NEXT_MAX];
 } nexttech_t;
 
-#define NEWTECH_V06_ORION   PLANETS_MAX
+#define NEWTECH_V06_ORION   1000    /* outside any planet index (was PLANETS_MAX) */
 
 typedef struct newtechs_s {
     uint8_t num;

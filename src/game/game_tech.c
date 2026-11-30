@@ -941,7 +941,8 @@ void game_tech_get_orion_loot(struct game_s *g, player_id_t player)
     empiretechorbit_t *e = &(g->eto[player]);
     techdata_t *td = &(e->tech);
     uint8_t percent[TECH_FIELD_NUM];
-    game_tech_get_new(g, player, TECH_FIELD_WEAPON, TECH_WEAP_DEATH_RAY, TECHSOURCE_FOUND, -PLANETS_MAX, PLAYER_NONE, false);
+    /* WASBUG -PLANETS_MAX decoded as planet 107 in the message; the Death Ray is found at Orion */
+    game_tech_get_new(g, player, TECH_FIELD_WEAPON, TECH_WEAP_DEATH_RAY, TECHSOURCE_FOUND, -(g->evn.planet_orion_i + 1), PLAYER_NONE, false);
     for (tech_field_t f = 0; f < TECH_FIELD_NUM; ++f) {
         percent[f] = MIN(td->percent[f] + 25, 50);
     }

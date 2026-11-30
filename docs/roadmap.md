@@ -70,7 +70,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ID | Feature | Status | Notes |
 |---|---|---|---|
 | SHP-03 | More active ship designs | idea | `NUM_SHIPDESIGNS` is used across fleets, saves, AI, UI. |
-| GAL-02 | Larger galaxies | idea | `PLANETS_MAX`; affects saves, UI map, fleet tables. |
+| GAL-02 | Larger galaxies | done | Gigantic: 192 stars. |
 | GAL-05 | Hidden star systems | idea | |
 | TEC-01 | More technologies | idea | |
 | TEC-02..07 | Research variants | idea | Exclusive choices, rare, prototypes, combinations, lost, repeatable. |

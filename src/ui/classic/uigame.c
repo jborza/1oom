@@ -1,6 +1,7 @@
 #include "config.h"
 
 #include "ui.h"
+#include "comp.h"
 #include "game.h"
 #include "game_audience.h"
 #include "game_design.h"
@@ -262,9 +263,9 @@ void ui_game_start(struct game_s *g)
 {
     for (int i = 0; i < g->nebula_num; ++i) {
         ui_data.gfx.starmap.nebula[i] = lbxfile_item_get(LBXFILE_STARMAP, 0xf + g->nebula_type[i]);
-        ui_data.gfx.starmap.smnebula[i] = ui_data.gfx.starmap.smneb[g->nebula_type[i] + g->galaxy_size * 10];
+        ui_data.gfx.starmap.smnebula[i] = ui_data.gfx.starmap.smneb[g->nebula_type[i] + MIN(g->galaxy_size, GALAXY_SIZE_HUGE) * 10];   /* no Gigantic gfx */
     }
-    ui_data.gfx.starmap.bmap = lbxfile_item_get(LBXFILE_V11, 1 + g->galaxy_size);
+    ui_data.gfx.starmap.bmap = lbxfile_item_get(LBXFILE_V11, 1 + MIN(g->galaxy_size, GALAXY_SIZE_HUGE));
 
     /* HACK remove visual glitch on load game */
     ui_draw_erase_buf();

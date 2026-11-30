@@ -223,7 +223,7 @@ static int game_opt_do_new_seed(char **argv, void *var)
         game_opt_new.difficulty = v2;
         v2 = v % 10;
         v = v / 10;
-        if (v2 > GALAXY_SIZE_HUGE) {
+        if (v2 >= GALAXY_SIZE_NUM) {
             log_error("invalid galaxy size num %i\n", v2);
             return -1;
         }
@@ -546,7 +546,7 @@ static bool game_cfg_check_difficulty_value(void *val)
 static bool game_cfg_check_galaxy_size_value(void *val)
 {
     int v = (int)(intptr_t)val;
-    if (v > GALAXY_SIZE_HUGE) {
+    if (v >= GALAXY_SIZE_NUM) {
         log_error("invalid galaxy size num %i\n", v);
         return false;
     }
@@ -584,7 +584,7 @@ static bool game_cfg_check_new_game_opts(void *val)
     }
     v2 = v % 10;
     v = v / 10;
-    if (v2 > GALAXY_SIZE_HUGE) {
+    if (v2 >= GALAXY_SIZE_NUM) {
         log_error("invalid galaxy size num %i\n", v2);
         return false;
     }

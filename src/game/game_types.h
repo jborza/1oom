@@ -90,6 +90,7 @@ typedef enum {
     GALAXY_SIZE_MEDIUM, /*1*/
     GALAXY_SIZE_LARGE, /*2*/
     GALAXY_SIZE_HUGE, /*3*/
+    GALAXY_SIZE_GIGANTIC, /*4, GAL-02*/
     GALAXY_SIZE_NUM
 } galaxy_size_t;
 
@@ -200,6 +201,6 @@ typedef uint32_t shipsum_t;
 
 #define TRANSPORT_MAX   100
 
-#define PLANETS_MAX 108
+#define PLANETS_MAX 192   /* GAL-02: 16x12 Gigantic galaxy; MOO1 itself had 108 */
 
 #endif

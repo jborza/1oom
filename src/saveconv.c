@@ -845,6 +845,10 @@ static int savetype_en_moo13_sd(const shipdesign_t *sd, int sb)
 static int savetype_en_moo13(struct game_s *g, const char *fname)
 {
     LOG_DEBUG((2, "%s: '%s'\n", __func__, fname ? fname : "(null)"));
+    if ((g->galaxy_stars > 108) || (g->galaxy_size > GALAXY_SIZE_HUGE)) {
+        log_error("MOO1.3 saves hold at most 108 stars (this galaxy has %i)\n", g->galaxy_stars);   /* GAL-02 */
+        return -1;
+    }
     memset(save2buf, 0, SAVE_MOO13_LEN);
     M13_SET_16(g->players, 0xe2d2);
     M13_SET_16(g->difficulty, 0xe2d4);

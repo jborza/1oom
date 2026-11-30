@@ -670,6 +670,11 @@ static void game_generate_galaxy(struct game_s *g, struct game_new_options_s *op
                 w = 12;
                 h = 9;
                 break;
+            case GALAXY_SIZE_GIGANTIC:  /* GAL-02 */
+                a = rnd_1_n(3, &g->seed) + 1;
+                w = 16;
+                h = 12;
+                break;
         }
 
         g->nebula_num = opts->nebulae ? a : 0;
@@ -732,15 +737,30 @@ static void game_generate_galaxy(struct game_s *g, struct game_new_options_s *op
 
 static void game_generate_planet_names(struct game_s *g)
 {
-    BOOLVEC_DECLARE(in_use, PLANETS_MAX);
-    BOOLVEC_CLEAR(in_use, PLANETS_MAX);
+    /* MOO1 drew from the first 108 names (of 110); keep that range so vanilla galaxies keep their names.
+       GAL-02: stars beyond 108 reuse a name with a " B" suffix */
+    const int names_pick = 108;
+    BOOLVEC_DECLARE(in_use, PLANET_NAMES_MAX);
+    BOOLVEC_DECLARE(in_use_b, PLANET_NAMES_MAX);
+    BOOLVEC_CLEAR(in_use, PLANET_NAMES_MAX);
+    BOOLVEC_CLEAR(in_use_b, PLANET_NAMES_MAX);
     for (int i = 0; i < g->galaxy_stars; ++i) {
         uint16_t j;
-        do {
-            j = rnd_0_nm1(PLANETS_MAX, &g->seed);
-        } while (BOOLVEC_IS1(in_use, j));
-        BOOLVEC_SET1(in_use, j);
-        lib_strcpy(g->planet[i].name, game_str_tbl_planet_names[j], PLANET_NAME_LEN);
+        if (i < names_pick) {
+            do {
+                j = rnd_0_nm1(names_pick, &g->seed);
+            } while (BOOLVEC_IS1(in_use, j));
+            BOOLVEC_SET1(in_use, j);
+            lib_strcpy(g->planet[i].name, game_str_tbl_planet_names[j], PLANET_NAME_LEN);
+        } else {
+            char base[PLANET_NAME_LEN - 2];
+            do {
+                j = rnd_0_nm1(names_pick, &g->seed);
+            } while (BOOLVEC_IS1(in_use_b, j));
+            BOOLVEC_SET1(in_use_b, j);
+            lib_strcpy(base, game_str_tbl_planet_names[j], sizeof(base));
+            lib_sprintf(g->planet[i].name, PLANET_NAME_LEN, "%s B", base);
+        }
     }
     lib_strcpy(g->planet[g->evn.planet_orion_i].name, game_str_planet_name_orion, PLANET_NAME_LEN);
 }
