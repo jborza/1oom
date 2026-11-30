@@ -787,6 +787,46 @@ static void game_ai_classic_turn_p1_send_attack(struct game_s *g, struct ai_turn
     }
 }
 
+/* AI-01: concentrate. Sum the forces at all own planets in range of a target and,
+   if together they beat its defense by 25 %, launch them all at once. */
+static void game_ai_improved_send_attack(struct game_s *g, struct ai_turn_p1_s *ait, player_id_t pi)
+{
+    empiretechorbit_t *e = &(g->eto[pi]);
+    int range = e->fuel_range * 15;
+    for (int j = 0; j < ait->planet_en_num; ++j) {
+        uint8_t pto = ait->tbl_planet_en_i[j];
+        const planet_t *pt = &(g->planet[pto]);
+        player_id_t owner = pt->owner;
+        uint64_t weight = 0, sum = 0;
+        if ((ait->tbl_planet_en_w[j] == -1000) || (owner == PLAYER_NONE) || (owner == pi)
+          || (e->treaty[owner] == TREATY_ALLIANCE) || (e->treaty[owner] == TREATY_NONAGGRESSION)
+          || (pt->within_frange[pi] != 1)) {
+            continue;
+        }
+        for (player_id_t pi2 = PLAYER_0; pi2 < g->players; ++pi2) {
+            if (pi2 != pi) {
+                for (int l = 0; l < g->eto[pi2].shipdesigns_num; ++l) {
+                    weight += g->eto[pi2].orbit[pto].ships[l] * ait->tbl_shipthreat[pi2][l];
+                }
+            }
+        }
+        weight += ((g->eto[owner].tech.percent[TECH_FIELD_WEAPON] * 5) + (g->eto[owner].have_planet_shield + 10) * 10) * pt->missile_bases;
+        for (int i = 0; i < g->galaxy_stars; ++i) {
+            if ((ait->tbl_force_own[i] > 0) && (util_math_dist_fast(pt->x, pt->y, g->planet[i].x, g->planet[i].y) < range)) {
+                sum += ait->tbl_force_own[i];
+            }
+        }
+        if ((sum > 0) && ((sum * 4) > (weight * 5))) {
+            for (int i = 0; i < g->galaxy_stars; ++i) {
+                if ((ait->tbl_force_own[i] > 0) && (util_math_dist_fast(pt->x, pt->y, g->planet[i].x, g->planet[i].y) < range)) {
+                    game_turn_fleet_send(g, ait, pi, i, pto);   /* zeroes tbl_force_own[i] */
+                }
+            }
+            ait->tbl_planet_en_w[j] = -1000;
+        }
+    }
+}
+
 static void game_ai_classic_turn_p1_send_defend(struct game_s *g, struct ai_turn_p1_s *ait, player_id_t pi)
 {
     int bestspeed = game_ai_best_speed(g, pi) * 30 + 20;
@@ -931,7 +971,7 @@ static void game_ai_improved_trans_en(struct game_s *g, player_id_t pi)
     for (int i = 0; i < g->galaxy_stars; ++i) {
         const planet_t *pt = &(g->planet[i]);
         player_id_t owner = pt->owner;
-        bool have_orbit = false, defended = (pt->missile_bases > 0);
+        bool have_orbit = false, defended = false;
         int need, got = 0, n = 0;
         uint8_t src[3];
         if (0
@@ -950,7 +990,7 @@ static void game_ai_improved_trans_en(struct game_s *g, player_id_t pi)
         if (!have_orbit || defended) {
             continue;   /* transports would be shot down */
         }
-        need = (pt->pop * 3) / 2 + 5;
+        need = (pt->pop * 3) / 2 + 5 + pt->missile_bases * 3;   /* bases shoot some transports down */
         /* nearest sources first */
         while ((n < 3) && (got < need)) {
             int best = -1, bestd = bestspeed;
@@ -1265,6 +1305,9 @@ static void game_ai_classic_turn_p1(struct game_s *g)
         game_ai_classic_turn_p1_front(g, ait, pi);
         game_ai_classic_turn_p1_planet_w(g, ait, pi);
         if (ait->planet_en_num != 0) {
+            if (AI_IMPROVED(g, pi)) {
+                game_ai_improved_send_attack(g, ait, pi);
+            }
             game_ai_classic_turn_p1_send_attack(g, ait, pi);
         }
         game_ai_classic_turn_p1_send_defend(g, ait, pi);

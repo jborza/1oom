@@ -63,7 +63,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | PLN-03 | Planetary projects | idea | |
 | CBT-01 | Improved battle AI | idea | |
 | AI-05 | Stronger ship-design AI | idea | After SHP-01. |
-| AI-06 | Better invasion planning | done, no measurable effect | AIs rarely invade at all; see feature file. |
+| AI-06 | Better invasion planning | done (improved with AI-01) | AIs rarely invade at all; see feature file. |
 
 ## Phase 3 — Raising original limits
 
@@ -81,7 +81,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 |---|---|---|---|
 | DIP-* | Diplomacy features (incl. DIP-07 joint wars, DIP-08 tech embargoes) | idea | Diplomatic personalities is **high priority**. |
 | ESP-* | Espionage features | idea | |
-| AI-01..04, 07, 09 | AI personalities, adaptive AI, difficulty, external interface | idea | |
+| AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |
+| AI-02..04, 07, 09 | AI personalities, adaptive AI, difficulty, external interface | idea | |
 | ECO-03 | Empire-wide policies | idea | |
 | ECO-04 | Supply lines | idea | |
 | SHP-04 | Fleet commanders | idea | |
