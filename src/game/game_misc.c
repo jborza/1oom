@@ -139,7 +139,7 @@ void game_update_production(struct game_s *g)
                 }
                 v = factories + extra;
             }
-            if (BOOLVEC_IS1(g->is_ai, owner)) {
+            if (BOOLVEC_IS1(g->is_ai, owner) && !g->rules_fair_ai) {
                 switch (g->difficulty) {    /* TODO BUG? simple has larger v than easy */
                     case DIFFICULTY_EASY:
                         v = (v << 2) / 5;

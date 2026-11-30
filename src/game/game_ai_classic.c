@@ -462,6 +462,7 @@ static bool game_ai_classic_turn_p1_have_colony_ship(struct game_s *g, struct ai
     if ((!ait->have_colonizable) || (rnd_1_n(500, &g->seed) > prod)) {
         return (shipn > 0);
     }
+    /* AI-07 note: Fair AI keeps these free colony ships; without them the classic AI hardly expands (see docs/features/AI-07) */
     /* spawn a new colony ship by magic */
     srd->shipcount[shipi] = ++shipn;
     ++e->orbit[planeti].ships[shipi];

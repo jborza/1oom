@@ -302,7 +302,7 @@ uint16_t game_get_base_cost(const struct game_s *g, int player_i)
     cost += get_base_cost_mod_comp(g, e->base_comp, p[TECH_FIELD_COMPUTER]);
     cost += get_base_cost_mod_jammer(g, player_i, p[TECH_FIELD_COMPUTER]);
     cost = (cost * 3) / 5;
-    if (BOOLVEC_IS1(g->is_ai, player_i)) {
+    if (BOOLVEC_IS1(g->is_ai, player_i) && !g->rules_fair_ai) {
         switch (g->difficulty) {
             case 1:
                 cost = (cost * 9) / 10;
@@ -838,7 +838,7 @@ uint32_t game_tech_get_next_rp(const struct game_s *g, player_id_t player, tech_
     uint32_t cost;
     cost = tech * tech;
     cost *= game_num_tech_costmulr[g->eto[player].race][field];
-    if (IS_AI(g, player)) {
+    if (IS_AI(g, player) || g->rules_fair_ai) {    /* AI-07: humans pay the AI rate */
         cost *= game_num_tech_costmula[g->difficulty];
         cost /= 100;
     } else {

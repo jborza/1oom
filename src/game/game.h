@@ -296,6 +296,7 @@ struct game_s {
     bool rules_pirates;         /* EVT-05, fixed at new game */
     bool rules_specialization;  /* PLN-02, fixed at new game */
     bool rules_more_events;     /* EVT-01, fixed at new game */
+    bool rules_fair_ai;         /* AI-07: no AI production/tech/base-cost/colony-ship bonuses */
     BOOLVEC_DECLARE(ai_improved, PLAYER_NUM);   /* AI-0x improvements per player, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */
     uint8_t galaxy_h;  /* 4 6 7 9 */
