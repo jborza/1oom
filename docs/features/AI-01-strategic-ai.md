@@ -25,7 +25,17 @@ The tech-scaled estimate (more troops when the defender has better ground tech) 
 
 Instrumented 200-turn game: 50 concentrated attacks and 12 pooled invasions by the improved AIs.
 
+## Ground-combat troop estimate (follow-up)
+
+Ground combat (`game_ground_kill`): each round both sides roll d100 + tech force (defender +5, ties to the defender) and the loser loses one troop. With force difference d, the attacker wins a round with probability p(d), so attrition needs about defenders × (1 − p) / p. `game_ground_troops_needed` computes p exactly from the two empires' ground tech (`game_ground_tech_force`, a copy of the battle setup so the battle code itself is untouched) and adds a 25 % margin plus 3 troops per missile base.
+
+| Version | Seeds × turns | Planets | Population |
+|---|---|---|---|
+| flat 1.5 × defenders (commit 4d3ed883) | 8 × 250 (seeds 0x11…0x88) | 56 % | 53 % |
+| exact p(d) estimate | same seeds | 57 % | 56 % |
+| flat 1.5 × defenders | 8 fresh seeds (0x101…0x808) | 52 % | 47 % |
+| exact p(d) estimate | same fresh seeds | **55 %** | **53 %** |
+
 ## 4. Next steps for AI strength
 
-- Ground battles are still lost about half the time; better troop estimates need a closer look at how ground combat rolls.
 - AI-05 (ship design), AI-02/04 (personalities that change strategy) and AI-07 (Fair difficulty) can now be measured with the same tool.

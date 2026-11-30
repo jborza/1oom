@@ -40,4 +40,8 @@ extern void game_ground_kill(struct ground_s *gr);
 extern const uint8_t *game_turn_ground_resolve_all(struct game_s *g);
 extern int game_turn_ground_show_all(struct game_s *g, const uint8_t *buf);
 
+struct game_s;
+extern int game_ground_tech_force(const struct game_s *g, player_id_t pi);
+extern int game_ground_troops_needed(const struct game_s *g, player_id_t att, player_id_t def, int def_pop);
+
 #endif

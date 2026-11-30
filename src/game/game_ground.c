@@ -27,6 +27,64 @@
 
 /* -------------------------------------------------------------------------- */
 
+/* AI: the tech part of a side's ground force, as computed in game_ground_resolve_init below
+   (duplicated rather than shared so the battle code itself stays byte-for-byte vanilla) */
+int game_ground_tech_force(const struct game_s *g, player_id_t pi)
+{
+    const empiretechorbit_t *e = &(g->eto[pi]);
+    const shipresearch_t *srd = &(g->srd[pi]);
+    uint8_t bestarmor = 0, bestsuit = 0, bestshield = 0, bestweap = 0;
+    const uint8_t *rc;
+    int force;
+    rc = &(srd->researchcompleted[TECH_FIELD_CONSTRUCTION][0]);
+    for (int j = 0; j < e->tech.completed[TECH_FIELD_CONSTRUCTION]; ++j) {
+        tech_group_t group = game_tech_get_group(g->gaux, TECH_FIELD_CONSTRUCTION, rc[j]);
+        uint8_t tier = game_tech_get_tier(g->gaux, TECH_FIELD_CONSTRUCTION, rc[j]);
+        if (group == TECH_GROUP_ARMOR) {
+            bestarmor = tier;
+        } else if (group == TECH_GROUP_PERSONAL_ARMOR) {
+            bestsuit = tier;
+        }
+    }
+    rc = &(srd->researchcompleted[TECH_FIELD_FORCE_FIELD][0]);
+    for (int j = 0; j < e->tech.completed[TECH_FIELD_FORCE_FIELD]; ++j) {
+        if (game_tech_get_group(g->gaux, TECH_FIELD_FORCE_FIELD, rc[j]) == TECH_GROUP_PERSONAL_SHIELD) {
+            bestshield = game_tech_get_tier(g->gaux, TECH_FIELD_FORCE_FIELD, rc[j]);
+        }
+    }
+    rc = &(srd->researchcompleted[TECH_FIELD_WEAPON][0]);
+    for (int j = 0; j < e->tech.completed[TECH_FIELD_WEAPON]; ++j) {
+        if (game_tech_get_group(g->gaux, TECH_FIELD_WEAPON, rc[j]) == TECH_GROUP_PERSONAL_WEAPONS) {
+            bestweap = game_tech_get_tier(g->gaux, TECH_FIELD_WEAPON, rc[j]);
+        }
+    }
+    if (bestweap > 2) {
+        ++bestweap;
+    }
+    force = bestarmor * 5 + bestsuit * 10 + bestshield * 10 + bestweap * 5;
+    if (e->race == RACE_BULRATHI) {
+        force += 25;
+    }
+    return force;
+}
+
+/* troops needed to beat def_pop defenders: each round d100+force each, loser loses one,
+   ties to the defender (+5 force); attrition needs ~def_pop * (1-p)/p, plus a 25 % margin */
+int game_ground_troops_needed(const struct game_s *g, player_id_t att, player_id_t def, int def_pop)
+{
+    int d = game_ground_tech_force(g, att) - (game_ground_tech_force(g, def) + 5);
+    int wins = 0;   /* out of 10000 roll pairs */
+    for (int a = 1; a <= 100; ++a) {
+        int lim = a + d - 1;    /* attacker wins if a + d > b, i.e. b <= a + d - 1 */
+        if (lim > 100) { lim = 100; }
+        if (lim > 0) { wins += lim; }
+    }
+    if (wins < 200) {
+        return 30000;   /* hopeless */
+    }
+    return (int)(((long)def_pop * (10000 - wins) * 5) / ((long)wins * 4)) + 1;
+}
+
 static void game_ground_resolve_init(struct game_s *g, struct ground_s *gr)
 {
     gr->seed = g->seed;

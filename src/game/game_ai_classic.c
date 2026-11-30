@@ -28,6 +28,7 @@
 #include "game_shiptech.h"
 #include "game_spy.h"
 #include "game_str.h"
+#include "game_ground.h"
 #include "game_tech.h"
 #include "lib.h"
 #include "log.h"
@@ -990,7 +991,7 @@ static void game_ai_improved_trans_en(struct game_s *g, player_id_t pi)
         if (!have_orbit || defended) {
             continue;   /* transports would be shot down */
         }
-        need = (pt->pop * 3) / 2 + 5 + pt->missile_bases * 3;   /* bases shoot some transports down */
+        need = game_ground_troops_needed(g, pi, owner, pt->pop) + pt->missile_bases * 3;   /* bases shoot some transports down */
         /* nearest sources first */
         while ((n < 3) && (got < need)) {
             int best = -1, bestd = bestspeed;
