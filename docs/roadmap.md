@@ -61,7 +61,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ECO-05 | Colony development automation | done via ECO-01 | The governor switches from factories to its goal when they are full. |
 | PLN-02 | Planet specialization | done (no classic UI yet) | |
 | PLN-03 | Planetary projects | idea | |
-| CBT-01 | Improved battle AI | idea | |
+| CBT-01 | Improved battle AI | tried, nothing kept | Earlier retreat made the AI weaker; see feature file. |
 | AI-05 | Stronger ship-design AI | done | Best-of-6 by combat value; +3 pts head-to-head in real battles. |
 | AI-06 | Better invasion planning | done (improved with AI-01) | AIs rarely invade at all; see feature file. |
 
