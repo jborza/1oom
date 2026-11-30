@@ -222,8 +222,33 @@ static void video_destroy_renderer(void)
 
 /* -------------------------------------------------------------------------- */
 
+/* debug harness: last presented frame, for ONEOOM_SCRIPT screenshots */
+static uint8_t *dbg_last_frame = NULL;
+
+void hw_video_debug_shot(const char *fname)
+{
+    FILE *f;
+    if ((dbg_last_frame == NULL) || ((f = fopen(fname, "wb")) == NULL)) {
+        return;
+    }
+    fprintf(f, "P6 %d %d 255\n", video.bufw, video.bufh);
+    for (int i = 0; i < video.bufw * video.bufh; ++i) {
+        const SDL_Color *c = &video.color[dbg_last_frame[i]];
+        fputc(c->r, f); fputc(c->g, f); fputc(c->b, f);
+    }
+    fclose(f);
+}
+
 static void video_render(int bufi)
 {
+    if (getenv("ONEOOM_SCRIPT") != NULL) {
+        if (dbg_last_frame == NULL) {
+            dbg_last_frame = malloc(video.bufw * video.bufh);
+        }
+        if (dbg_last_frame != NULL) {
+            memcpy(dbg_last_frame, video.buf[bufi], video.bufw * video.bufh);
+        }
+    }
     if (video.noblit) {
         return;
     }

@@ -10,4 +10,6 @@ extern bool hw_video_toggle_vsync(void);
 extern bool hw_video_toggle_int_scaling(void);
 extern bool hw_video_filter_next(void);
 
+extern void hw_video_debug_shot(const char *fname);   /* debug harness */
+
 #endif

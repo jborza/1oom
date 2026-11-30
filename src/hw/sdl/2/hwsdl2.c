@@ -285,9 +285,89 @@ void hw_textinput_stop(void)
     hw_textinput_active = false;
 }
 
+/* Debug harness for testing the classic UI without a person at the keyboard.
+   ONEOOM_SCRIPT="w 2000;k n;c 160 100;s name;k ESC;q" with steps separated by ';':
+     w MS     wait MS milliseconds        k KEY   press a key (one character, or ESC RET SPC TAB UP DOWN LEFT RIGHT)
+     a KEY    press Alt+KEY
+     c X Y    left click at 320x200 coords s NAME  save the last frame as $ONEOOM_SHOT_DIR/NAME.ppm
+     q        quit immediately
+   Typical use: SDL_VIDEODRIVER=dummy ONEOOM_SCRIPT=... 1oom_classic_sdl2 -load ... */
+static void hw_debug_script_step(void)
+{
+    static const char *script = NULL, *pos = NULL;
+    static Uint32 wait_until = 0;
+    static int release_click = 0;
+    if (pos == NULL) {
+        script = getenv("ONEOOM_SCRIPT");
+        if (script == NULL) {
+            return;
+        }
+        pos = script;
+    }
+    if (release_click) {
+        if (--release_click == 0) {
+            mouse_set_buttons_from_hw(0);
+        }
+        return;
+    }
+    if (SDL_GetTicks() < wait_until) {
+        return;
+    }
+    while ((*pos == ';') || (*pos == ' ')) {
+        ++pos;
+    }
+    if (*pos == '\0') {
+        return;
+    }
+    {
+        char cmd[64];
+        int n = 0;
+        while ((pos[n] != ';') && (pos[n] != '\0') && (n < 63)) {
+            cmd[n] = pos[n];
+            ++n;
+        }
+        cmd[n] = '\0';
+        pos += n;
+        if (cmd[0] == 'w') {
+            wait_until = SDL_GetTicks() + atoi(cmd + 1);
+        } else if ((cmd[0] == 'k') || (cmd[0] == 'a')) {
+            const char *k = cmd + 2;
+            mookey_t key = MOO_KEY_UNKNOWN;
+            char c = 0;
+            if (!strcmp(k, "ESC")) { key = MOO_KEY_ESCAPE; }
+            else if (!strcmp(k, "RET")) { key = MOO_KEY_RETURN; c = 13; }
+            else if (!strcmp(k, "SPC")) { key = MOO_KEY_SPACE; c = ' '; }
+            else if (!strcmp(k, "TAB")) { key = MOO_KEY_TAB; }
+            else if (!strcmp(k, "UP")) { key = MOO_KEY_UP; }
+            else if (!strcmp(k, "DOWN")) { key = MOO_KEY_DOWN; }
+            else if (!strcmp(k, "LEFT")) { key = MOO_KEY_LEFT; }
+            else if (!strcmp(k, "RIGHT")) { key = MOO_KEY_RIGHT; }
+            else if (k[0] != '\0') { key = (mookey_t)k[0]; c = k[0]; }
+            kbd_add_keypress(key, (cmd[0] == 'a') ? MOO_MOD_ALT : 0, (cmd[0] == 'a') ? 0 : c);
+            wait_until = SDL_GetTicks() + 300;
+        } else if (cmd[0] == 'c') {
+            int x = 0, y = 0;
+            sscanf(cmd + 1, "%d %d", &x, &y);
+            mouse_set_xy_from_hw(x, y);
+            mouse_set_buttons_from_hw(1);
+            release_click = 3;
+            wait_until = SDL_GetTicks() + 300;
+        } else if (cmd[0] == 's') {
+            char fname[512];
+            const char *dir = getenv("ONEOOM_SHOT_DIR");
+            snprintf(fname, sizeof(fname), "%s/%s.ppm", dir ? dir : ".", cmd + 2);
+            hw_video_debug_shot(fname);
+        } else if (cmd[0] == 'q') {
+            exit(0);
+        }
+    }
+}
+
 int hw_event_handle(void)
 {
     SDL_Event e;
+
+    hw_debug_script_step();
 
     SDL_PumpEvents();
 

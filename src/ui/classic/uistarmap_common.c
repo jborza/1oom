@@ -142,6 +142,25 @@ static void ui_starmap_draw_range_parsec(struct starmap_data_s *d, int y)
     lbxfont_print_str_center(269, y, buf, UI_SCREEN_W, ui_scale);
 }
 
+/* PLN-01 / EVT-05: list visible traits and a pirate base in the planet info box */
+static void ui_starmap_draw_traits(const planet_t *p, int y)
+{
+    uint16_t vt = game_planet_get_visible_traits(p);
+    lbxfont_select_set_12_4(0, 0xd, 0, 0);
+    for (int t = 0; t < PLANET_TRAIT_NUM; ++t) {
+        if (vt & PLANET_TRAIT_BIT(t)) {
+            lbxfont_print_str_center(269, y, game_str_tbl_planet_traits[t], UI_SCREEN_W, ui_scale);
+            y += 8;
+        }
+    }
+    if (p->pirates > 0) {
+        char buf[32];
+        lib_sprintf(buf, sizeof(buf), "PIRATE BASE %i", p->pirates);
+        lbxfont_select_set_12_4(0, 5, 0, 0);
+        lbxfont_print_str_center(269, y, buf, UI_SCREEN_W, ui_scale);
+    }
+}
+
 static void ui_starmap_draw_sliders_and_prod(struct starmap_data_s *d)
 {
     const struct game_s *g = d->g;
@@ -306,6 +325,7 @@ void ui_starmap_draw_basic(struct starmap_data_s *d)
             lbxgfx_draw_frame(227, 73, ui_data.gfx.colonies.current, UI_SCREEN_W, ui_scale);
             ui_draw_box1(227, 73, 310, 174, 0, 0, ui_scale);
             ui_starmap_draw_range_parsec(d, 80);
+            ui_starmap_draw_traits(p, 92);
         } else if (((owner != d->api) && !(ui_extra_enabled && g->gaux->flag_cheat_stars)) || (p->unrest == PLANET_UNREST_REBELLION)) {
             char buf[64];
             int pop, bases, range_y;
@@ -332,6 +352,7 @@ void ui_starmap_draw_basic(struct starmap_data_s *d)
             lbxfont_print_num_right(265, 61, pop, UI_SCREEN_W, ui_scale);
             lbxfont_print_num_right(310, 61, bases, UI_SCREEN_W, ui_scale);
             ui_starmap_draw_range_parsec(d, range_y);
+            ui_starmap_draw_traits(p, range_y + 12);
         } else {
             ui_starmap_draw_sliders_and_prod(d);
             lbxgfx_set_frame_0(ui_data.gfx.starmap.col_butt_ship);
