@@ -44,6 +44,8 @@ The classic AI's expansion depends almost entirely on free colony ships; it rare
 
 The fair AI reaches about 90 % of the cheating AI's planets; the production gap is the real cost of the colony ships that used to be free.
 
+**Tried and dropped:** running the same program for the improved (non-fair) AI on top of its free colony ships. Head-to-head, 8 fresh seeds × 250 turns: improved share fell from 55 % to 53 % of planets and from 53 % to 51 % of population. It already has free colony ships, so building more mostly diverts production from industry and research.
+
 Combine with "Improved AI" for the strongest fair opponent.
 
 ## Tests
