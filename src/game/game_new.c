@@ -1438,6 +1438,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
     g->rules_specialization = game_num_specialization;
     g->rules_more_events = game_num_more_events;
     g->rules_fair_ai = game_num_fair_ai;
+    g->rules_anomalies = game_num_anomalies;
     for (player_id_t i = PLAYER_0; i < g->players; ++i) {
         bool on = (game_num_ai_improved_mask >= 0) ? ((game_num_ai_improved_mask >> i) & 1) : game_num_ai_improved;
         BOOLVEC_SET(g->ai_improved, i, on);
@@ -1477,6 +1478,22 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
     }
     game_generate_home_etc(g, opt);
     game_generate_traits(g);
+    if (g->rules_anomalies) {
+        /* GAL-04: ~1 in 12 stars, own random stream so vanilla rolls are untouched */
+        uint32_t seed = (g->galaxy_seed * 2246822519u) ^ 0x414e4f4d;
+        for (int w = 0; w < 8; ++w) {
+            rnd_0_nm1(2, &seed);
+        }
+        for (int i = 0; i < g->galaxy_stars; ++i) {
+            bool skip = (i == g->evn.planet_orion_i);
+            for (player_id_t pl = PLAYER_0; pl < g->players; ++pl) {
+                skip |= (g->evn.home[pl] == i);
+            }
+            if (!skip && (rnd_1_n(12, &seed) == 1)) {
+                g->planet[i].anomaly = rnd_1_n(PLANET_ANOMALY_NUM - 1, &seed);
+            }
+        }
+    }
     game_generate_relation_etc(g);
     game_generate_research(g, researchflag);
     game_generate_misc(g);

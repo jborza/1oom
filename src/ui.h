@@ -152,6 +152,8 @@ extern int ui_spy_sabotage_done(struct game_s *g, int pi, int spy, int target, u
 extern void ui_newtech(struct game_s *g, int pi);
 
 extern bool ui_explore(struct game_s *g, int pi, uint8_t planet_i, bool by_scanner, bool flag_colony_ship);
+/* GAL-04: yes/no question about an anomaly; the classic dialog prefixes "Do you want to " */
+extern bool ui_anomaly(struct game_s *g, int pi, const char *str);
 extern void ui_landing(struct game_s *g, int pi, uint8_t planet_i);
 
 extern bool ui_bomb_ask(struct game_s *g, int pi, uint8_t planet_i, int pop_inbound);

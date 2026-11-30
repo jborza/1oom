@@ -576,6 +576,7 @@ static void main_menu_make_options_rules_expansion_page(struct main_menu_data_s 
     menu_make_bool(menu_allocate_item(), "More Events", &game_num_more_events, MOO_KEY_e);
     menu_make_bool(menu_allocate_item(), "Improved AI", &game_num_ai_improved, MOO_KEY_i);
     menu_make_bool(menu_allocate_item(), "Fair AI", &game_num_fair_ai, MOO_KEY_a);
+    menu_make_bool(menu_allocate_item(), "Anomalies", &game_num_anomalies, MOO_KEY_n);
     menu_make_back(menu_allocate_item());
 }
 

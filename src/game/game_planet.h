@@ -108,6 +108,15 @@ typedef enum {
 /* traits only shown after the planet has been colonized */
 #define PLANET_TRAITS_HIDDEN    (PLANET_TRAIT_BIT(PLANET_TRAIT_ANCIENT_RUINS) | PLANET_TRAIT_BIT(PLANET_TRAIT_UNSTABLE_GEOLOGY) | PLANET_TRAIT_BIT(PLANET_TRAIT_TOXIC_OCEANS))
 
+/* GAL-04 exploration anomalies */
+typedef enum {
+    PLANET_ANOMALY_NONE = 0,
+    PLANET_ANOMALY_DERELICT,
+    PLANET_ANOMALY_PROBE,
+    PLANET_ANOMALY_STATION,
+    PLANET_ANOMALY_NUM
+} planet_anomaly_t;
+
 /* PLN-02 planet specialization */
 typedef enum {
     PLANET_FOCUS_BALANCED = 0,
@@ -186,6 +195,7 @@ typedef struct planet_s {
     uint8_t governor;   /* ECO-01: planet_governor_t */
     uint8_t pirates;    /* EVT-05: pirate base strength, 0 = none */
     uint8_t focus;      /* PLN-02: planet_focus_t */
+    uint8_t anomaly;    /* GAL-04: planet_anomaly_t, cleared once claimed */
     /* remaining variables used only during game_turn_process */
     uint16_t inbound[PLAYER_NUM];
     uint16_t total_inbound[PLAYER_NUM];

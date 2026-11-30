@@ -17,6 +17,7 @@
 #include "types.h"
 #include "uidelay.h"
 #include "uidefs.h"
+#include "uidialog.h"
 #include "uidraw.h"
 #include "uigmap.h"
 #include "uilanding.h"
@@ -192,4 +193,9 @@ bool ui_explore(struct game_s *g, int pi, uint8_t planet_i, bool by_scanner, boo
     uiobj_table_clear();
     explore_free_data(&d);
     return flag_colony_ship;
+}
+
+bool ui_anomaly(struct game_s *g, int pi, const char *str)
+{
+    return ui_dialog_yesno(g, pi, str, 50, 30, 0) != 0;
 }

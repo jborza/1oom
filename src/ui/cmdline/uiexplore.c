@@ -42,3 +42,10 @@ bool ui_explore(struct game_s *g, int pi, uint8_t planet_i, bool by_scanner, boo
     }
     return flag_colony_ship;
 }
+
+bool ui_anomaly(struct game_s *g, int pi, const char *str)
+{
+    char buf[0xa0];
+    lib_sprintf(buf, sizeof(buf), "Do you want to %s", str);
+    return ui_input_list(buf, "> ", il_yes_no) == 1;
+}

@@ -910,6 +910,47 @@ static void game_turn_unrest_hmm1(struct game_s *g)
 }
 #endif
 
+/* GAL-04: the first empire whose ships reach an anomaly chooses: the immediate reward (yes) or
+   studying it for twice the value in research (no); AIs always study */
+static void game_turn_claim_anomaly(struct game_s *g, player_id_t pi, uint8_t pli)
+{
+    planet_t *p = &(g->planet[pli]);
+    empiretechorbit_t *e = &(g->eto[pi]);
+    int v = 50 + g->year / 2;
+    tech_field_t f = rnd_0_nm1(TECH_FIELD_NUM, &g->seed);
+    char buf[0x80];
+    bool take = false;
+    planet_anomaly_t type = p->anomaly;
+    p->anomaly = PLANET_ANOMALY_NONE;
+    switch (type) {
+        case PLANET_ANOMALY_DERELICT:
+            lib_sprintf(buf, sizeof(buf), "salvage a derelict warship found at %s for %i BC? (No: study it, %i RP)", p->name, v, 2 * v);
+            break;
+        case PLANET_ANOMALY_PROBE:
+            lib_sprintf(buf, sizeof(buf), "read the star charts of an ancient probe at %s? (No: study it, %i RP)", p->name, 2 * v);
+            break;
+        case PLANET_ANOMALY_STATION:
+        default:
+            lib_sprintf(buf, sizeof(buf), "strip an abandoned station at %s for %i BC? (No: study it, %i RP)", p->name, v, 2 * v);
+            break;
+    }
+    if (IS_HUMAN(g, pi)) {
+        take = ui_anomaly(g, pi, buf);
+    }
+    if (!take) {
+        e->tech.investment[f] += 2 * v;
+    } else if (type == PLANET_ANOMALY_PROBE) {
+        for (int j = 0; j < g->galaxy_stars; ++j) {
+            if (g->gaux->star_dist[pli][j] <= 6) {
+                BOOLVEC_SET1(g->planet[j].explored, pi);
+            }
+        }
+    } else {
+        e->reserve_bc += v;
+    }
+    log_message("Anomaly: player %i at %s type %i -> %s\n", pi, p->name, type, take ? "take" : "study");
+}
+
 static void game_turn_explore(struct game_s *g)
 {
     for (int pli = 0; pli < g->galaxy_stars; ++pli) {
@@ -998,6 +1039,9 @@ static void game_turn_explore(struct game_s *g)
                         if (best_colonize != 0) {
                             flag_do_colonize = true;
                         }
+                    }
+                    if (!was_explored && !by_scanner && (p->anomaly != PLANET_ANOMALY_NONE)) {
+                        game_turn_claim_anomaly(g, i, pli);
                     }
                     if (flag_do_colonize && (p->pirates == 0)) {   /* EVT-05: bases block colonies */
                         p->owner = i;

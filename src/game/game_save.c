@@ -121,7 +121,8 @@ static int game_save_encode_planet(uint8_t *buf, int pos, const planet_t *p, int
     SG_1OOM_EN_BV(p->explored, PLAYER_NUM);
     SG_1OOM_EN_BV(p->unrefuel, PLAYER_NUM);
     SG_1OOM_EN_U8(p->focus);    /* was padding */
-    SG_1OOM_EN_DUMMY(3);
+    SG_1OOM_EN_U8(p->anomaly);
+    SG_1OOM_EN_DUMMY(2);
     SG_1OOM_EN_U8(p->pop_oper_fact);
     SG_1OOM_EN_U16(p->bc_to_refit);
     SG_1OOM_EN_U16(p->rebels);
@@ -182,7 +183,11 @@ static int game_save_decode_planet(const uint8_t *buf, int pos, planet_t *p, int
     if (p->focus >= PLANET_FOCUS_NUM) {
         p->focus = PLANET_FOCUS_BALANCED;
     }
-    SG_1OOM_DE_DUMMY(3);
+    SG_1OOM_DE_U8(p->anomaly);
+    if (p->anomaly >= PLANET_ANOMALY_NUM) {
+        p->anomaly = PLANET_ANOMALY_NONE;
+    }
+    SG_1OOM_DE_DUMMY(2);
     SG_1OOM_DE_U8(p->pop_oper_fact);
     SG_1OOM_DE_U16(p->bc_to_refit);
     SG_1OOM_DE_U16(p->rebels);
@@ -686,7 +691,7 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     SG_1OOM_EN_BV(g->is_ai, PLAYER_NUM);
     SG_1OOM_EN_BV(g->refuse, PLAYER_NUM);
     SG_1OOM_EN_U8(g->ai_id);
-    SG_1OOM_EN_U8((g->rules_planet_traits ? 1 : 0) | (g->rules_retrofit ? 2 : 0) | (g->rules_pirates ? 4 : 0) | (g->rules_specialization ? 8 : 0) | (g->rules_more_events ? 16 : 0) | (g->rules_fair_ai ? 32 : 0)); /* was padding; old saves read as 0 */
+    SG_1OOM_EN_U8((g->rules_planet_traits ? 1 : 0) | (g->rules_retrofit ? 2 : 0) | (g->rules_pirates ? 4 : 0) | (g->rules_specialization ? 8 : 0) | (g->rules_more_events ? 16 : 0) | (g->rules_fair_ai ? 32 : 0) | (g->rules_anomalies ? 64 : 0)); /* was padding; old saves read as 0 */
     SG_1OOM_EN_BV(g->ai_improved, PLAYER_NUM); /* was padding */
     SG_1OOM_EN_DUMMY(1);
     SG_1OOM_EN_U8(g->active_player);
@@ -776,6 +781,7 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
         g->rules_specialization = (rules & 8) != 0;
         g->rules_more_events = (rules & 16) != 0;
         g->rules_fair_ai = (rules & 32) != 0;
+        g->rules_anomalies = (rules & 64) != 0;
     }
     SG_1OOM_DE_BV(g->ai_improved, PLAYER_NUM);
     SG_1OOM_DE_DUMMY(1);

@@ -15,6 +15,7 @@ bool game_num_specialization = false;
 bool game_num_more_events = false;
 bool game_num_ai_improved = false;
 bool game_num_fair_ai = false;
+bool game_num_anomalies = false;
 int game_num_ai_improved_mask = -1;
 bool game_num_real_ai_battles = false;
 bool game_num_ai_4_colony_curse_fix = false;
