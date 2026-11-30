@@ -182,7 +182,7 @@ The colony score near `game_ai_classic.c:1929` gets a bonus or penalty per visib
 ### 3.10 As built (differences from the spec above)
 
 - **Saves:** no version bump or converter was needed. Traits use per-planet padding bytes and the rule flag uses a game-level padding byte (`game_save.c`). Both were always written as zero, so old saves load as "traits off, no traits".
-- **Rules:** Rules screen → Planetary Development → "Planet Traits (new games)" (`rules_planet_traits` in the config). It is copied into the game at creation and saved with it.
+- **Rules:** Rules → Expansion (new games) → "Planet Traits" (`rules_planet_traits` in the config). It is copied into the game at creation and saved with it.
 - **Magnetic anomaly drawback:** the planet behaves like a nebula: no ship shields in battles there and no planetary shield. This reuses the existing nebula code instead of a new double-cost rule.
 - **AI:** vanilla AI does not score colony targets by planet specials, so traits feed its per-planet slider choice instead (research traits → TECH, production traits → IND), next to the Rich/Artifacts rules.
 - **Ancient ruins:** the free tech is granted the same way as Artifacts, so, as in vanilla, only human players get it.
