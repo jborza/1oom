@@ -2109,9 +2109,10 @@ bool game_battle_with_human(struct battle_s *bt)
     planet_t *p = &(bt->g->planet[bt->planet_i]);
     battle_side_i_t winner;
     ui_battle_autoresolve_t ar;
+    bool no_human = !bt->s[SIDE_L].flag_human && !bt->s[SIDE_R].flag_human;  /* -realbattles AI test */
     game_battle_with_human_init(bt);
     game_update_visibility(bt->g);
-    ar = ui_battle_init(bt);
+    ar = no_human ? UI_BATTLE_AUTORESOLVE_AUTO : ui_battle_init(bt);
     if (ar == UI_BATTLE_AUTORESOLVE_OFF) {
         bt->autoresolve = false;
         bt->autoretreat = false;
@@ -2126,6 +2127,8 @@ bool game_battle_with_human(struct battle_s *bt)
     p->factories = bt->fact;
     bt->bases = bt->item[0/*planet*/].num;
     game_battle_finish(bt);
-    ui_battle_shutdown(bt, (bt->planet_side != SIDE_NONE) && (p->owner == PLAYER_NONE), winner);
+    if (!no_human) {
+        ui_battle_shutdown(bt, (bt->planet_side != SIDE_NONE) && (p->owner == PLAYER_NONE), winner);
+    }
     return winner == SIDE_R;
 }

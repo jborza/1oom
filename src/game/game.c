@@ -483,6 +483,10 @@ const struct cmdline_options_s main_cmdline_options[] = {
       options_set_int_var, (void *)&game_num_ai_improved_mask,
       "MASK", "New game: improved AI for these players (bit 0 = player 1);\n"
               "for head-to-head AI tests" },
+    { "-realbattles", 0,
+      options_enable_bool_var, (void *)&game_num_real_ai_battles,
+      NULL, "AI-vs-AI battles use the full tactical engine on autopilot\n"
+            "instead of the quick estimate (slower; for AI tests)" },
     { "-savequit", 0,
       options_enable_bool_var, (void *)&game_opt_save_quit,
       NULL, "Save and quit (for debugging)" },

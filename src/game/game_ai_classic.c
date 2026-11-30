@@ -1713,7 +1713,8 @@ static void game_ai_classic_design_ship_weapons(struct game_s *g, struct ai_turn
     }
 }
 
-static void game_ai_classic_design_ship(struct game_s *g, struct ai_turn_p2_s *ait, player_id_t pi)
+/* builds one design into ait->gd.sd (classic logic, unchanged) */
+static void game_ai_classic_design_ship_make(struct game_s *g, struct ai_turn_p2_s *ait, player_id_t pi)
 {
     shipdesign_t *sd = &(ait->gd.sd);
     empiretechorbit_t *e = &(g->eto[pi]);
@@ -1793,8 +1794,53 @@ again:
             goto again;
         }
     }
-    game_design_add(g, pi, sd, false);
     ait->have_repulwarp = temp_repulwarp;
+}
+
+/* AI-05: combat value per cost. Lanchester square law: a fleet bought with a fixed budget fights
+   like (ships^2 * damage * durability), i.e. damage * effective hp / cost^2 per design. */
+static double game_ai_improved_design_score(const shipdesign_t *sd, int shiptype)
+{
+    double dmg = 0.0, hp, cost = (sd->cost > 0) ? sd->cost : 1;
+    for (int i = 0; i < WEAPON_SLOT_NUM; ++i) {
+        const struct shiptech_weap_s *w = &(tbl_shiptech_weap[sd->wpnt[i]]);
+        double v;
+        if ((sd->wpnn[i] == 0) || (sd->wpnt[i] == WEAPON_NONE)) {
+            continue;
+        }
+        v = sd->wpnn[i] * ((w->damagemin + w->damagemax) / 2.0) * (w->numfire ? w->numfire : 1) * (w->damagemul ? w->damagemul : 1);
+        if (w->numshots > 0) {
+            v *= w->numshots / (w->numshots + 2.0);  /* limited ammo */
+        }
+        if (w->is_bomb) {
+            v *= (shiptype == 2/*bomber*/) ? 1.0 : 0.25;
+        }
+        dmg += v;
+    }
+    dmg *= 1.0 + 0.1 * sd->comp;
+    hp = sd->hp * (1.0 + 0.15 * tbl_shiptech_shield[sd->shield].absorb) * (1.0 + 0.05 * sd->man);
+    return (dmg * hp) / (cost * cost);
+}
+
+static void game_ai_classic_design_ship(struct game_s *g, struct ai_turn_p2_s *ait, player_id_t pi)
+{
+    if (AI_IMPROVED(g, pi) && (ait->shiptype != 0/*colony*/)) {
+        shipdesign_t best;
+        double bestscore = -1.0;
+        for (int k = 0; k < 6; ++k) {
+            double score;
+            game_ai_classic_design_ship_make(g, ait, pi);
+            score = game_ai_improved_design_score(&ait->gd.sd, ait->shiptype);
+            if (score > bestscore) {
+                bestscore = score;
+                best = ait->gd.sd;
+            }
+        }
+        ait->gd.sd = best;
+    } else {
+        game_ai_classic_design_ship_make(g, ait, pi);
+    }
+    game_design_add(g, pi, &ait->gd.sd, false);
 }
 
 static void game_ai_classic_turn_p2_do(struct game_s *g, player_id_t pi)

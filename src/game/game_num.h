@@ -8,7 +8,8 @@ extern bool game_num_deterministic;
 extern bool game_num_ai_trans_range_fix;
 extern bool game_num_fair_ai;          /* AI-07 new-game default, copied to g->rules_fair_ai */
 extern bool game_num_ai_improved;      /* AI-0x new-game default: all AI players use the improvements */
-extern int game_num_ai_improved_mask;  /* -1 = use the bool; else bit per player (testing) */
+extern int game_num_ai_improved_mask;
+extern bool game_num_real_ai_battles;  /* testing: AI-vs-AI battles use the tactical engine on autopilot */  /* -1 = use the bool; else bit per player (testing) */
 extern bool game_num_more_events;   /* EVT-01 new-game default, copied to g->rules_more_events */
 extern bool game_num_specialization; /* PLN-02 new-game default, copied to g->rules_specialization */
 extern bool game_num_pirates;    /* EVT-05 new-game default, copied to g->rules_pirates */
