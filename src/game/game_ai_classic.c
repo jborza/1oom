@@ -462,7 +462,9 @@ static bool game_ai_classic_turn_p1_have_colony_ship(struct game_s *g, struct ai
     if ((!ait->have_colonizable) || (rnd_1_n(500, &g->seed) > prod)) {
         return (shipn > 0);
     }
-    /* AI-07 note: Fair AI keeps these free colony ships; without them the classic AI hardly expands (see docs/features/AI-07) */
+    if (g->rules_fair_ai) {
+        return (shipn > 0);   /* AI-07: no free colony ships; game_ai_fair_colony_program builds them */
+    }
     /* spawn a new colony ship by magic */
     srd->shipcount[shipi] = ++shipn;
     ++e->orbit[planeti].ships[shipi];
@@ -1995,6 +1997,71 @@ static void game_ai_classic_turn_p3_sub1(struct game_s *g, player_id_t pi)
     }
 }
 
+/* AI-07: without free colony ships the AI must build them. Each turn, while a reachable colonizable
+   star exists and it has fewer than 2 + planets/6 colony ships, its two most productive planets build
+   the colony design with at least 60 % on SHIP (taken from TECH, IND, DEF; ECO untouched). */
+static void game_ai_fair_colony_program(struct game_s *g, player_id_t pi)
+{
+    empiretechorbit_t *e = &(g->eto[pi]);
+    const shipresearch_t *srd = &(g->srd[pi]);
+    int si = e->shipi_colony, num_planets = 0, best = -1, second = -1, have = 0;
+    planet_type_t can_colonize = PLANET_TYPE_MINIMAL;
+    bool target = false;
+    if ((si < 0) || (si >= e->shipdesigns_num)) {
+        return;
+    }
+    for (int k = 0; k < SPECIAL_SLOT_NUM; ++k) {
+        ship_special_t s = srd->design[si].special[k];
+        if ((s >= SHIP_SPECIAL_STANDARD_COLONY_BASE) && (s <= SHIP_SPECIAL_RADIATED_COLONY_BASE)) {
+            can_colonize = PLANET_TYPE_MINIMAL - (s - SHIP_SPECIAL_STANDARD_COLONY_BASE);
+        }
+    }
+    if (e->race == RACE_SILICOID) {
+        can_colonize = PLANET_TYPE_RADIATED;
+    }
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        const planet_t *p = &(g->planet[i]);
+        if (p->owner == pi) {
+            ++num_planets;
+            if (p->unrest != PLANET_UNREST_REBELLION) {
+                if ((best < 0) || (p->prod_after_maint > g->planet[best].prod_after_maint)) {
+                    second = best;
+                    best = i;
+                } else if ((second < 0) || (p->prod_after_maint > g->planet[second].prod_after_maint)) {
+                    second = i;
+                }
+            }
+        } else if ((p->owner == PLAYER_NONE) && (p->type >= can_colonize) && (p->within_frange[pi] == 1) && (p->pirates == 0)
+          && ((i != g->evn.planet_orion_i) || !g->evn.have_guardian)) {
+            target = true;
+        }
+    }
+    have = srd->shipcount[si];
+    if ((best < 0) || !target || (have >= (2 + num_planets / 6))) {
+        return;
+    }
+    for (int y = 0; y < 2; ++y) {
+        int yard = (y == 0) ? best : second;
+        planet_t *p;
+        int16_t *sl;
+        int want;
+        if (yard < 0) {
+            break;
+        }
+        p = &(g->planet[yard]);
+        sl = &(p->slider[0]);
+        want = 60 - sl[PLANET_SLIDER_SHIP];
+        static const planet_slider_i_t from[3] = { PLANET_SLIDER_TECH, PLANET_SLIDER_IND, PLANET_SLIDER_DEF };
+        p->buildship = si;
+        for (int k = 0; (k < 3) && (want > 0); ++k) {
+            int v = MIN(want, sl[from[k]]);
+            sl[from[k]] -= v;
+            sl[PLANET_SLIDER_SHIP] += v;
+            want -= v;
+        }
+    }
+}
+
 static void game_ai_classic_turn_p3(struct game_s *g)
 {
     /* AI p3 slider weights
@@ -2221,6 +2288,9 @@ static void game_ai_classic_turn_p3(struct game_s *g)
                     e->spying[pi2] = rnd_1_n(5, &g->seed) + 5;
                 }
             }
+        }
+        if (g->rules_fair_ai) {
+            game_ai_fair_colony_program(g, pi);
         }
     }
 }
