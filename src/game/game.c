@@ -664,6 +664,7 @@ const struct cfg_items_s game_cfg_items[] = {
     CFG_ITEM_BOOL("rules_retrofit", &game_num_retrofit),
     CFG_ITEM_BOOL("rules_pirates", &game_num_pirates),
     CFG_ITEM_BOOL("rules_specialization", &game_num_specialization),
+    CFG_ITEM_BOOL("rules_more_events", &game_num_more_events),
     CFG_ITEM_BOOL("rules_ai_first_tech_cost_fix", &game_num_ai_first_tech_cost_fix),
     CFG_ITEM_BOOL("rules_doom_stack_fix", &game_num_doom_stack_fix),
     CFG_ITEM_BOOL("rules_bt_no_tohit_acc", &game_num_bt_no_tohit_acc),

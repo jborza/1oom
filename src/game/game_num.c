@@ -12,6 +12,7 @@ bool game_num_planet_traits = false;
 bool game_num_retrofit = false;
 bool game_num_pirates = false;
 bool game_num_specialization = false;
+bool game_num_more_events = false;
 bool game_num_ai_4_colony_curse_fix = false;
 bool game_num_ai_first_tech_cost_fix = false;
 int game_num_bt_turn_max = 50;

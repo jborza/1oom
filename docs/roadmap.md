@@ -52,7 +52,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | PLN-01 | More planet traits | done | [features/PLN-01-planet-traits.md](features/PLN-01-planet-traits.md) |
 | GAL-03 | Unique star systems | idea | Builds on PLN-01 traits. |
 | GAL-04 | Exploration anomalies | idea | |
-| EVT-01 | Additional random events | idea | `GAME_EVENT_TBL_NUM 20` table. |
+| EVT-01 | Additional random events | done (v1) | Six text-only events; vanilla events untouched. |
 | EVT-02 | Space monsters | idea | |
 | EVT-07 | Multiple Orion-like mysteries | idea | |
 | SHP-02 | Ship retrofitting | done (no classic UI yet) | **High priority.** |

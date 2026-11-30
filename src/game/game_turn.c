@@ -1674,6 +1674,7 @@ struct game_end_s game_turn_process(struct game_s *g)
     game_spy_report(g);
     game_battle_handle_all(g);
     game_event_pirates_turn(g);
+    game_event_extra_turn(g);
     /*game_turn_unrest_hmm1(g);*/
     for (int i = 0; i < g->players; ++i) {
         g->evn.newtech[i].num = 0;

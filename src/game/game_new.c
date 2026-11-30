@@ -1416,6 +1416,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
     g->rules_retrofit = game_num_retrofit;
     g->rules_pirates = game_num_pirates;
     g->rules_specialization = game_num_specialization;
+    g->rules_more_events = game_num_more_events;
     for (player_id_t i = PLAYER_0; i < g->players; ++i) {
         g->eto[i].race = opt->pdata[i].race;
         g->eto[i].banner = opt->pdata[i].banner;

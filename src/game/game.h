@@ -295,6 +295,7 @@ struct game_s {
     bool rules_retrofit;        /* SHP-02, fixed at new game */
     bool rules_pirates;         /* EVT-05, fixed at new game */
     bool rules_specialization;  /* PLN-02, fixed at new game */
+    bool rules_more_events;     /* EVT-01, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */
     uint8_t galaxy_h;  /* 4 6 7 9 */
     uint8_t galaxy_stars;  /* w*h */

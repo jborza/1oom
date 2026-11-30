@@ -1380,3 +1380,103 @@ void game_event_pirates_turn(struct game_s *g)
     }
     game_pirates_spawn(g, num_bases);
 }
+
+/* -------------------------------------------------------------------------- */
+/* EVT-01 additional random events: small instant effects reported as turn messages */
+
+typedef enum {
+    XEVENT_REFUGEES = 0,
+    XEVENT_MINERAL_STRIKE,
+    XEVENT_SOLAR_FLARE,
+    XEVENT_BREAKTHROUGH,
+    XEVENT_TRADE_WINDFALL,
+    XEVENT_INDUSTRIAL_STRIKE,
+    XEVENT_NUM
+} xevent_t;
+
+void game_event_extra_turn(struct game_s *g)
+{
+    player_id_t pi;
+    uint8_t pli;
+    planet_t *p;
+    empiretechorbit_t *e;
+    char buf[160];
+    xevent_t type;
+    if ((!g->rules_more_events) || (g->year < 10) || (rnd_1_n(15, &g->seed) != 1)) {
+        return;
+    }
+    pi = rnd_0_nm1(g->players, &g->seed);
+    if (!IS_ALIVE(g, pi)) {
+        return;
+    }
+    pli = game_planet_get_random(g, pi);
+    if (pli == PLANET_NONE) {
+        return;
+    }
+    p = &(g->planet[pli]);
+    e = &(g->eto[pi]);
+    type = rnd_0_nm1(XEVENT_NUM, &g->seed);
+    buf[0] = '\0';
+    switch (type) {
+        case XEVENT_REFUGEES:
+            {
+                int v = MIN(10, p->max_pop3 - p->pop);
+                if (v <= 0) {
+                    return;
+                }
+                p->pop += v;
+                lib_sprintf(buf, sizeof(buf), "Refugees from a dying colony settle on %s: +%i population.", p->name, v);
+            }
+            break;
+        case XEVENT_MINERAL_STRIKE:
+            {
+                int v = 50 + g->year / 2;
+                e->reserve_bc += v;
+                lib_sprintf(buf, sizeof(buf), "Prospectors strike rich deposits on %s: +%i BC to the reserve.", p->name, v);
+            }
+            break;
+        case XEVENT_SOLAR_FLARE:
+            {
+                int v = p->missile_bases / 2;
+                if (v <= 0) {
+                    return;
+                }
+                p->missile_bases -= v;
+                lib_sprintf(buf, sizeof(buf), "A solar flare at %s burns out %i missile bases.", p->name, v);
+            }
+            break;
+        case XEVENT_BREAKTHROUGH:
+            {
+                tech_field_t f = rnd_0_nm1(TECH_FIELD_NUM, &g->seed);
+                int v = e->total_research_bc;
+                SETMAX(v, 20);
+                e->tech.investment[f] += v;
+                lib_sprintf(buf, sizeof(buf), "Scientists on %s report a breakthrough: +%i RP to %s research.", p->name, v, game_str_tbl_te_field[f]);
+            }
+            break;
+        case XEVENT_TRADE_WINDFALL:
+            {
+                int v = e->total_production_bc / 5;
+                SETMAX(v, 10);
+                e->reserve_bc += v;
+                lib_sprintf(buf, sizeof(buf), "A trade windfall brings %i BC to the reserve.", v);
+            }
+            break;
+        case XEVENT_INDUSTRIAL_STRIKE:
+            {
+                int v = p->factories / 10;
+                if (v <= 0) {
+                    return;
+                }
+                p->factories -= v;
+                lib_sprintf(buf, sizeof(buf), "Workers strike on %s and wreck %i factories.", p->name, v);
+            }
+            break;
+        default:
+            return;
+    }
+    log_message("Event: player %i: %s\n", pi, buf);
+    if (IS_HUMAN(g, pi)) {
+        ui_turn_msg(g, pi, buf);
+    }
+}
