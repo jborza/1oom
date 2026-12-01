@@ -234,3 +234,112 @@ int ui_cmd_planet_project(struct game_s *g, int api, struct input_token_s *param
     putchar('\n');
     return 0;
 }
+
+/* AI-09: machine-readable state for external programs; only what player api may know */
+static void ui_state_word(const char *key, const char *str)
+{
+    printf(" %s=", key);
+    for (; *str; ++str) {
+        putchar(((*str == ' ') || (*str == '=')) ? '_' : *str);
+    }
+}
+
+static void ui_state_ships(const shipcount_t *ships, int num)
+{
+    printf(" ships=");
+    for (int i = 0; i < num; ++i) {
+        printf("%s%u", i ? "," : "", ships[i]);
+    }
+}
+
+int ui_cmd_state(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    const empiretechorbit_t *e = &(g->eto[api]);
+    const shipresearch_t *srd = &(g->srd[api]);
+    printf("game year=%i player=%i players=%i stars=%i", g->year + YEAR_BASE, api, g->players, g->galaxy_stars);
+    ui_state_word("race", game_str_tbl_race[e->race]);
+    printf(" reserve=%u tax=%i security=%i fuel_range=%i scanner_range=%i production=%u research=%u\n",
+           e->reserve_bc, e->tax, e->security, e->fuel_range, e->scanner_range, e->total_production_bc, e->total_research_bc);
+    for (tech_field_t f = 0; f < TECH_FIELD_NUM; ++f) {
+        printf("tech");
+        ui_state_word("field", game_str_tbl_te_field[f]);
+        printf(" level=%i slider=%i researching=%i\n", e->tech.percent[f], e->tech.slider[f], e->tech.project[f]);
+    }
+    for (int i = 0; i < e->shipdesigns_num; ++i) {
+        const shipdesign_t *sd = &(srd->design[i]);
+        printf("design id=%i", i);
+        ui_state_word("name", sd->name);
+        ui_state_word("hull", game_str_tbl_st_hull[sd->hull]);
+        printf(" cost=%i count=%u\n", sd->cost, srd->shipcount[i]);
+    }
+    for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+        if ((pi == api) || BOOLVEC_IS0(e->contact, pi)) {
+            continue;
+        }
+        printf("contact player=%i", pi);
+        ui_state_word("race", game_str_tbl_race[g->eto[pi].race]);
+        ui_state_word("treaty", game_str_tbl_ra_treaty[e->treaty[pi]]);
+        printf(" relation=%i trade=%i spies=%i\n", e->relation1[pi], e->trade_bc[pi], e->spies[pi]);
+    }
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        const planet_t *p = &(g->planet[i]);
+        bool explored = BOOLVEC_IS1(p->explored, api);
+        printf("planet id=%i", i);
+        ui_state_word("name", p->name);
+        printf(" x=%i y=%i explored=%i", p->x, p->y, explored ? 1 : 0);
+        if (p->owner == api) {
+            printf(" owner=%i type=%i maxpop=%i pop=%i factories=%i bases=%i prod=%i ship=%i def=%i ind=%i eco=%i tech=%i build=%i",
+                   api, p->type, p->max_pop3, p->pop, p->factories, p->missile_bases, p->prod_after_maint,
+                   p->slider[PLANET_SLIDER_SHIP], p->slider[PLANET_SLIDER_DEF], p->slider[PLANET_SLIDER_IND], p->slider[PLANET_SLIDER_ECO], p->slider[PLANET_SLIDER_TECH], p->buildship);
+        } else {
+            const seen_t *s = &(g->seen[api][i]);
+            if (explored) {
+                printf(" type=%i maxpop=%i", p->type, p->max_pop3);
+            }
+            if (s->owner != PLAYER_NONE) {
+                printf(" owner=%i seen_pop=%i seen_bases=%i", s->owner, s->pop, s->bases);
+            }
+        }
+        printf(" in_range=%i\n", BOOLVEC_IS1(p->within_srange, api) ? 1 : 0);
+        for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+            const shipcount_t *os = g->eto[pi].orbit[i].ships;
+            bool any = false;
+            if ((pi != api) && BOOLVEC_IS0(p->within_srange, api)) {
+                continue;
+            }
+            for (int j = 0; j < g->eto[pi].shipdesigns_num; ++j) {
+                any |= (os[j] != 0);
+            }
+            if (any) {
+                printf("orbit planet=%i owner=%i", i, pi);
+                ui_state_ships(os, g->eto[pi].shipdesigns_num);
+                putchar('\n');
+            }
+        }
+    }
+    for (int i = 0; i < g->enroute_num; ++i) {
+        const fleet_enroute_t *r = &(g->enroute[i]);
+        if ((r->owner != api) && BOOLVEC_IS0(r->visible, api)) {
+            continue;
+        }
+        printf("fleet id=%i owner=%i x=%i y=%i speed=%i", i, r->owner, r->x, r->y, r->speed);
+        if (r->owner == api) {
+            printf(" dest=%i", r->dest);
+        }
+        ui_state_ships(r->ships, g->eto[r->owner].shipdesigns_num);
+        putchar('\n');
+    }
+    for (int i = 0; i < g->transport_num; ++i) {
+        const transport_t *t = &(g->transport[i]);
+        if ((t->owner != api) && BOOLVEC_IS0(t->visible, api)) {
+            continue;
+        }
+        printf("transport id=%i owner=%i x=%i y=%i", i, t->owner, t->x, t->y);
+        if (t->owner == api) {
+            printf(" dest=%i pop=%i", t->dest, t->pop);
+        }
+        putchar('\n');
+    }
+    puts("end");
+    return 0;
+}

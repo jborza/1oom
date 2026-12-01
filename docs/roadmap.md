@@ -86,7 +86,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |
 | AI-07 | Difficulty without bonuses | done | The fair AI builds its own colony ships. |
 | AI-02, AI-04 | AI personalities, specialized profiles | done (v1) | Vanilla traits set attack margin, treaty breaking, war declarations, spare-industry use. [features/AI-02-personalities.md](features/AI-02-personalities.md) |
-| AI-03, 09 | Adaptive AI, external interface | idea | |
+| AI-09 | External AI interface | done (v1) | cmdline `state` snapshot + example client. [features/AI-09-external-ai.md](features/AI-09-external-ai.md) |
+| AI-03 | Adaptive AI | idea | |
 | ECO-03 | Empire-wide policies | done (v1) | Six policies, 10-year lock, Alt+E; AI picks by objective. [features/ECO-03-empire-policies.md](features/ECO-03-empire-policies.md) |
 | ECO-04 | Supply lines | done (v1) | −1 attack/defense outside half fuel range of a colony; planet box shows NO SUPPLY. [features/ECO-04-supply-lines.md](features/ECO-04-supply-lines.md) |
 | SHP-04 | Fleet commanders | idea | |
