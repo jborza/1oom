@@ -281,6 +281,16 @@ typedef struct seen_s {
 
 struct game_aux_s;
 
+/* UI-10: per-turn empire statistics (the 0..100 values of the status screen) */
+#define GAME_HISTORY_MAX    400
+#define GAME_HISTORY_STATS  5   /* fleet, tech, prod, pop, planets */
+struct game_history_s {
+    uint16_t year0; /* year of sample 0 */
+    uint16_t step;  /* years between samples; doubles when the table fills */
+    uint16_t num;
+    uint8_t v[GAME_HISTORY_MAX][PLAYER_NUM][GAME_HISTORY_STATS];
+};
+
 struct game_s {
     uint16_t enroute_num;
     uint16_t transport_num;
@@ -331,6 +341,7 @@ struct game_s {
     seen_t seen[PLAYER_NUM][PLANETS_MAX];
     shipdesign_t current_design[PLAYER_NUM];
     struct game_aux_s *gaux;
+    struct game_history_s hist; /* UI-10, saved after the end mark */
 };
 
 static inline bool IS_PLAYER(const struct game_s *g, player_id_t i)

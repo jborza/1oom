@@ -2,6 +2,8 @@
 # Generate comparable saves: 4 galaxy sizes x 3 seeds, the new galaxy (init_*) and after 20 turns (turn_*).
 # usage: gen_saves.sh BINARY OUTDIR [extra args]   (env: DATA=moo data dir, CFGLINE=one config line)
 # Vanilla check: run with an unmodified 1oom_cmdline and with this build, then cmp the two OUTDIRs.
+# Saves now end with a UI-10 history trailer, so compare only the vanilla length:
+#   for f in A/*; do cmp -n $(stat -c%s $f) $f B/$(basename $f); done
 BIN=$1; OUT=$2; shift 2
 DATA=${DATA:-$HOME/.local/share/1oom}
 mkdir -p "$OUT"

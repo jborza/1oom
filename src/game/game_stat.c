@@ -1,5 +1,7 @@
 #include "config.h"
 
+#include <string.h>
+
 #include "game_stat.h"
 #include "comp.h"
 #include "game.h"
@@ -82,6 +84,72 @@ int game_stat_planets(const struct game_s *g, player_id_t pi)
     return (sum * 100) / (num + 1);
 }
 
+int game_stat_sample(const struct game_s *g, player_id_t pi, int s)
+{
+    int v = 0;
+    switch (s) {
+        case 0:
+            v = game_stat_fleet(g, pi);
+            break;
+        case 1:
+            v = game_stat_tech(g, pi) / 3;
+            break;
+        case 2:
+            v = game_stat_prod(g, pi);
+            break;
+        case 3:
+            v = game_stat_pop(g, pi);
+            break;
+        case 4:
+            v = game_stat_planets(g, pi);
+            break;
+        default:
+            break;
+    }
+    SETRANGE(v, 0, 100);
+    return v;
+}
+
+void game_stat_history_record(struct game_s *g)
+{
+    struct game_history_s *h = &(g->hist);
+    int idx;
+    if ((h->num == 0) || (h->step == 0) || (g->year < h->year0)) {
+        h->num = 0;
+        h->year0 = g->year;
+        h->step = 1;
+    }
+    if ((g->year - h->year0) % h->step) {
+        return;
+    }
+    idx = (g->year - h->year0) / h->step;
+    if (idx < h->num) {
+        h->num = idx;   /* an earlier year again: drop the samples after it */
+    }
+    while ((idx >= GAME_HISTORY_MAX) || (h->num >= GAME_HISTORY_MAX)) {
+        /* keep every other sample at half the resolution */
+        for (int i = 0; i < GAME_HISTORY_MAX / 2; ++i) {
+            memcpy(h->v[i], h->v[i * 2], sizeof(h->v[0]));
+        }
+        h->num = (h->num + 1) / 2;
+        h->step *= 2;
+        if ((g->year - h->year0) % h->step) {
+            return;
+        }
+        idx = (g->year - h->year0) / h->step;
+    }
+    while (h->num < idx) {  /* a gap: repeat the last sample */
+        memcpy(h->v[h->num], h->v[h->num - 1], sizeof(h->v[0]));
+        ++h->num;
+    }
+    for (player_id_t pi = PLAYER_0; pi < PLAYER_NUM; ++pi) {
+        for (int s = 0; s < GAME_HISTORY_STATS; ++s) {
+            h->v[idx][pi][s] = (pi < g->players) ? game_stat_sample(g, pi, s) : 0;
+        }
+    }
+    h->num = idx + 1;
+}
+
 void game_stats_all(struct game_s *g, player_id_t api, struct game_stats_s *d)
 {
     int sum[PLAYER_NUM];
@@ -105,24 +173,7 @@ void game_stats_all(struct game_s *g, player_id_t api, struct game_stats_s *d)
             player_id_t pi;
             int v;
             pi = d->p[i];
-            switch (s) {
-                case 0:
-                    v = game_stat_fleet(g, pi);
-                    break;
-                case 1:
-                    v = game_stat_tech(g, pi) / 3;
-                    break;
-                case 2:
-                    v = game_stat_prod(g, pi);
-                    break;
-                case 3:
-                    v = game_stat_pop(g, pi);
-                    break;
-                case 4:
-                    v = game_stat_planets(g, pi);
-                    break;
-            }
-            SETRANGE(v, 0, 100);
+            v = game_stat_sample(g, pi, s);
             d->v[s][i] = v;
             sum[i] += v;
         }

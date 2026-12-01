@@ -38,7 +38,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | UI-04 | Research comparison | done | Costs of all choices shown. |
 | UI-05 | Colony notifications | exists? | 1oom has message filters (UI Options → Addons → Message Filter, `msg_filter_*`). |
 | UI-01 | Improved galaxy map | idea | |
-| UI-10 | Game statistics | idea | Needs per-turn history storage; may share with UI-06. |
+| UI-10 | Game statistics | done | Races → Status → H: line graphs over the whole game; history saved after the end mark. |
 | UI-06 | Turn history | idea | |
 | UI-07 | Undo planned orders | exists? | 1oom saves an Undo slot before each turn (`undo`, load slot 8); finer-grained undo would be new. |
 | CBT-03 | Combat statistics | idea | |

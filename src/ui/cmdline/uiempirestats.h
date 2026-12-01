@@ -6,6 +6,7 @@
 struct game_s;
 struct input_token_s;
 
+extern int ui_cmd_empirehistory(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var);
 extern int ui_cmd_empirestats(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var);
 
 #endif

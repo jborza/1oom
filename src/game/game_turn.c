@@ -1863,5 +1863,6 @@ struct game_end_s game_turn_process(struct game_s *g)
     }
     game_remove_empty_fleets(g);
     game_planet_update_home(g);
+    game_stat_history_record(g);   /* UI-10 */
     return game_end;
 }

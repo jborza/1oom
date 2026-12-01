@@ -27,6 +27,7 @@
 #define GAME_SAVE_HDR_SIZE  64
 #define GAME_SAVE_MAGIC "1oomSAVE"
 #define GAME_SAVE_END   0x646e450a/*dnE\n*/
+#define GAME_SAVE_HIST  0x31545348/*HST1*/
 #define GAME_SAVE_OFFS_VERSION  8
 #define GAME_SAVE_OFFS_NAME 16
 
@@ -748,6 +749,17 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     }
     pos = game_save_encode_evn(buf, pos, &(g->evn), g->players, version);
     SG_1OOM_EN_U32(GAME_SAVE_END);
+    {
+        /* UI-10 history after the end mark: older versions warn about the extra bytes and ignore them */
+        const struct game_history_s *h = &(g->hist);
+        SG_1OOM_EN_U32(GAME_SAVE_HIST);
+        SG_1OOM_EN_U16(h->year0);
+        SG_1OOM_EN_U16(h->step);
+        SG_1OOM_EN_U16(h->num);
+        for (int i = 0; i < h->num; ++i) {
+            SG_1OOM_EN_TBL_TBL_U8(h->v[i], g->players, GAME_HISTORY_STATS);
+        }
+    }
     return pos;
 }
 
@@ -880,6 +892,24 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
         if (v != GAME_SAVE_END) {
             log_error("Save: invalid end mark 0x%08x != 0x%08x at %i!\n", v, GAME_SAVE_END, pos);
             return -1;
+        }
+    }
+    if ((buflen - pos) >= 10) {
+        uint32_t v;
+        struct game_history_s *h = &(g->hist);
+        int num;
+        SG_1OOM_DE_U32(v);
+        SG_1OOM_DE_U16(h->year0);
+        SG_1OOM_DE_U16(h->step);
+        SG_1OOM_DE_U16(num);
+        if ((v != GAME_SAVE_HIST) || (num > GAME_HISTORY_MAX) || ((pos + num * g->players * GAME_HISTORY_STATS) > buflen)) {
+            log_warning("Save: ignoring invalid history\n");
+            memset(h, 0, sizeof(*h));
+        } else {
+            for (int i = 0; i < num; ++i) {
+                SG_1OOM_DE_TBL_TBL_U8(h->v[i], g->players, GAME_HISTORY_STATS);
+            }
+            h->num = num;
         }
     }
     if (pos < buflen) {

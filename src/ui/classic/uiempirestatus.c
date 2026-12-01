@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "uiempirestatus.h"
+#include "comp.h"
 #include "game.h"
 #include "game_stat.h"
 #include "game_str.h"
@@ -24,7 +25,56 @@ struct empirestatus_data_s {
     struct game_s *g;
     uint8_t *gfx;
     struct game_stats_s st;
+    bool history;   /* UI-10: line graphs instead of bars */
 };
+
+/* UI-10: value of stat s (0..5, 5 = total relative to the leader) for list entry i in history sample r */
+static int empirestatus_hist_v(const struct game_s *g, const struct game_stats_s *st, int r, int s, int i)
+{
+    const struct game_history_s *h = &(g->hist);
+    int sum[PLAYER_NUM], maxsum = 0;
+    if (s < GAME_HISTORY_STATS) {
+        return h->v[r][st->p[i]][s];
+    }
+    for (int j = 0; j < st->num; ++j) {
+        sum[j] = 0;
+        for (int k = 0; k < GAME_HISTORY_STATS; ++k) {
+            sum[j] += h->v[r][st->p[j]][k];
+        }
+        SETMAX(maxsum, sum[j]);
+    }
+    return maxsum ? ((sum[i] * 100) / maxsum) : 0;
+}
+
+static void empirestatus_draw_history(const struct empirestatus_data_s *d, int s, int x, int y)
+{
+    const struct game_s *g = d->g;
+    const struct game_stats_s *st = &(d->st);
+    const struct game_history_s *h = &(g->hist);
+    const int gx = x + 35, gw = 100, gy = y + 1, gh = 40;
+    int vmax = 10;  /* each graph is scaled to its own peak, so small values stay readable */
+    for (int r = 0; r < h->num; ++r) {
+        for (int i = 0; i < st->num; ++i) {
+            SETMAX(vmax, empirestatus_hist_v(g, st, r, s, i));
+        }
+    }
+    ui_draw_line1(gx, gy + gh, gx + gw, gy + gh, 0, ui_scale);
+    ui_draw_line1(gx, gy, gx, gy + gh, 0, ui_scale);
+    for (int i = 0; i < st->num; ++i) {
+        uint8_t c = tbl_banner_color2[g->eto[st->p[i]].banner];
+        int px = gx, py = gy + gh - (empirestatus_hist_v(g, st, 0, s, i) * gh) / vmax;
+        if (h->num == 1) {
+            ui_draw_pixel(px, py, c, ui_scale);
+        }
+        for (int r = 1; r < h->num; ++r) {
+            int nx = gx + (r * gw) / (h->num - 1);
+            int ny = gy + gh - (empirestatus_hist_v(g, st, r, s, i) * gh) / vmax;
+            ui_draw_line1(px, py, nx, ny, c, ui_scale);
+            px = nx;
+            py = ny;
+        }
+    }
+}
 
 static void empirestatus_data_load(struct empirestatus_data_s *d)
 {
@@ -50,9 +100,19 @@ static void empirestatus_draw_cb(void *vptr)
     lbxfont_select_set_12_4(5, 5, 0, 0);
     lbxfont_print_str_normal(15, 11, game_str_year, UI_SCREEN_W, ui_scale);
     lbxfont_print_num_normal(42, 11, g->year + YEAR_BASE, UI_SCREEN_W, ui_scale);
+    if (d->history && (g->hist.num > 0)) {
+        char buf[32];
+        lib_sprintf(buf, sizeof(buf), "%i-%i  (H) Bars", g->hist.year0 + YEAR_BASE, g->hist.year0 + (g->hist.num - 1) * g->hist.step + YEAR_BASE);
+        lbxfont_print_str_right(305, 11, buf, UI_SCREEN_W, ui_scale);
+    } else {
+        lbxfont_print_str_right(305, 11, d->history ? "No history yet  (H) Bars" : "(H) History", UI_SCREEN_W, ui_scale);
+    }
 
     lbxfont_select(2, 6, 0, 0);
     for (int s = 0; s < 6; ++s) {
+        if (d->history && (g->hist.num > 0)) {
+            empirestatus_draw_history(d, s, (s / 3) * 156 + 11, (s % 3) * 57 + 38);
+        }
         for (int i = 0; i < st->num; ++i) {
             player_id_t pi;
             const empiretechorbit_t *e;
@@ -63,6 +123,10 @@ static void empirestatus_draw_cb(void *vptr)
             pi = st->p[i];
             e = (&g->eto[pi]);
             lbxfont_print_str_normal(x, y, game_str_tbl_race[e->race], UI_SCREEN_W, ui_scale);
+            if (d->history) {
+                ui_draw_filled_rect(x + 31, y + 1, x + 33, y + 3, tbl_banner_color2[e->banner], ui_scale);
+                continue;
+            }
             v = st->v[s][i];
             if (v) {
                 ui_draw_filled_rect(x + 35, y + 1, x + 34 + v, y + 2, tbl_banner_color2[e->banner], ui_scale);
@@ -80,9 +144,11 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
 {
     struct empirestatus_data_s d;
     bool flag_done = false;
+    int16_t oi_hist_prev = UIOBJI_INVALID;
 
     empirestatus_data_load(&d);
     d.g = g;
+    d.history = false;
 
     game_stats_all(g, api, &(d.st));
 
@@ -91,16 +157,20 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
     uiobj_set_callback_and_delay(empirestatus_draw_cb, &d, 1);
 
     while (!flag_done) {
-        int16_t oi;
+        int16_t oi, oi_hist = UIOBJI_INVALID;
         oi = uiobj_handle_input_cond();
         ui_delay_prepare();
-        if (oi != UIOBJI_NONE) {
+        if ((oi != UIOBJI_NONE) && (oi == oi_hist_prev)) {
+            d.history = !d.history;
+        } else if (oi != UIOBJI_NONE) {
             flag_done = true;
         }
         if (!flag_done) {
             empirestatus_draw_cb(&d);
             uiobj_table_clear();
+            oi_hist = uiobj_add_mousearea(220, 8, 310, 18, MOO_KEY_h);   /* before the catch-all area */
             uiobj_add_mousearea_all(MOO_KEY_SPACE);
+            oi_hist_prev = oi_hist;
             ui_draw_finish();
             ui_delay_ticks_or_click(1);
         }
