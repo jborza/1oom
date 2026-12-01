@@ -1689,6 +1689,7 @@ struct game_end_s game_turn_process(struct game_s *g)
         copyprot_status = 1;
     }
     ui_turn_pre(g);
+    game_turnlog_begin_turn(g);  /* UI-06 */
     game_turn_countdown_ceasefire(g);
     game_turn_update_mood_blunder(g);
     game_update_have_reserve_fuel(g);
@@ -1872,5 +1873,6 @@ struct game_end_s game_turn_process(struct game_s *g)
     game_remove_empty_fleets(g);
     game_planet_update_home(g);
     game_stat_history_record(g);   /* UI-10 */
+    game_turnlog_end_turn(g);       /* UI-06 */
     return game_end;
 }

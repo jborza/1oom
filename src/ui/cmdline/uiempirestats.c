@@ -343,3 +343,15 @@ int ui_cmd_state(struct game_s *g, int api, struct input_token_s *param, int num
     puts("end");
     return 0;
 }
+
+/* UI-06 */
+int ui_cmd_turnlog(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    const struct game_turnlog_s *tl = &(g->turnlog);
+    for (int i = 0; i < tl->num; ++i) {
+        if (tl->e[i].mask & (1 << api)) {
+            printf("%i: %s\n", tl->e[i].year + YEAR_BASE, tl->e[i].text);
+        }
+    }
+    return 0;
+}

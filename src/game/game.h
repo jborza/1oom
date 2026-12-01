@@ -325,6 +325,19 @@ struct game_battlelog_s {
     uint32_t fought[PLAYER_NUM], won[PLAYER_NUM], ships_lost[PLAYER_NUM], ships_killed[PLAYER_NUM];
 };
 
+/* UI-06 turn log: what happened, newest first */
+#define GAME_TURNLOG_MAX    64
+#define GAME_TURNLOG_LEN    100
+struct game_turnlog_entry_s {
+    uint16_t year;
+    uint8_t mask;   /* players who know about it */
+    char text[GAME_TURNLOG_LEN];
+};
+struct game_turnlog_s {
+    uint16_t num;
+    struct game_turnlog_entry_s e[GAME_TURNLOG_MAX];
+};
+
 struct game_aux_s;
 
 /* UI-10: per-turn empire statistics (the 0..100 values of the status screen) */
@@ -395,6 +408,7 @@ struct game_s {
     shipdesign_t current_design[PLAYER_NUM];
     struct game_aux_s *gaux;
     uint8_t spynet[PLAYER_NUM][PLAYER_NUM]; /* ESP-04 [spy][target] network level 0..100, saved after the end mark */
+    struct game_turnlog_s turnlog;  /* UI-06, saved after the end mark */
     struct game_battlelog_s battlelog;  /* CBT-03, saved after the end mark */
     struct game_dipmem_s dipmem;    /* DIP-05, saved after the end mark */
     struct game_history_s hist; /* UI-10, saved after the end mark */

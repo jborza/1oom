@@ -26,6 +26,15 @@
 #include "util.h"
 #include "util_math.h"
 
+/* UI-06: galactic news goes to everyone's turn log too */
+static void game_event_news(struct game_s *g, struct news_s *ns)
+{
+    char buf[0x200];
+    game_news_get_msg(g, ns, buf, sizeof(buf));
+    game_turnlog_add(g, (1 << g->players) - 1, "%s", buf);
+    ui_news(g, ns);
+}
+
 /* -------------------------------------------------------------------------- */
 
 bool game_opt_skip_random_news = false;
@@ -457,7 +466,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
                 g->evn.have_plague = 0;
             }
             if (ns.subtype != -1) {
-                ui_news(g, &ns);
+                game_event_news(g, &ns);
                 any_news = true;
             }
             if (IS_AI(g, player)) {
@@ -494,7 +503,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             game_planet_add_trait(p, PLANET_TRAIT_VOLCANIC);
         }
         ns.subtype = IS_HUMAN(g, player) ? 0 : 4;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
     }
     /*f662*/
@@ -559,7 +568,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             g->evn.have_nova = 0;
         }
         if (ns.subtype != -1) {
-            ui_news(g, &ns);
+            game_event_news(g, &ns);
             any_news = true;
         }
         if (IS_AI(g, player)) {
@@ -581,14 +590,14 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             p->type = PLANET_TYPE_RADIATED;
             p->growth = PLANET_GROWTH_HOSTILE;
             ns.subtype = IS_HUMAN(g, player) ? 0 : 4;
-            ui_news(g, &ns);
+            game_event_news(g, &ns);
             any_news = true;
             g->evn.have_accident = 2;
         } else if (p->waste == 0) {
             /*fac7*/
             ns.subtype = IS_HUMAN(g, player) ? 1 : 5;
             g->evn.have_accident = 0;
-            ui_news(g, &ns);
+            game_event_news(g, &ns);
             any_news = true;
         }
     }
@@ -607,7 +616,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         }
         g->evn.have_assassin = false;
         ns.subtype = 0;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
     }
     /*fba9*/
@@ -622,7 +631,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         e->tech.investment[g->evn.virus_field] = 0;
         g->evn.have_virus = false;
         ns.subtype = 4;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
     }
     /*fc6e*/
@@ -686,7 +695,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             g->evn.have_comet = 0;
         }
         if (ns.subtype != -1) {
-            ui_news(g, &ns);
+            game_event_news(g, &ns);
             any_news = true;
         }
         if (IS_AI(g, p->owner)) {
@@ -754,7 +763,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             g->evn.have_pirates = 0;
         }
         if (ns.subtype != -1) {
-            ui_news(g, &ns);
+            game_event_news(g, &ns);
             any_news = true;
         }
         game_ai->pirates(g, pli);
@@ -777,7 +786,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             }
         }
         ns.subtype = 0;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
         g->evn.have_derelict = false;
     }
@@ -813,7 +822,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             if (IS_AI(g, player)) {
                 ns.subtype += 3;
             }
-            ui_news(g, &ns);
+            game_event_news(g, &ns);
             any_news = true;
             p->unrest_reported = true;
         } else if (p->unrest == PLANET_UNREST_RESOLVED) {
@@ -828,7 +837,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             if (IS_AI(g, player)) {
                 ns.subtype += 3;
             }
-            ui_news(g, &ns);
+            game_event_news(g, &ns);
             any_news = true;
             p->unrest = PLANET_UNREST_NORMAL;
             p->unrest_reported = true;
@@ -919,7 +928,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
                 game_event_kill_player(g, owner);
             }
             if (ns.subtype != -1) {
-                ui_news(g, &ns);
+                game_event_news(g, &ns);
                 any_news = true;
             }
         }
@@ -941,7 +950,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         g->evn.have_enviro = false;
         ns.type = GAME_NEWS_ENVIRO;
         ns.subtype = IS_HUMAN(g, player) ? 0 : 4;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
     }
     /*10dfb*/
@@ -959,7 +968,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         g->evn.have_rich = false;
         ns.type = GAME_NEWS_RICH;
         ns.subtype = IS_HUMAN(g, player) ? 0 : 4;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
     }
     /*10e80*/
@@ -975,7 +984,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         g->evn.have_support = false;
         ns.type = GAME_NEWS_SUPPORT;
         ns.subtype = IS_HUMAN(g, player) ? 0 : 4;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
     }
     /*10f1e*/
@@ -993,7 +1002,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         g->evn.have_poor = false;
         ns.type = GAME_NEWS_POOR;
         ns.subtype = IS_HUMAN(g, player) ? 0 : 4;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
     }
     /*10ff3*/
@@ -1043,7 +1052,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
                 if (killer != PLAYER_NONE) {
                     ns.race = g->eto[i].race;
                     ns.num2 = killer;
-                    ui_news(g, &ns);
+                    game_event_news(g, &ns);
                     any_news = true;
                     for (player_id_t j = PLAYER_0; j < g->players; ++j) {
                         if ((j != i) && (j != killer)) {
@@ -1077,7 +1086,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         if (IS_HUMAN(g, player) && (num_humans == 1)) {
             ns.subtype = 2;
             ns.num1 = player;
-            ui_news(g, &ns);
+            game_event_news(g, &ns);
             any_news = true;
             ge->type = GAME_END_LOST_FUNERAL;
             for (player_id_t i = PLAYER_0; i < g->players; ++i) {
@@ -1105,7 +1114,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
                 }
             }
             if (any_in_range) {
-                ui_news(g, &ns);
+                game_event_news(g, &ns);
                 any_news = true;
                 /* WASBUG If multiple coups happen in one turn, MOO1 reports only one. */
             }
@@ -1139,7 +1148,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             if (ns.subtype < 4) {
                 ns.num1 = max_pl;
                 ns.race = g->eto[top_player].race;
-                ui_news(g, &ns);
+                game_event_news(g, &ns);
                 any_news = true;
             }
         }
@@ -1150,7 +1159,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         ns.type = GAME_NEWS_GUARDIAN;
         ns.subtype = IS_HUMAN(g, player) ? 0 : 1;
         ns.race = g->eto[player].race;
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
         game_tech_get_orion_loot(g, player);
         g->guardian_killer = PLAYER_NONE;
@@ -1164,7 +1173,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         ns.num1 = player;
         ns.type = GAME_NEWS_ORION;
         ns.subtype = 0; /* WASBUG MOO1 does not set this here */
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
         any_news = true;
     }
     /*114fb*/
@@ -1177,7 +1186,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
     ) {
         ns.type = GAME_NEWS_STATS;
         ns.subtype = rnd_0_nm1(4, &g->seed);
-        ui_news(g, &ns);
+        game_event_news(g, &ns);
     }
     /*11538*/
     ui_news_end();
@@ -1476,6 +1485,7 @@ void game_event_extra_turn(struct game_s *g)
             return;
     }
     log_message("Event: player %i: %s\n", pi, buf);
+    game_turnlog_add(g, 1 << pi, "%s", buf);
     if (IS_HUMAN(g, pi)) {
         ui_turn_msg(g, pi, buf);
     }
@@ -1587,6 +1597,7 @@ void game_event_racial_turn(struct game_s *g)
             return;
     }
     log_message("Event: racial: player %i: %s\n", pi, buf);
+    game_turnlog_add(g, 1 << pi, "%s", buf);
     if (IS_HUMAN(g, pi)) {
         ui_turn_msg(g, pi, buf);
     }

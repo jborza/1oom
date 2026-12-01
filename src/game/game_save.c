@@ -31,6 +31,7 @@
 #define GAME_SAVE_DIPMEM    0x31504944/*DIP1*/
 #define GAME_SAVE_SPYNET    0x31505345/*ESP1*/
 #define GAME_SAVE_BATTLES   0x314c5442/*BTL1*/
+#define GAME_SAVE_TURNLOG   0x31474f4c/*LOG1*/
 #define GAME_SAVE_OFFS_VERSION  8
 #define GAME_SAVE_OFFS_NAME 16
 
@@ -818,6 +819,20 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
             SG_1OOM_EN_U16(r->bases_after);
         }
     }
+    {
+        /* UI-06 turn log */
+        const struct game_turnlog_s *tl = &(g->turnlog);
+        SG_1OOM_EN_U32(GAME_SAVE_TURNLOG);
+        SG_1OOM_EN_U16(tl->num);
+        for (int i = 0; i < tl->num; ++i) {
+            int len = strlen(tl->e[i].text);
+            SG_1OOM_EN_U16(tl->e[i].year);
+            SG_1OOM_EN_U8(tl->e[i].mask);
+            SG_1OOM_EN_U8(len);
+            memcpy(&buf[pos], tl->e[i].text, len);
+            pos += len;
+        }
+    }
     return pos;
 }
 
@@ -1031,6 +1046,28 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
             SG_1OOM_DE_U16(r->bases_after);
         }
         bl->num = num;
+    }
+    if (((buflen - pos) >= 6) && (GET_LE_32(&buf[pos]) == GAME_SAVE_TURNLOG)) {
+        struct game_turnlog_s *tl = &(g->turnlog);
+        int num, i;
+        pos += 4;
+        SG_1OOM_DE_U16(num);
+        if (num > GAME_TURNLOG_MAX) {
+            num = GAME_TURNLOG_MAX;
+        }
+        for (i = 0; (i < num) && ((pos + 4) <= buflen); ++i) {
+            int len;
+            SG_1OOM_DE_U16(tl->e[i].year);
+            SG_1OOM_DE_U8(tl->e[i].mask);
+            SG_1OOM_DE_U8(len);
+            if ((len >= GAME_TURNLOG_LEN) || ((pos + len) > buflen)) {
+                break;
+            }
+            memcpy(tl->e[i].text, &buf[pos], len);
+            tl->e[i].text[len] = '\0';
+            pos += len;
+        }
+        tl->num = i;
     }
     if (pos < buflen) {
         log_warning("Save: decode read len %i < got %i (left %i)\n", pos, buflen, buflen - pos);

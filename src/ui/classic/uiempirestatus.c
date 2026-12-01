@@ -27,6 +27,7 @@ struct empirestatus_data_s {
     struct game_stats_s st;
     bool history;   /* UI-10: line graphs instead of bars */
     bool battles;   /* CBT-03: combat statistics instead of bars */
+    bool log;       /* UI-06: turn log instead of bars */
     player_id_t api;
 };
 
@@ -39,6 +40,33 @@ static const char *empirestatus_party_name(const struct game_s *g, int party)
     }
     party -= PLAYER_NUM;
     return (party < 3) ? monsters[party] : "?";
+}
+
+static void empirestatus_draw_log(const struct empirestatus_data_s *d)
+{
+    const struct game_s *g = d->g;
+    const struct game_turnlog_s *tl = &(g->turnlog);
+    char buf[GAME_TURNLOG_LEN + 8];
+    int y = 28, shown = 0;
+    ui_draw_filled_rect(5, 24, 314, 194, 0x3a, ui_scale);
+    lbxfont_select(2, 6, 0, 0);
+    for (int i = 0; i < tl->num; ++i) {
+        int h;
+        if (!(tl->e[i].mask & (1 << d->api))) {
+            continue;
+        }
+        lib_sprintf(buf, sizeof(buf), "%i  %s", tl->e[i].year + YEAR_BASE, tl->e[i].text);
+        h = lbxfont_calc_split_str_h(296, buf);
+        if ((y + h) > 192) {
+            break;
+        }
+        lbxfont_print_str_split(12, y, 296, buf, 0, UI_SCREEN_W, UI_SCREEN_H, ui_scale);
+        y += h + 2;
+        ++shown;
+    }
+    if (shown == 0) {
+        lbxfont_print_str_normal(12, y, "Nothing recorded yet.", UI_SCREEN_W, ui_scale);
+    }
 }
 
 static void empirestatus_draw_battles(const struct empirestatus_data_s *d)
@@ -159,6 +187,11 @@ static void empirestatus_draw_cb(void *vptr)
     lbxfont_select_set_12_4(5, 5, 0, 0);
     lbxfont_print_str_normal(15, 11, game_str_year, UI_SCREEN_W, ui_scale);
     lbxfont_print_num_normal(42, 11, g->year + YEAR_BASE, UI_SCREEN_W, ui_scale);
+    if (d->log) {
+        lbxfont_print_str_right(305, 11, "(L) Bars", UI_SCREEN_W, ui_scale);
+        empirestatus_draw_log(d);
+        return;
+    }
     if (d->battles) {
         lbxfont_print_str_right(305, 11, "(B) Bars", UI_SCREEN_W, ui_scale);
         empirestatus_draw_battles(d);
@@ -169,7 +202,7 @@ static void empirestatus_draw_cb(void *vptr)
         lib_sprintf(buf, sizeof(buf), "%i-%i  (H) Bars", g->hist.year0 + YEAR_BASE, g->hist.year0 + (g->hist.num - 1) * g->hist.step + YEAR_BASE);
         lbxfont_print_str_right(305, 11, buf, UI_SCREEN_W, ui_scale);
     } else {
-        lbxfont_print_str_right(305, 11, d->history ? "No history yet  (H) Bars" : "(H)istory (B)attles", UI_SCREEN_W, ui_scale);
+        lbxfont_print_str_right(305, 11, d->history ? "No history yet  (H) Bars" : "(H)ist (B)attle (L)og", UI_SCREEN_W, ui_scale);
     }
 
     lbxfont_select(2, 6, 0, 0);
@@ -208,12 +241,13 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
 {
     struct empirestatus_data_s d;
     bool flag_done = false;
-    int16_t oi_hist_prev = UIOBJI_INVALID, oi_btl_prev = UIOBJI_INVALID;
+    int16_t oi_hist_prev = UIOBJI_INVALID, oi_btl_prev = UIOBJI_INVALID, oi_log_prev = UIOBJI_INVALID;
 
     empirestatus_data_load(&d);
     d.g = g;
     d.history = false;
     d.battles = false;
+    d.log = false;
     d.api = api;
 
     game_stats_all(g, api, &(d.st));
@@ -229,9 +263,15 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
         if ((oi != UIOBJI_NONE) && (oi == oi_hist_prev)) {
             d.history = !d.history;
             d.battles = false;
+            d.log = false;
         } else if ((oi != UIOBJI_NONE) && (oi == oi_btl_prev)) {
             d.battles = !d.battles;
             d.history = false;
+            d.log = false;
+        } else if ((oi != UIOBJI_NONE) && (oi == oi_log_prev)) {
+            d.log = !d.log;
+            d.history = false;
+            d.battles = false;
         } else if (oi != UIOBJI_NONE) {
             flag_done = true;
         }
@@ -242,6 +282,7 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
             uiobj_add_mousearea_all(MOO_KEY_SPACE);
             oi_hist_prev = oi_hist;
             oi_btl_prev = uiobj_add_inputkey(MOO_KEY_b);
+            oi_log_prev = uiobj_add_inputkey(MOO_KEY_l);
             ui_draw_finish();
             ui_delay_ticks_or_click(1);
         }

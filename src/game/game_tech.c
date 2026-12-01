@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "game_tech.h"
+#include "game_stat.h"
 #include "bits.h"
 #include "boolvec.h"
 #include "comp.h"
@@ -749,6 +750,12 @@ void game_tech_set_to_max_bonus(struct game_s *g, player_id_t player, tech_field
 
 void game_tech_get_new(struct game_s *g, player_id_t player, tech_field_t field, uint8_t tech, techsource_t source, int a8, player_id_t stolen_from, bool flag_frame)
 {
+    {
+        /* UI-06 */
+        static const char *how[] = { "researched", "got", "stole", "stole", "traded for" };
+        char nbuf[64];
+        game_turnlog_add(g, 1 << player, "You %s %s (%s).", how[(source < 5) ? source : 1], game_tech_get_name(g->gaux, field, tech, nbuf, sizeof(nbuf)), game_str_tbl_te_field[field]);
+    }
     empiretechorbit_t *e = &(g->eto[player]);
     shipresearch_t *srd = &(g->srd[player]);
     uint8_t *rc = srd->researchcompleted[field];

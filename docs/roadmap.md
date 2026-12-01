@@ -39,7 +39,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | UI-05 | Colony notifications | exists | Vanilla message filters (UI Options → Add-ons → Message Filter). |
 | UI-01 | Improved galaxy map | idea | |
 | UI-10 | Game statistics | done | Races → Status → H: line graphs over the whole game; history saved after the end mark. |
-| UI-06 | Turn history | idea | |
+| UI-06 | Turn history | done (v1) | Log of techs, planet changes, treaties and news; Races → Status → L. [features/UI-06-turn-history.md](features/UI-06-turn-history.md) |
 | UI-07 | Undo planned orders | exists | Vanilla Undo slot saved before each turn (`undo` option, load slot 8). Finer-grained undo not planned. |
 | CBT-03 | Combat statistics | done | Battle log and per-empire totals; Races → Status → B. [features/CBT-03-combat-statistics.md](features/CBT-03-combat-statistics.md) |
 | ECO-02 | Production presets | done | |

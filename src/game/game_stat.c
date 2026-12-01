@@ -1,5 +1,7 @@
 #include "config.h"
 
+#include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "game_stat.h"
@@ -7,6 +9,7 @@
 #include "game.h"
 #include "game_misc.h"
 #include "game_num.h"
+#include "game_str.h"
 #include "types.h"
 
 /* -------------------------------------------------------------------------- */
@@ -185,6 +188,87 @@ void game_stats_all(struct game_s *g, player_id_t api, struct game_stats_s *d)
         }
         for (int i = 0; i < d->num; ++i) {
             d->v[5][i] = maxstats ? ((sum[i] * 100) / maxstats) : 100;
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* UI-06 turn log */
+
+void game_turnlog_add(struct game_s *g, uint8_t mask, const char *fmt, ...)
+{
+    struct game_turnlog_s *tl = &(g->turnlog);
+    va_list ap;
+    for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+        if (!IS_HUMAN(g, pi)) {
+            mask &= ~(1 << pi); /* the log is for human players; AIs would crowd it out */
+        }
+    }
+    if (mask == 0) {
+        return;
+    }
+    memmove(&(tl->e[1]), &(tl->e[0]), sizeof(tl->e[0]) * (GAME_TURNLOG_MAX - 1));
+    tl->e[0].year = g->year;
+    tl->e[0].mask = mask;
+    va_start(ap, fmt);
+    vsnprintf(tl->e[0].text, GAME_TURNLOG_LEN, fmt, ap);
+    va_end(ap);
+    for (char *c = tl->e[0].text; *c; ++c) {
+        if ((*c == '\n') || (*c == '\r')) {
+            *c = ' ';   /* multi-line news on one line */
+        }
+    }
+    if (tl->num < GAME_TURNLOG_MAX) {
+        ++tl->num;
+    }
+}
+
+static struct {
+    player_id_t owner[PLANETS_MAX];
+    treaty_t treaty[PLAYER_NUM][PLAYER_NUM];
+} turnlog_old;
+
+void game_turnlog_begin_turn(struct game_s *g)
+{
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        turnlog_old.owner[i] = g->planet[i].owner;
+    }
+    for (player_id_t a = PLAYER_0; a < g->players; ++a) {
+        for (player_id_t b = PLAYER_0; b < g->players; ++b) {
+            turnlog_old.treaty[a][b] = g->eto[a].treaty[b];
+        }
+    }
+}
+
+/* log planets changing hands (for players who explored them) and treaty changes (for the players involved) */
+void game_turnlog_end_turn(struct game_s *g)
+{
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        const planet_t *p = &(g->planet[i]);
+        player_id_t o = turnlog_old.owner[i], n = p->owner;
+        uint8_t mask = 0;
+        if (o == n) {
+            continue;
+        }
+        for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+            if (BOOLVEC_IS1(p->explored, pi) || (pi == o) || (pi == n)) {
+                mask |= (1 << pi);
+            }
+        }
+        if (o == PLAYER_NONE) {
+            game_turnlog_add(g, mask, "%s colonize %s.", game_str_tbl_races[g->eto[n].race], p->name);
+        } else if (n == PLAYER_NONE) {
+            game_turnlog_add(g, mask, "The %s colony on %s is lost.", game_str_tbl_race[g->eto[o].race], p->name);
+        } else {
+            game_turnlog_add(g, mask, "%s take %s from the %s.", game_str_tbl_races[g->eto[n].race], p->name, game_str_tbl_races[g->eto[o].race]);
+        }
+    }
+    for (player_id_t a = PLAYER_0; a < g->players; ++a) {
+        for (player_id_t b = a + 1; b < g->players; ++b) {
+            treaty_t t = g->eto[a].treaty[b];
+            if (t != turnlog_old.treaty[a][b]) {
+                game_turnlog_add(g, (1 << a) | (1 << b), "%s and %s: %s.", game_str_tbl_races[g->eto[a].race], game_str_tbl_races[g->eto[b].race], game_str_tbl_ra_treaty[t]);
+            }
         }
     }
 }

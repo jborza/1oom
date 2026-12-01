@@ -76,6 +76,7 @@ static const struct input_cmd_s cmds_turn[] = {
     { "races", NULL, "Show races", 0, 0, 0, ui_cmd_races, 0 },
     { "stats", NULL, "Show stats", 0, 0, 0, ui_cmd_empirestats, 0 },
     { "state", NULL, "Machine-readable snapshot of what you know, one record per line\n(key=value fields, spaces in names as _), ending with \"end\"", 0, 0, 0, ui_cmd_state, 0 },
+    { "log", NULL, "Turn history: what happened recently that you know of, newest first", 0, 0, 0, ui_cmd_turnlog, 0 },
     { "battles", NULL, "Combat statistics: totals per empire and the latest battles you know of", 0, 0, 0, ui_cmd_battles, 0 },
     { "history", "[STAT]", "Show stats history (STAT 0..4 = fleet tech prod pop planets, default all as totals)", 0, 1, 0, ui_cmd_empirehistory, 0 },
     { "spy", "RACE VALUE|MODE", "Set spy spending (tenths of percent) or mode (Hide, Esp., Sabotage)\nVALUE can be +N or -N for relative adjustment", 2, 2, 0, ui_cmd_spy, 0 },
