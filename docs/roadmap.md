@@ -56,7 +56,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | EVT-02 | Space monsters | idea | |
 | EVT-07 | Multiple Orion-like mysteries | idea | |
 | SHP-02 | Ship retrofitting | done | **High priority.** |
-| SHP-01 | Additional weapons | idea | Touches ship tech tables. |
+| SHP-01 | Additional weapons | deferred | The AI picks weapons by table index (index order = power); appending breaks that and inserting renumbers saved designs. Needs an order remap first. |
 | ECO-01 | Colony governor | done | |
 | ECO-05 | Colony development automation | done via ECO-01 | The governor switches from factories to its goal when they are full. |
 | PLN-02 | Planet specialization | done | |
@@ -100,7 +100,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | EVT-04, 06 | Rogue AI, precursors | idea | |
 | UI-11..13 | Achievements, scenarios, challenge modes | idea | |
 | RAC-01 | Racial techs and ships | idea | |
-| RAC-02 | Racial events | idea | |
+| RAC-02 | Racial events | done (v1) | One event per race. [features/RAC-02-racial-events.md](features/RAC-02-racial-events.md) |
 
 ## Scope changes
 

@@ -23,6 +23,7 @@ bool game_num_spynet = false;
 bool game_num_supply = false;
 bool game_num_projects = false;
 bool game_num_embargo = false;
+bool game_num_racial_events = false;
 int game_num_ai_improved_mask = -1;
 bool game_num_real_ai_battles = false;
 bool game_num_ai_4_colony_curse_fix = false;

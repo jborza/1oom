@@ -1480,3 +1480,114 @@ void game_event_extra_turn(struct game_s *g)
         ui_turn_msg(g, pi, buf);
     }
 }
+
+/* RAC-02: one event per race, about one a galaxy every 12 turns */
+void game_event_racial_turn(struct game_s *g)
+{
+    player_id_t pi;
+    uint8_t pli;
+    planet_t *p;
+    empiretechorbit_t *e;
+    char buf[160];
+    if ((!g->rules_racial_events) || (g->year < 15) || (rnd_1_n(12, &g->seed) != 1)) {
+        return;
+    }
+    pi = rnd_0_nm1(g->players, &g->seed);
+    if (!IS_ALIVE(g, pi) || ((pli = game_planet_get_random(g, pi)) == PLANET_NONE)) {
+        return;
+    }
+    p = &(g->planet[pli]);
+    e = &(g->eto[pi]);
+    buf[0] = '\0';
+    switch (e->race) {
+        case RACE_HUMAN:
+            for (player_id_t i = PLAYER_0; i < g->players; ++i) {
+                if ((i != pi) && BOOLVEC_IS1(e->contact, i)) {
+                    int v = e->relation1[i] + 10;
+                    SETMIN(v, 100);
+                    e->relation1[i] = v;
+                    g->eto[i].relation1[pi] = v;
+                }
+            }
+            lib_sprintf(buf, sizeof(buf), "The Human Diplomatic Corps tours the galaxy: relations with every known empire improve.");
+            break;
+        case RACE_MRRSHAN:
+            {
+                int d = e->shipdesigns_num - 1;
+                while ((d >= 0) && (g->srd[pi].design[d].wpnn[0] == 0)) {
+                    --d;    /* newest armed design, not a colony ship */
+                }
+                if (d < 0) {
+                    return;
+                }
+                e->orbit[pli].ships[d] += 2;
+                g->srd[pi].shipcount[d] += 2;
+                lib_sprintf(buf, sizeof(buf), "A Mrrshan hunting fleet returns to %s and joins the navy: 2 %s.", p->name, g->srd[pi].design[d].name);
+            }
+            break;
+        case RACE_SILICOID:
+            p->factories += 20;
+            lib_sprintf(buf, sizeof(buf), "Lithic surge on %s: the crust grows 20 new factories.", p->name);
+            break;
+        case RACE_SAKKRA:
+            {
+                int v = MIN(15, p->max_pop3 - p->pop);
+                if (v <= 0) {
+                    return;
+                }
+                p->pop += v;
+                lib_sprintf(buf, sizeof(buf), "Spawning season on %s: +%i population.", p->name, v);
+            }
+            break;
+        case RACE_PSILON:
+            {
+                tech_field_t f = rnd_0_nm1(TECH_FIELD_NUM, &g->seed);
+                int v = MAX(e->total_research_bc * 2, 40);
+                e->tech.investment[f] += v;
+                lib_sprintf(buf, sizeof(buf), "Eureka! Psilon scientists on %s add %i RP to %s research.", p->name, v, game_str_tbl_te_field[f]);
+            }
+            break;
+        case RACE_ALKARI:
+            {
+                int v = MAX(e->total_research_bc, 30);
+                e->tech.investment[TECH_FIELD_PROPULSION] += v;
+                lib_sprintf(buf, sizeof(buf), "Alkari wind riders chart new currents: +%i RP to Propulsion research.", v);
+            }
+            break;
+        case RACE_KLACKON:
+            {
+                int v = MAX((int)(e->total_production_bc / 3), 20);
+                e->reserve_bc += v;
+                lib_sprintf(buf, sizeof(buf), "The Klackon hive surges: +%i BC to the reserve.", v);
+            }
+            break;
+        case RACE_BULRATHI:
+            p->missile_bases += 2;
+            lib_sprintf(buf, sizeof(buf), "Bulrathi war games on %s leave 2 new missile bases behind.", p->name);
+            break;
+        case RACE_MEKLAR:
+            {
+                int max = p->pop * e->colonist_oper_factories, v = MIN(p->factories / 10, max - p->factories);
+                if (v <= 0) {
+                    return;
+                }
+                p->factories += v;
+                lib_sprintf(buf, sizeof(buf), "Meklar self-repairing factories on %s replicate: +%i factories.", p->name, v);
+            }
+            break;
+        case RACE_DARLOK:
+            for (player_id_t i = PLAYER_0; i < g->players; ++i) {
+                if ((i != pi) && BOOLVEC_IS1(e->contact, i)) {
+                    ++e->spies[i];
+                }
+            }
+            lib_sprintf(buf, sizeof(buf), "A Darlok shadow network recruits a new spy in every known empire.");
+            break;
+        default:
+            return;
+    }
+    log_message("Event: racial: player %i: %s\n", pi, buf);
+    if (IS_HUMAN(g, pi)) {
+        ui_turn_msg(g, pi, buf);
+    }
+}
