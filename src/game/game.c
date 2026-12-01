@@ -717,6 +717,7 @@ const struct cfg_items_s game_cfg_items[] = {
     CFG_ITEM_BOOL("rules_commanders", &game_num_commanders),
     CFG_ITEM_BOOL("rules_advanced", &game_num_advanced),
     CFG_ITEM_BOOL("rules_exclusive", &game_num_exclusive),
+    CFG_ITEM_BOOL("rules_hidden", &game_num_hidden),
     CFG_ITEM_INT("rules_challenge", &game_num_challenge, NULL),
     CFG_ITEM_BOOL("rules_ai_first_tech_cost_fix", &game_num_ai_first_tech_cost_fix),
     CFG_ITEM_BOOL("rules_doom_stack_fix", &game_num_doom_stack_fix),

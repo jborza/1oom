@@ -5,6 +5,7 @@
 #include "uigmap.h"
 #include "comp.h"
 #include "game.h"
+#include "game_planet.h"
 #include "game_misc.h"
 #include "game_str.h"
 #include "hw.h"
@@ -182,6 +183,9 @@ static void gmap_draw_cb(void *vptr)
         int x, y;
         x = (p->x * 224) / g->galaxy_maxx + 7;
         y = (p->y * 185) / g->galaxy_maxy + 7;
+        if (game_planet_hidden(g, i, d->api)) {
+            continue;   /* GAL-05 */
+        }
         if (BOOLVEC_IS1(p->explored, d->api) || (d->mode == 0)) {
             gfx = ui_data.gfx.starmap.smstars[p->star_type];
             if ((d->b.planet_i == i) && (d->b.countdown > 0)) {

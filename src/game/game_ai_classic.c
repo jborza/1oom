@@ -176,6 +176,7 @@ static void game_ai_classic_turn_p1_send_scout(struct game_s *g, struct ai_turn_
         if (0
           || BOOLVEC_IS1(p->explored, pi)
           || (!p->within_frange[pi])
+          || game_planet_hidden(g, i, pi)   /* GAL-05 */
           || ((g->year < 150) && (g->evn.planet_orion_i == i)) /* XXX Orion is unconditionally ignored below */
           || (ships > 0)
         ) {
@@ -556,7 +557,7 @@ static void game_ai_classic_turn_p1_send_colony_ships(struct game_s *g, struct a
 
     for (int i = 0; i < g->galaxy_stars; ++i) {
         const planet_t *p = &(g->planet[i]);
-        BOOLVEC_SET(tbl_planet_ignore, i, (p->owner != PLAYER_NONE) || (p->within_frange[pi] == 0) || (p->pirates > 0));
+        BOOLVEC_SET(tbl_planet_ignore, i, (p->owner != PLAYER_NONE) || (p->within_frange[pi] == 0) || (p->pirates > 0) || game_planet_hidden(g, i, pi));
     }
     for (int i = 0; i < g->enroute_num; ++i) {
         const fleet_enroute_t *r = &(g->enroute[i]);

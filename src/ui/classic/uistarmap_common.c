@@ -524,6 +524,9 @@ void ui_starmap_draw_starmap(struct starmap_data_s *d)
     for (int pi = 0; pi < g->galaxy_stars; ++pi) {
         const planet_t *p = &g->planet[pi];
         uint8_t *gfx = ui_data.gfx.starmap.stars[p->star_type + p->look];
+        if (game_planet_hidden(g, pi, d->api)) {
+            continue;   /* GAL-05 */
+        }
         uint8_t anim_frame = ui_data.star_frame[pi];
         bool explored = BOOLVEC_IS1(p->explored, d->api);
         bool visible = BOOLVEC_IS1(p->within_srange, d->api);
@@ -1242,6 +1245,10 @@ void ui_starmap_fill_oi_tbl_stars(struct starmap_data_s *d)
     for (int i = 0; i < g->galaxy_stars; ++i) {
         const planet_t *p = &(g->planet[i]);
         int x0, y0;
+        if (game_planet_hidden(g, i, d->api)) {
+            d->oi_tbl_stars[i] = UIOBJI_INVALID;    /* GAL-05 */
+            continue;
+        }
         x0 = (p->x - x) * 2 + 8;
         y0 = (p->y - y) * 2 + 8;
         d->oi_tbl_stars[i] = uiobj_add_mousearea_limited(x0, y0, x0 + 13, y0 + 13, starmap_scale, MOO_KEY_UNKNOWN);

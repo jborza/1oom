@@ -620,3 +620,24 @@ bool game_planet_slider_unpack(planet_t *p, int v)
     p->governor = PLANET_GOVERNOR_OFF;  /* a manual preset ends governing */
     return true;
 }
+
+/* GAL-05: dark stars are chosen from the galaxy seed, so nothing needs saving.
+   They are revealed by exploring them, by scanner coverage or by scanners of range 7+. */
+bool game_planet_hidden(const struct game_s *g, uint8_t pli, player_id_t pi)
+{
+    const planet_t *p = &(g->planet[pli]);
+    uint32_t h;
+    if (!(g->evn.rules3 & GAME_RULES3_HIDDEN) || (pi >= g->players) || (pli == g->evn.planet_orion_i)) {
+        return false;
+    }
+    h = (g->galaxy_seed ^ ((uint32_t)pli * 2654435761u)) >> 7;
+    if ((h % 10) != 0) {
+        return false;
+    }
+    for (player_id_t i = PLAYER_0; i < g->players; ++i) {
+        if (g->evn.home[i] == pli) {
+            return false;
+        }
+    }
+    return !((p->owner == pi) || BOOLVEC_IS1(p->explored, pi) || BOOLVEC_IS1(p->within_srange, pi) || (g->eto[pi].scanner_range >= 7));
+}

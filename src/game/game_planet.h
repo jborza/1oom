@@ -234,6 +234,8 @@ extern bool game_planet_slider_unpack(planet_t *p, int v);
 extern uint16_t game_planet_get_visible_traits(const planet_t *p);
 extern int game_planet_get_traits_text(const planet_t *p, char *buf, size_t bufsize);
 extern void game_planet_add_trait(planet_t *p, planet_trait_t t);
+/* GAL-05: a dark star the player cannot see yet (about 1 in 10, never homeworlds or Orion) */
+extern bool game_planet_hidden(const struct game_s *g, uint8_t pli, player_id_t pi);
 extern bool game_planet_trait_allowed(const planet_t *p, planet_trait_t t); /* type and pair rules, in game_new.c */
 extern int game_planet_get_slider_text_eco(const struct game_s *g, const planet_t *p, bool flag_tenths, char *buf, size_t bufsize);
 

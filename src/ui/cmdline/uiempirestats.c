@@ -6,6 +6,7 @@
 #include "uiempirestats.h"
 #include "comp.h"
 #include "game.h"
+#include "game_planet.h"
 #include "game_diplo.h"
 #include "game_misc.h"
 #include "game_str.h"
@@ -284,6 +285,9 @@ int ui_cmd_state(struct game_s *g, int api, struct input_token_s *param, int num
     for (int i = 0; i < g->galaxy_stars; ++i) {
         const planet_t *p = &(g->planet[i]);
         bool explored = BOOLVEC_IS1(p->explored, api);
+        if (game_planet_hidden(g, i, api)) {
+            continue;   /* GAL-05 */
+        }
         printf("planet id=%i", i);
         ui_state_word("name", p->name);
         printf(" x=%i y=%i explored=%i", p->x, p->y, explored ? 1 : 0);

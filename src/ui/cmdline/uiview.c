@@ -9,6 +9,7 @@
 #include "boolvec.h"
 #include "comp.h"
 #include "game.h"
+#include "game_planet.h"
 #include "game_aux.h"
 #include "game_misc.h"
 #include "game_str.h"
@@ -98,6 +99,9 @@ static void ui_cmd_view_do(const struct game_s *g, player_id_t api, uint32_t fil
         for (int i = 0; i < g->galaxy_stars; ++i) {
             int dist, range;
             p = &(g->planet[i]);
+            if (game_planet_hidden(g, i, api)) {
+                continue;   /* GAL-05 */
+            }
             if (BOOLVEC_IS0(p->explored, api)) {
                 if (!(filter & UI_VIEW_FILTER_UNEX)) {
                     continue;
