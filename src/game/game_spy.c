@@ -508,6 +508,12 @@ void game_spy_turn(struct game_s *g, struct spy_turn_s *st)
             if (es->spymode[target] == SPYMODE_HIDE) {
                 dt1 += 30;
             }
+            if (g->rules_spynet) {
+                dt1 += g->spynet[spy][target] / 5;  /* ESP-04: an established network helps every mission */
+                if (et->spy_watch == (spy + 1)) {
+                    dt2 += 20;  /* ESP-03: counterintelligence focused on this empire */
+                }
+            }
             numcaught = numsuccess = numfail = 0;
             flag_frame = flag_any_caught = false;
             if (es->spymode[target] == SPYMODE_HIDE) {
@@ -553,6 +559,18 @@ void game_spy_turn(struct game_s *g, struct spy_turn_s *st)
                 }
             }
             g->evn.spies_caught[target][spy] = numcaught;
+            if (g->rules_spynet) {
+                /* ESP-04: networks grow while active spies stay planted, collapse when they are caught */
+                int n = g->spynet[spy][target];
+                if (es->spies[target] == 0) {
+                    n -= 10;
+                } else if (es->spymode[target] != SPYMODE_HIDE) {
+                    n += 5 + es->spies[target];
+                }   /* hiding spies keep the network as it is */
+                n -= 20 * numcaught;
+                SETRANGE(n, 0, 100);
+                g->spynet[spy][target] = n;
+            }
             if (es->spymode[target] == SPYMODE_ESPIONAGE) {
                 game_spy_espionage(g, spy, target, flag_frame, numsuccess, flag_any_caught, st);
             } else if (es->spymode[target] == SPYMODE_SABOTAGE) {

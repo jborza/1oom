@@ -64,6 +64,7 @@ typedef struct empiretechorbit_s {
     trait2_t trait2;
     uint8_t policy;         /* ECO-03 empire_policy_t */
     uint8_t policy_lock;    /* ECO-03 years until the policy can change */
+    uint8_t spy_watch;      /* ESP-03: player watched by counterintelligence + 1, 0 = none */
     int8_t ai_p3_countdown;
     int8_t ai_p2_countdown;
     BOOLVEC_DECLARE(contact, PLAYER_NUM);
@@ -339,6 +340,7 @@ struct game_s {
     bool rules_anomalies;       /* GAL-04, fixed at new game */
     bool rules_policies;        /* ECO-03 empire policies, fixed at new game */
     bool rules_dipmemory;       /* DIP-05 diplomatic memory, fixed at new game */
+    bool rules_spynet;          /* ESP-03/04 spy networks and counterintelligence, fixed at new game */
     bool rules_ai_personality;  /* AI-02/04: AI traits shape attacks and spending, fixed at new game */
     BOOLVEC_DECLARE(ai_improved, PLAYER_NUM);   /* AI-0x improvements per player, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */
@@ -372,6 +374,7 @@ struct game_s {
     seen_t seen[PLAYER_NUM][PLANETS_MAX];
     shipdesign_t current_design[PLAYER_NUM];
     struct game_aux_s *gaux;
+    uint8_t spynet[PLAYER_NUM][PLAYER_NUM]; /* ESP-04 [spy][target] network level 0..100, saved after the end mark */
     struct game_dipmem_s dipmem;    /* DIP-05, saved after the end mark */
     struct game_history_s hist; /* UI-10, saved after the end mark */
 };

@@ -52,6 +52,7 @@ static const struct input_cmd_s cmds_turn[] = {
     { "bscrap", "VALUE", "Scrap missile bases", 1, 1, 0, ui_cmd_planet_scrap_bases, 0 },
     { "preset", "[save] N", "Apply slider preset N (1..3) to this planet, or save its sliders as preset N", 1, 2, 0, ui_cmd_planet_preset, 0 },
     { "focus", "[b|i|m|r|g]", "Planet focus (if the rule is on): balanced, industrial,\nmilitary, research or growth; +15% to those sliders", 0, 1, 0, ui_cmd_planet_focus, 0 },
+    { "spies", "[0..6]", "Spy networks (if the rule is on): show network levels; N watches player N\nwith counterintelligence (0 = nobody)", 0, 1, 0, ui_cmd_spynet, 0 },
     { "memory", NULL, "Diplomatic memory (if the rule is on): what each empire you know remembers about you", 0, 0, 0, ui_cmd_dipmemory, 0 },
     { "policy", "[0..5]", "Empire policy (if the rule is on): show, or set 0 balanced, 1 war economy,\n2 research drive, 3 industrial drive, 4 fortress, 5 growth; locked 10 years after a change", 0, 1, 0, ui_cmd_empirepolicy, 0 },
     { "gov", "[s|t|d|off]", "Colony governor: clean waste, build factories,\nthen put the rest into ships, tech or defense", 0, 1, 0, ui_cmd_planet_governor, 0 },

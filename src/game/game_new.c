@@ -1494,6 +1494,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
     g->rules_ai_personality = game_num_ai_personality;
     g->rules_policies = game_num_policies;
     g->rules_dipmemory = game_num_dipmemory;
+    g->rules_spynet = game_num_spynet;
     for (player_id_t i = PLAYER_0; i < g->players; ++i) {
         bool on = (game_num_ai_improved_mask >= 0) ? ((game_num_ai_improved_mask >> i) & 1) : game_num_ai_improved;
         BOOLVEC_SET(g->ai_improved, i, on);

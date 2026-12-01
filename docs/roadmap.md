@@ -81,7 +81,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 |---|---|---|---|
 | DIP-05 | Diplomatic personalities | done (v1) | Lasting memory weighted by personality; Races → Report → M. [features/DIP-05-diplomatic-memory.md](features/DIP-05-diplomatic-memory.md) |
 | DIP-* (others) | Diplomacy features (incl. DIP-07 joint wars, DIP-08 tech embargoes) | idea | |
-| ESP-* | Espionage features | idea | |
+| ESP-03, ESP-04 | Counterintelligence focus, spy networks | done (v1) | Watch one rival; networks build over time. ESP-05 targeting exists in vanilla. [features/ESP-spy-networks.md](features/ESP-spy-networks.md) |
+| ESP-01, 02, 06..08 | Other espionage features | idea | |
 | AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |
 | AI-07 | Difficulty without bonuses | done | The fair AI builds its own colony ships. |
 | AI-02, AI-04 | AI personalities, specialized profiles | done (v1) | Vanilla traits set attack margin, treaty breaking, war declarations, spare-industry use. [features/AI-02-personalities.md](features/AI-02-personalities.md) |

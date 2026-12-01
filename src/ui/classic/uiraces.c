@@ -94,8 +94,16 @@ static void races_draw_cb(void *vptr)
         ui_draw_filled_rect(238, 141, 283, 144, 0x5a, ui_scale);
     }
     lbxfont_select(2, 6, 0, 0);
-    lbxfont_print_str_normal(167, 150, game_str_ra_secline1, UI_SCREEN_W, ui_scale);
-    lbxfont_print_str_normal(167, 157, game_str_ra_secline2, UI_SCREEN_W, ui_scale);
+    if (g->rules_spynet) {
+        /* ESP-03: the counterintelligence target replaces the help text */
+        player_id_t w = e->spy_watch ? (e->spy_watch - 1) : PLAYER_NONE;
+        lib_sprintf(buf, sizeof(buf), "Watching: %s  (W) change", (w != PLAYER_NONE) ? game_str_tbl_races[g->eto[w].race] : "nobody");
+        lbxfont_print_str_normal(167, 150, buf, UI_SCREEN_W, ui_scale);
+        lbxfont_print_str_normal(167, 157, "Their spies are caught more often.", UI_SCREEN_W, ui_scale);
+    } else {
+        lbxfont_print_str_normal(167, 150, game_str_ra_secline1, UI_SCREEN_W, ui_scale);
+        lbxfont_print_str_normal(167, 157, game_str_ra_secline2, UI_SCREEN_W, ui_scale);
+    }
     {
         int sumalloc = e->security;
         struct strbuild_s strbuild = strbuild_init(buf, sizeof(buf));
@@ -196,6 +204,15 @@ static void races_draw_cb(void *vptr)
         lbxfont_select(0, 0, 0, 0);
         lbxfont_set_color_c_n(0xe6, 5);
         lbxfont_print_str_normal(x + 60, y + 16, buf, UI_SCREEN_W, ui_scale);
+        if (g->rules_spynet) {
+            /* ESP-04 network level */
+            lib_sprintf(buf, sizeof(buf), "Net %i%%", g->spynet[d->api][pi]);
+            lbxfont_select(0, 6, 0, 0);
+            lbxfont_print_str_right(x + 155, y + 17, buf, UI_SCREEN_W, ui_scale);
+            lbxfont_select(0, 0, 0, 0);
+            lbxfont_set_color_c_n(0xe6, 5);
+            lbxfont_print_str_right(x + 154, y + 16, buf, UI_SCREEN_W, ui_scale);
+        }
         {
             int rel;
             rel = e->relation1[pi] / 2;
@@ -235,6 +252,7 @@ int ui_races(struct game_s *g, player_id_t api)
 {
     struct races_data_s d;
     bool flag_done = false;
+    int16_t oi_watch = UIOBJI_INVALID;
     int16_t oi_ok, oi_ok2, oi_audience, oi_report, oi_status, oi_sec_minus, oi_sec_plus,
             oi_tbl_oppon[PLAYER_NUM - 1],
             oi_tbl_spy_minus[PLAYER_NUM - 1],
@@ -275,6 +293,7 @@ int ui_races(struct game_s *g, player_id_t api)
         oi_status = UIOBJI_INVALID; \
         oi_sec_minus = UIOBJI_INVALID; \
         oi_sec_plus = UIOBJI_INVALID; \
+        oi_watch = UIOBJI_INVALID; \
         UIOBJI_SET_TBL3_INVALID(oi_tbl_oppon, oi_tbl_spy_minus, oi_tbl_spy_plus); \
     } while (0)
 
@@ -307,6 +326,16 @@ int ui_races(struct game_s *g, player_id_t api)
         } else if (oi == oi_audience) {
             ui_sound_play_sfx_24();
             d.cursor_mode = 5;
+        } else if ((oi == oi_watch) && (oi != UIOBJI_INVALID)) {
+            /* ESP-03: cycle nobody -> each known empire */
+            int cur = -1;
+            ui_sound_play_sfx_24();
+            for (int i = 0; i < d.num; ++i) {
+                if (e->spy_watch == (d.tbl_ei[i] + 1)) {
+                    cur = i;
+                }
+            }
+            e->spy_watch = ((cur + 1) < d.num) ? (d.tbl_ei[cur + 1] + 1) : 0;
         } else if (oi == oi_sec_minus) {
             if (kbd_is_modifier(MOO_MOD_ALT)) {
                 e->security = 0;
@@ -417,6 +446,9 @@ int ui_races(struct game_s *g, player_id_t api)
                     uiobj_add_slider_int(238, 141, 0, 200, 45, 9, &e->security);
                     oi_sec_minus = uiobj_add_mousearea(233, 139, 236, 147, MOO_KEY_UNKNOWN);
                     oi_sec_plus = uiobj_add_mousearea(285, 139, 289, 147, MOO_KEY_UNKNOWN);
+                    if (g->rules_spynet) {
+                        oi_watch = uiobj_add_mousearea(165, 148, 310, 163, MOO_KEY_w);
+                    }
                 } else {
                     e->security = 0;
                 }

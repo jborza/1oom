@@ -138,3 +138,32 @@ int ui_cmd_dipmemory(struct game_s *g, int api, struct input_token_s *param, int
     }
     return 0;
 }
+
+/* ESP-03/04 */
+int ui_cmd_spynet(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    empiretechorbit_t *e = &(g->eto[api]);
+    if (!g->rules_spynet) {
+        puts("Spy networks are off in this game");
+        return 0;
+    }
+    if (num_param > 0) {
+        int n;
+        if (param[0].type != INPUT_TOKEN_NUMBER) {
+            return -1;
+        }
+        n = param[0].data.num;
+        if ((n < 0) || (n > g->players) || (n == (api + 1)) || ((n > 0) && BOOLVEC_IS0(e->contact, n - 1))) {
+            return -1;
+        }
+        e->spy_watch = n;
+    }
+    for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+        if ((pi == api) || BOOLVEC_IS0(e->contact, pi)) {
+            continue;
+        }
+        printf("%i %-10s our network %3i%%, their network %3i%%%s\n", pi + 1, game_str_tbl_race[g->eto[pi].race],
+               g->spynet[api][pi], g->spynet[pi][api], (e->spy_watch == (pi + 1)) ? "  (watched)" : "");
+    }
+    return 0;
+}

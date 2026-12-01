@@ -2378,6 +2378,17 @@ static void game_ai_classic_turn_p3(struct game_s *g)
             sec += g->difficulty * 8;
             SETMIN(sec, 100);
             e->security = sec;
+            if (g->rules_spynet) {
+                /* ESP-03: watch whoever plants the most spies on us */
+                int most = 0;
+                e->spy_watch = 0;
+                for (player_id_t pi2 = PLAYER_0; pi2 < g->players; ++pi2) {
+                    if ((pi2 != pi) && BOOLVEC_IS1(e->contact, pi2) && (g->eto[pi2].spies[pi] > most)) {
+                        most = g->eto[pi2].spies[pi];
+                        e->spy_watch = pi2 + 1;
+                    }
+                }
+            }
             game_ai_classic_turn_p3_sub1(g, pi);
             for (player_id_t pi2 = PLAYER_0; pi2 < g->players; ++pi2) {
                 e->spying[pi2] = 0;
