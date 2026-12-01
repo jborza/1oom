@@ -12,7 +12,8 @@
 - **Guardian:** each vault is a strength-220 guardian built on the EVT-05 base mechanics (planet byte `machine` = 2). It blocks colonization and fights fleets in orbit. Unlike pirates and machine hives it neither grows nor raids. Failed attacks wear it down (half the attacking power each time), and AIs attack it when clearly stronger.
 - **Reward:** the empire that destroys the guardian gets:
   - **Lost precursor knowledge:** 1500 + 10 × year RP in each of its two weakest research fields;
-  - **The planet:** it becomes Ultra Rich (still to be colonized).
+  - **The planet:** it becomes Ultra Rich (still to be colonized);
+  - **A rare technology (TEC-03):** a real tech up to 10 levels above the empire's current level in a random field that is **not** on its own research list, so it could never have been researched. It is logged as `Vault: player … gets rare tech`.
 
   A turn-log entry records it.
 - **Display:** the planet box shows "PRECURSOR VAULT n".
@@ -21,6 +22,7 @@
 
 - **Placement:** fresh games on seed 7 got 1 / 2 / 3 vaults (small / medium / large).
 - **AI clearing:** in 200-turn AI games (seeds 101, 103) the AIs cleared two vaults each, after earlier failed attacks had worn them down.
+- **Rare techs:** each of those clears granted one.
 
 ## Testing
 

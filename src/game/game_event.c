@@ -1276,6 +1276,33 @@ static void game_pirates_fight(struct game_s *g, uint8_t pli)
                 e->tech.investment[f2] += 1500 + g->year * 10;
                 p->special = PLANET_SPECIAL_ULTRA_RICH;
                 p->machine = 0;
+                {
+                    /* TEC-03: a rare tech, one that is not on this empire's own research list */
+                    const shipresearch_t *srd = &(g->srd[i]);
+                    for (int tries = 0; tries < 100; ++tries) {
+                        tech_field_t f = rnd_0_nm1(TECH_FIELD_NUM, &g->seed);
+                        int t = rnd_1_n(MIN(e->tech.percent[f] + 10, 50), &g->seed);
+                        bool listed = false, have = false;
+                        if (game_tech_get_group(g->gaux, f, t) == TECH_GROUP_UNUSED) {
+                            continue;
+                        }
+                        for (int tier = 0; tier < 10; ++tier) {
+                            for (int l = 0; l < 3; ++l) {
+                                listed |= (srd->researchlist[f][tier][l] == t);
+                            }
+                        }
+                        for (int k = 0; k < e->tech.completed[f]; ++k) {
+                            have |= (srd->researchcompleted[f][k] == t);
+                        }
+                        if (!listed && !have) {
+                            char nbuf[64];
+                            game_tech_get_new(g, i, f, t, TECHSOURCE_FOUND, pli, PLAYER_NONE, false);
+                            log_message("Vault: player %i gets rare tech %i/%i\n", i, f, t);
+                            game_turnlog_add(g, 1 << i, "The precursor vault at %s held a rare technology: %s.", p->name, game_tech_get_name(g->gaux, f, t, nbuf, sizeof(nbuf)));
+                            break;
+                        }
+                    }
+                }
                 lib_sprintf(buf, sizeof(buf), "We cleared the precursor vault at %s: its archives add %i RP to %s and %s, and the world is ultra rich.", p->name, 1500 + g->year * 10, game_str_tbl_te_field[f1], game_str_tbl_te_field[f2]);
                 game_turnlog_add(g, 1 << i, "%s", buf);
             } else if (p->machine == 3) {
