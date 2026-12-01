@@ -203,3 +203,34 @@ int ui_cmd_battles(struct game_s *g, int api, struct input_token_s *param, int n
     }
     return 0;
 }
+
+/* PLN-03 */
+int ui_cmd_planet_project(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    uint8_t pli = g->planet_focus_i[api];
+    planet_t *p = &(g->planet[pli]);
+    if (!g->rules_projects) {
+        puts("Planetary projects are off in this game");
+        return 0;
+    }
+    if (num_param > 0) {
+        if ((param[0].type != INPUT_TOKEN_NUMBER) || (p->owner != api)) {
+            return -1;
+        }
+        if (!game_project_build(g, pli, param[0].data.num)) {
+            puts("Cannot build that here now (locked, already built or not enough reserve)");
+        }
+    }
+    printf("%s: %s", p->name, (p->project != PLANET_PROJECT_NONE) ? game_project_name(p->project) : "no project");
+    if (p->project != PLANET_PROJECT_NONE) {
+        printf(" (%s)", game_project_effects(p->project));
+    }
+    printf("; reserve %u BC, available:", g->eto[api].reserve_bc);
+    for (int i = 1; i < PLANET_PROJECT_NUM; ++i) {
+        if (game_project_available(g, api, i)) {
+            printf(" %i %s", i, game_project_name(i));
+        }
+    }
+    putchar('\n');
+    return 0;
+}

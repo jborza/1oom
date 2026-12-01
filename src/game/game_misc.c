@@ -737,6 +737,54 @@ static const char *tbl_policy_effects[EMPIRE_POLICY_NUM] = {
     "industry +25%, defense -10%", "defense +30%, ships -10%", "ecology +25%, defense -10%"
 };
 
+/* PLN-03: name, effect, the tech field and level that unlock it, slider and bonus */
+static const struct {
+    const char *name, *effects;
+    tech_field_t field;
+    uint8_t level;
+    planet_slider_i_t si;
+    uint8_t pct;
+} tbl_project[PLANET_PROJECT_NUM] = {
+    { "none", "", TECH_FIELD_COMPUTER, 0, PLANET_SLIDER_SHIP, 0 },
+    { "Orbital Shipyard", "ships +25%", TECH_FIELD_CONSTRUCTION, 8, PLANET_SLIDER_SHIP, 25 },
+    { "Research Institute", "research +25%", TECH_FIELD_COMPUTER, 8, PLANET_SLIDER_TECH, 25 },
+    { "Deep Core Mine", "industry +30%", TECH_FIELD_PLANETOLOGY, 10, PLANET_SLIDER_IND, 30 },
+    { "Planetary Fortress", "defense +50%", TECH_FIELD_FORCE_FIELD, 10, PLANET_SLIDER_DEF, 50 }
+};
+
+const char *game_project_name(int proj)
+{
+    return ((proj >= 0) && (proj < PLANET_PROJECT_NUM)) ? tbl_project[proj].name : "?";
+}
+
+const char *game_project_effects(int proj)
+{
+    return ((proj >= 0) && (proj < PLANET_PROJECT_NUM)) ? tbl_project[proj].effects : "?";
+}
+
+bool game_project_available(const struct game_s *g, player_id_t pi, int proj)
+{
+    return g->rules_projects && (proj > PLANET_PROJECT_NONE) && (proj < PLANET_PROJECT_NUM)
+        && (g->eto[pi].tech.percent[tbl_project[proj].field] >= tbl_project[proj].level);
+}
+
+/* pays PLANET_PROJECT_COST from the owner's reserve; replaces any project there */
+bool game_project_build(struct game_s *g, uint8_t pli, int proj)
+{
+    planet_t *p = &(g->planet[pli]);
+    empiretechorbit_t *e;
+    if ((p->owner >= g->players) || (p->project == proj) || !game_project_available(g, p->owner, proj)) {
+        return false;
+    }
+    e = &(g->eto[p->owner]);
+    if (e->reserve_bc < PLANET_PROJECT_COST) {
+        return false;
+    }
+    e->reserve_bc -= PLANET_PROJECT_COST;
+    p->project = proj;
+    return true;
+}
+
 int game_supply_range(const struct game_s *g, player_id_t pi)
 {
     int r = (g->eto[pi].fuel_range + 1) / 2;
@@ -794,6 +842,9 @@ bool game_policy_set(struct game_s *g, player_id_t pi, int pol)
 int game_planet_focus_bonus(const struct game_s *g, const planet_t *p, planet_slider_i_t si)
 {
     int v = game_policy_bonus(g, p->owner, si);
+    if (g->rules_projects && (p->project != PLANET_PROJECT_NONE) && (p->project < PLANET_PROJECT_NUM) && (tbl_project[p->project].si == si)) {
+        v += tbl_project[p->project].pct;    /* PLN-03 */
+    }
     switch (p->focus) {
         case PLANET_FOCUS_INDUSTRIAL: return v + ((si == PLANET_SLIDER_IND) ? 15 : 0);
         case PLANET_FOCUS_MILITARY: return v + (((si == PLANET_SLIDER_SHIP) || (si == PLANET_SLIDER_DEF)) ? 15 : 0);

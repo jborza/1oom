@@ -83,6 +83,12 @@ static void ui_starmap_draw_planetinfo_do(const struct game_s *g, player_id_t ap
                     lbxfont_print_str_normal(230, 44, foc[p->focus], UI_SCREEN_W, ui_scale);
                 }
             }
+            if (g->rules_projects && (p->project != PLANET_PROJECT_NONE) && (p->owner != PLAYER_NONE)) {
+                /* PLN-03 project tag, visible to everyone */
+                static const char *prj[PLANET_PROJECT_NUM] = { "", "YARD", "INST", "MINE", "FORT" };
+                lbxfont_select(2, 0xe, 0, 0);
+                lbxfont_print_str_normal(230, 36, prj[p->project], UI_SCREEN_W, ui_scale);
+            }
             lbxfont_select(0, 0xd, 0, 0);
             lbxfont_print_str_right(305, 28, game_str_tbl_sm_pltype[p->type], UI_SCREEN_W, ui_scale);
             if (g->evn.have_plague && (g->evn.plague_planet_i == planet_i)) {
@@ -964,6 +970,7 @@ void ui_starmap_add_oi_misc(struct starmap_data_s *d)
     d->oi_alt_p = uiobj_add_inputkey(MOO_KEY_p | MOO_MOD_ALT);
     d->oi_alt_u = uiobj_add_inputkey(MOO_KEY_u | MOO_MOD_ALT);
     d->oi_alt_e = uiobj_add_inputkey(MOO_KEY_e | MOO_MOD_ALT);
+    d->oi_alt_b = uiobj_add_inputkey(MOO_KEY_b | MOO_MOD_ALT);
     for (int i = 0; i < GAME_SLIDER_PRESET_NUM; ++i) {
         d->oi_preset_set[i] = uiobj_add_inputkey((MOO_KEY_1 + i) | MOO_MOD_CTRL);
         d->oi_preset_use[i] = uiobj_add_inputkey((MOO_KEY_1 + i) | MOO_MOD_ALT);
@@ -1038,6 +1045,31 @@ bool ui_starmap_handle_oi_misc(struct starmap_data_s *d, int16_t oi)
     } else if ((oi == d->oi_alt_p) && g->rules_specialization && (g->planet[planet_focus_i].owner == d->api)) {
         planet_t *p = &(g->planet[planet_focus_i]);
         p->focus = (p->focus + 1) % PLANET_FOCUS_NUM;
+        match = true;
+    } else if ((oi == d->oi_alt_b) && g->rules_projects && (g->planet[planet_focus_i].owner == d->api)) {
+        /* PLN-03: each press offers the next unlocked project; the dialog prefixes "Do you want to" */
+        static int offer = 0;
+        planet_t *p = &(g->planet[planet_focus_i]);
+        char buf[160];
+        int n = 0;
+        do {
+            offer = (offer % (PLANET_PROJECT_NUM - 1)) + 1;
+            ++n;
+        } while (((offer == p->project) || !game_project_available(g, d->api, offer)) && (n < PLANET_PROJECT_NUM));
+        if ((n >= PLANET_PROJECT_NUM) || (offer == p->project) || !game_project_available(g, d->api, offer)) {
+            lib_sprintf(buf, sizeof(buf), "check later? Projects unlock at Construction 8, Computers 8, Planetology 10 and Force Fields 10.");
+            ui_dialog_yesno(g, d->api, buf, 50, 30, 20);
+        } else if ((int)g->eto[d->api].reserve_bc < PLANET_PROJECT_COST) {
+            lib_sprintf(buf, sizeof(buf), "build %s (%s) later? It costs %i BC, the reserve has %i BC.", game_project_name(offer), game_project_effects(offer), PLANET_PROJECT_COST, (int)g->eto[d->api].reserve_bc);
+            ui_dialog_yesno(g, d->api, buf, 50, 30, 20);
+        } else {
+            lib_sprintf(buf, sizeof(buf), "build %s (%s) here for %i BC from the reserve?%s", game_project_name(offer), game_project_effects(offer), PLANET_PROJECT_COST,
+                        (p->project != PLANET_PROJECT_NONE) ? " It replaces the current project." : "");
+            if (ui_dialog_yesno(g, d->api, buf, 50, 30, 20)) {
+                game_project_build(g, planet_focus_i, offer);
+            }
+        }
+        d->reenter = true;
         match = true;
     } else if ((oi == d->oi_alt_e) && g->rules_policies) {
         /* ECO-03: each press offers the next policy; the dialog prefixes "Do you want to" */

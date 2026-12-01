@@ -32,6 +32,11 @@ extern int game_planet_focus_bonus(const struct game_s *g, const planet_t *p, pl
 /* ECO-04: true when the star is within supply range of one of the party's colonies (always true with the rule off or for monsters) */
 extern bool game_planet_in_supply(const struct game_s *g, uint8_t pli, int party);
 extern int game_supply_range(const struct game_s *g, player_id_t pi);
+/* PLN-03 planetary projects */
+extern const char *game_project_name(int proj);
+extern const char *game_project_effects(int proj);
+extern bool game_project_available(const struct game_s *g, player_id_t pi, int proj);
+extern bool game_project_build(struct game_s *g, uint8_t pli, int proj);
 extern const char *game_policy_name(int pol);
 extern const char *game_policy_effects(int pol);
 extern int game_policy_bonus(const struct game_s *g, player_id_t pi, planet_slider_i_t si);

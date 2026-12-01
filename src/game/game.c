@@ -533,7 +533,11 @@ static void game_log_sim_stats(const struct game_s *g)
             for (player_id_t j = PLAYER_0; j < g->players; ++j) {
                 wars += (g->eto[i].treaty[j] >= TREATY_WAR) ? 1 : 0;
             }
-            log_message("Sim: traits %i %s %s wars %i\n", i, game_str_tbl_trait1[g->eto[i].trait1], game_str_tbl_trait2[g->eto[i].trait2], wars);
+            int projects = 0;
+            for (int pli = 0; pli < g->galaxy_stars; ++pli) {
+                projects += ((g->planet[pli].owner == i) && (g->planet[pli].project != PLANET_PROJECT_NONE)) ? 1 : 0;
+            }
+            log_message("Sim: traits %i %s %s wars %i projects %i\n", i, game_str_tbl_trait1[g->eto[i].trait1], game_str_tbl_trait2[g->eto[i].trait2], wars, projects);
         }
     }
 }
@@ -702,6 +706,7 @@ const struct cfg_items_s game_cfg_items[] = {
     CFG_ITEM_BOOL("rules_dipmemory", &game_num_dipmemory),
     CFG_ITEM_BOOL("rules_spynet", &game_num_spynet),
     CFG_ITEM_BOOL("rules_supply", &game_num_supply),
+    CFG_ITEM_BOOL("rules_projects", &game_num_projects),
     CFG_ITEM_BOOL("rules_ai_first_tech_cost_fix", &game_num_ai_first_tech_cost_fix),
     CFG_ITEM_BOOL("rules_doom_stack_fix", &game_num_doom_stack_fix),
     CFG_ITEM_BOOL("rules_bt_no_tohit_acc", &game_num_bt_no_tohit_acc),

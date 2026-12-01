@@ -2143,6 +2143,43 @@ static void game_ai_fair_colony_program(struct game_s *g, player_id_t pi)
     }
 }
 
+/* PLN-03: one project a turn on the most productive planet without one, matching what it spends most on */
+static void game_ai_projects(struct game_s *g, player_id_t pi)
+{
+    int best = -1, bestprod = 30;
+    const planet_t *p;
+    int proj = PLANET_PROJECT_NONE, v = -1;
+    if (g->eto[pi].reserve_bc < (PLANET_PROJECT_COST + 100)) {
+        return;
+    }
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        p = &(g->planet[i]);
+        if ((p->owner == pi) && (p->project == PLANET_PROJECT_NONE) && (p->prod_after_maint > bestprod)) {
+            bestprod = p->prod_after_maint;
+            best = i;
+        }
+    }
+    if (best < 0) {
+        return;
+    }
+    p = &(g->planet[best]);
+    {
+        const struct { int proj; planet_slider_i_t si; } tbl[] = {
+            { PLANET_PROJECT_SHIPYARD, PLANET_SLIDER_SHIP }, { PLANET_PROJECT_INSTITUTE, PLANET_SLIDER_TECH },
+            { PLANET_PROJECT_MINE, PLANET_SLIDER_IND }, { PLANET_PROJECT_FORTRESS, PLANET_SLIDER_DEF }
+        };
+        for (int i = 0; i < 4; ++i) {
+            if (game_project_available(g, pi, tbl[i].proj) && (p->slider[tbl[i].si] > v)) {
+                v = p->slider[tbl[i].si];
+                proj = tbl[i].proj;
+            }
+        }
+    }
+    if (proj != PLANET_PROJECT_NONE) {
+        game_project_build(g, best, proj);
+    }
+}
+
 /* ECO-03: the objective picks the peacetime policy, the personality the wartime one */
 static void game_ai_policy(struct game_s *g, player_id_t pi)
 {
@@ -2415,6 +2452,9 @@ static void game_ai_classic_turn_p3(struct game_s *g)
         }
         if (g->rules_policies) {
             game_ai_policy(g, pi);
+        }
+        if (g->rules_projects) {
+            game_ai_projects(g, pi);
         }
     }
 }

@@ -117,6 +117,17 @@ typedef enum {
     PLANET_ANOMALY_NUM
 } planet_anomaly_t;
 
+/* PLN-03 planetary projects, one per planet */
+typedef enum {
+    PLANET_PROJECT_NONE = 0,
+    PLANET_PROJECT_SHIPYARD,
+    PLANET_PROJECT_INSTITUTE,
+    PLANET_PROJECT_MINE,
+    PLANET_PROJECT_FORTRESS,
+    PLANET_PROJECT_NUM
+} planet_project_t;
+#define PLANET_PROJECT_COST 250
+
 /* PLN-02 planet specialization */
 typedef enum {
     PLANET_FOCUS_BALANCED = 0,
@@ -196,6 +207,7 @@ typedef struct planet_s {
     uint8_t pirates;    /* EVT-05: pirate base strength, 0 = none */
     uint8_t focus;      /* PLN-02: planet_focus_t */
     uint8_t anomaly;    /* GAL-04: planet_anomaly_t, cleared once claimed */
+    uint8_t project;    /* PLN-03: planet_project_t */
     /* remaining variables used only during game_turn_process */
     uint16_t inbound[PLAYER_NUM];
     uint16_t total_inbound[PLAYER_NUM];

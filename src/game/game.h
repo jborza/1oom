@@ -357,6 +357,7 @@ struct game_s {
     bool rules_dipmemory;       /* DIP-05 diplomatic memory, fixed at new game */
     bool rules_spynet;          /* ESP-03/04 spy networks and counterintelligence, fixed at new game */
     bool rules_supply;          /* ECO-04 supply lines, fixed at new game */
+    bool rules_projects;        /* PLN-03 planetary projects, fixed at new game */
     bool rules_ai_personality;  /* AI-02/04: AI traits shape attacks and spending, fixed at new game */
     BOOLVEC_DECLARE(ai_improved, PLAYER_NUM);   /* AI-0x improvements per player, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */
