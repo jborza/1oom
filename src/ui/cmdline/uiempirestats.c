@@ -393,3 +393,20 @@ int ui_cmd_commanders(struct game_s *g, int api, struct input_token_s *param, in
     }
     return 0;
 }
+
+/* TEC-05/07 */
+int ui_cmd_advanced(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    char buf[96];
+    if (!(g->evn.rules3 & GAME_RULES3_ADVANCED)) {
+        puts("Advanced research is off in this game");
+        return 0;
+    }
+    for (tech_field_t f = 0; f < TECH_FIELD_NUM; ++f) {
+        printf("%-12s level %2i, advanced level %i\n", game_str_tbl_te_field[f], g->eto[api].tech.percent[f], g->advanced[api][f]);
+    }
+    for (int i = 0; i < game_synergy_num(); ++i) {
+        printf("[%c] %s\n", game_synergy_have(g, api, i) ? 'x' : ' ', game_synergy_name(i, buf, sizeof(buf)));
+    }
+    return 0;
+}

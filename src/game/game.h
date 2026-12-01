@@ -346,6 +346,8 @@ struct game_turnlog_s {
 #define GAME_RULES3_VAULTS       4  /* EVT-06/07 */
 #define GAME_RULES3_LEVIATHANS   8  /* EVT-02 */
 #define GAME_RULES3_COMMANDERS   16 /* SHP-04 */
+#define GAME_RULES3_ADVANCED     32 /* TEC-05/07 */
+#define GAME_ADVANCED_LEVEL_MAX  10
 
 /* UI-13 challenge modes */
 typedef enum {
@@ -437,6 +439,7 @@ struct game_s {
     struct game_aux_s *gaux;
     uint8_t spynet[PLAYER_NUM][PLAYER_NUM]; /* ESP-04 [spy][target] network level 0..100, saved after the end mark */
     struct game_commander_s commander[PLAYER_NUM][GAME_COMMANDERS_PER_EMPIRE]; /* SHP-04, saved after the end mark */
+    uint8_t advanced[PLAYER_NUM][TECH_FIELD_NUM];   /* TEC-07 advanced levels, saved after the end mark */
     struct game_turnlog_s turnlog;  /* UI-06, saved after the end mark */
     struct game_battlelog_s battlelog;  /* CBT-03, saved after the end mark */
     struct game_dipmem_s dipmem;    /* DIP-05, saved after the end mark */

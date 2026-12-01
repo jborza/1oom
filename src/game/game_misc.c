@@ -965,14 +965,73 @@ const char *game_policy_effects(int pol)
     return ((pol >= 0) && (pol < EMPIRE_POLICY_NUM)) ? tbl_policy_effects[pol] : "?";
 }
 
+/* TEC-05 synergies: two fields at given levels give a bonus to one slider */
+static const struct {
+    tech_field_t f1, f2;
+    uint8_t l1, l2;
+    planet_slider_i_t si;
+    uint8_t pct;
+    const char *name;
+} tbl_synergy[] = {
+    { TECH_FIELD_CONSTRUCTION, TECH_FIELD_COMPUTER, 20, 15, PLANET_SLIDER_SHIP, 10, "Automated Shipyards" },
+    { TECH_FIELD_PLANETOLOGY, TECH_FIELD_CONSTRUCTION, 25, 15, PLANET_SLIDER_ECO, 15, "Gaia Engineering" },
+    { TECH_FIELD_FORCE_FIELD, TECH_FIELD_WEAPON, 20, 15, PLANET_SLIDER_DEF, 15, "Phase Shielding" },
+    { TECH_FIELD_COMPUTER, TECH_FIELD_PLANETOLOGY, 25, 15, PLANET_SLIDER_TECH, 10, "Neural Networks" },
+    { TECH_FIELD_PROPULSION, TECH_FIELD_CONSTRUCTION, 20, 15, PLANET_SLIDER_IND, 5, "Warp Logistics" }
+};
+#define SYNERGY_NUM ((int)(sizeof(tbl_synergy) / sizeof(tbl_synergy[0])))
+
+int game_synergy_num(void)
+{
+    return SYNERGY_NUM;
+}
+
+const char *game_synergy_name(int i, char *buf, size_t bufsize)
+{
+    lib_sprintf(buf, bufsize, "%s (%s %i + %s %i)", tbl_synergy[i].name, game_str_tbl_te_field[tbl_synergy[i].f1], tbl_synergy[i].l1, game_str_tbl_te_field[tbl_synergy[i].f2], tbl_synergy[i].l2);
+    return buf;
+}
+
+bool game_synergy_have(const struct game_s *g, player_id_t pi, int i)
+{
+    const uint8_t *pc = g->eto[pi].tech.percent;
+    return (g->evn.rules3 & GAME_RULES3_ADVANCED) && (pc[tbl_synergy[i].f1] >= tbl_synergy[i].l1) && (pc[tbl_synergy[i].f2] >= tbl_synergy[i].l2);
+}
+
+/* TEC-05/07: synergies and advanced levels */
+static int game_research_bonus(const struct game_s *g, player_id_t pi, planet_slider_i_t si)
+{
+    static const planet_slider_i_t tbl_field_si[TECH_FIELD_NUM] = {
+        PLANET_SLIDER_TECH, PLANET_SLIDER_IND, PLANET_SLIDER_DEF, PLANET_SLIDER_ECO, PLANET_SLIDER_SHIP, PLANET_SLIDER_SHIP
+    };
+    int v = 0;
+    if (!(g->evn.rules3 & GAME_RULES3_ADVANCED) || (pi >= g->players)) {
+        return 0;
+    }
+    for (tech_field_t f = 0; f < TECH_FIELD_NUM; ++f) {
+        if (tbl_field_si[f] == si) {
+            v += 3 * g->advanced[pi][f];
+        }
+    }
+    for (int i = 0; i < SYNERGY_NUM; ++i) {
+        if ((tbl_synergy[i].si == si) && game_synergy_have(g, pi, i)) {
+            v += tbl_synergy[i].pct;
+        }
+    }
+    return v;
+}
+
 int game_policy_bonus(const struct game_s *g, player_id_t pi, planet_slider_i_t si)
 {
     uint8_t pol;
-    if ((!g->rules_policies) || (pi >= g->players)) {
+    if (pi >= g->players) {
         return 0;
     }
+    if (!g->rules_policies) {
+        return game_research_bonus(g, pi, si);
+    }
     pol = g->eto[pi].policy;
-    return (pol < EMPIRE_POLICY_NUM) ? tbl_policy_bonus[pol][si] : 0;
+    return ((pol < EMPIRE_POLICY_NUM) ? tbl_policy_bonus[pol][si] : 0) + game_research_bonus(g, pi, si);
 }
 
 /* returns false if the policy is locked, unchanged or the rule is off */

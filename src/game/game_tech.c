@@ -909,6 +909,13 @@ int game_tech_get_field_cost(const struct game_s *g, player_id_t player, tech_fi
     return cost;
 }
 
+/* TEC-07: nothing left to research in the field */
+static bool game_tech_field_exhausted(const struct game_s *g, player_id_t player, tech_field_t field)
+{
+    uint8_t tbl[TECH_NEXT_MAX];
+    return game_tech_get_next_techs(g, player, field, tbl) == 0;
+}
+
 void game_tech_research(struct game_s *g)
 {
     for (player_id_t player = PLAYER_0; player < g->players; ++player) {
@@ -935,6 +942,16 @@ void game_tech_research(struct game_s *g)
                     if (rnd_1_n(500, &g->seed) <= v) {
                         game_tech_get_new(g, player, field, td->project[field], TECHSOURCE_RESEARCH, game_planet_get_random(g, player), PLAYER_NONE, false);
                     }
+                }
+            } else if ((g->evn.rules3 & GAME_RULES3_ADVANCED) && (cost == 0) && (td->project[field] == 0) && (slider != 0) && game_tech_field_exhausted(g, player, field)) {
+                /* TEC-07: a finished field keeps researching advanced levels */
+                uint8_t *lv = &(g->advanced[player][field]);
+                uint32_t need = 5000 * (*lv + 1);
+                if ((*lv < GAME_ADVANCED_LEVEL_MAX) && (invest >= need)) {
+                    td->investment[field] = invest - need;
+                    ++*lv;
+                    game_turnlog_add(g, 1 << player, "Advanced %s research reaches level %i.", game_str_tbl_te_field[field], *lv);
+                    log_message("Advanced: player %i %s level %i\n", player, game_str_tbl_te_field[field], *lv);
                 }
             } else {
                 if ((cost != 0) || (!game_num_first_tech_rp_fix)) { /* WASBUG? 1 RP for first tech rounded down to 0 */

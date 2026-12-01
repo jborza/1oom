@@ -33,6 +33,7 @@
 #define GAME_SAVE_BATTLES   0x314c5442/*BTL1*/
 #define GAME_SAVE_TURNLOG   0x31474f4c/*LOG1*/
 #define GAME_SAVE_COMMANDERS 0x31444d43/*CMD1*/
+#define GAME_SAVE_ADVANCED  0x31564441/*ADV1*/
 #define GAME_SAVE_OFFS_VERSION  8
 #define GAME_SAVE_OFFS_NAME 16
 
@@ -855,6 +856,10 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
             }
         }
     }
+    if (g->evn.rules3 & GAME_RULES3_ADVANCED) {
+        SG_1OOM_EN_U32(GAME_SAVE_ADVANCED);
+        SG_1OOM_EN_TBL_TBL_U8(g->advanced, g->players, TECH_FIELD_NUM);
+    }
     return pos;
 }
 
@@ -1106,6 +1111,10 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
                 }
             }
         }
+    }
+    if (((buflen - pos) >= (4 + g->players * TECH_FIELD_NUM)) && (GET_LE_32(&buf[pos]) == GAME_SAVE_ADVANCED)) {
+        pos += 4;
+        SG_1OOM_DE_TBL_TBL_U8(g->advanced, g->players, TECH_FIELD_NUM);
     }
     if (pos < buflen) {
         log_warning("Save: decode read len %i < got %i (left %i)\n", pos, buflen, buflen - pos);
