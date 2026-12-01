@@ -537,7 +537,10 @@ static void audience_menu_treaty(struct audience_s *au)
     empiretechorbit_t *ea = &(g->eto[pa]);
     int16_t selected = 0;
     bool condtbl[6];
-    uint8_t war_num, all_num, dtype;
+    const char *opts[6];
+    bool embargo_slot = false;
+    uint8_t war_num, all_num, emb_num = 0, dtype;
+    player_id_t emb_tbl[PLAYER_NUM];
     player_id_t war_tbl[PLAYER_NUM], all_tbl[PLAYER_NUM];
     int si;
     for (int i = 0; i < TBLLEN(condtbl); ++i) {
@@ -573,8 +576,38 @@ static void audience_menu_treaty(struct audience_s *au)
     if (all_num == 0) {
         condtbl[4] = false;
     }
-    game_audience_choice(au, game_str_au_youprte, game_str_au_opts_treaty, condtbl, 6);
+    for (int i = 0; i < 6; ++i) {
+        opts[i] = game_str_au_opts_treaty[i];
+    }
+    if (g->rules_embargo && (eh->treaty[pa] < TREATY_WAR)) {
+        /* DIP-08: outside war "Peace Treaty" is unavailable anyway, so "Tech Embargo" takes its slot */
+        for (player_id_t i = PLAYER_0; i < g->players; ++i) {
+            if ((i != ph) && (i != pa) && BOOLVEC_IS1(ea->contact, i) && IS_ALIVE(g, i)) {
+                emb_tbl[emb_num++] = i;
+            }
+        }
+        opts[2] = "[ Tech Embargo on Another Race";
+        condtbl[2] = (emb_num > 0);
+        embargo_slot = true;
+    }
+    game_audience_choice(au, game_str_au_youprte, opts, condtbl, 6);
     selected = ui_audience_ask4(au);
+    if (embargo_slot && (selected == 2)) {
+        static char buf[160];
+        player_id_t t = audience_menu_race(au, emb_tbl, emb_num, "Embargo which race?");
+        if (t == PLAYER_NONE) {
+            return;
+        }
+        if (game_diplo_embargo_request(g, ph, pa, t)) {
+            lib_sprintf(buf, sizeof(buf), "We will trade no technology with the %s while we value your friendship more than theirs.", game_str_tbl_races[g->eto[t].race]);
+        } else {
+            lib_sprintf(buf, sizeof(buf), "We see no reason to stop trading technology with the %s.", game_str_tbl_races[g->eto[t].race]);
+            game_diplo_annoy(g, ph, pa, 1);
+        }
+        au->buf = buf;
+        ui_audience_show3(au);
+        return;
+    }
     switch (selected) {
         case 0: /* Non-Aggression Pact */
             si = game_ai->aud_treaty_nap(au);
@@ -904,6 +937,9 @@ static void audience_menu_main(struct audience_s *au)
             condtbl[1] = false;
             condtbl[2] = false;
             condtbl[4] = false;
+        }
+        if (game_diplo_embargo_blocks(g, ph, pa)) {
+            condtbl[4] = false; /* DIP-08 */
         }
         {
             struct spy_esp_s s[1];

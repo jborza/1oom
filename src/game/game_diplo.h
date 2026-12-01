@@ -8,6 +8,11 @@ struct game_s;
 
 extern const int16_t game_diplo_tbl_reldiff[6];
 
+/* DIP-08: an embargo blocks tech trades between a and b */
+extern bool game_diplo_embargo_keeps(const struct game_s *g, player_id_t holder, player_id_t requester, player_id_t target);
+extern bool game_diplo_embargo_blocks(const struct game_s *g, player_id_t a, player_id_t b);
+extern bool game_diplo_embargo_request(struct game_s *g, player_id_t requester, player_id_t holder, player_id_t target);
+extern void game_diplo_embargo_turn(struct game_s *g);
 /* DIP-05 */
 extern void game_diplo_memory_add(struct game_s *g, player_id_t observer, player_id_t actor, int v, int dtype);
 extern void game_diplo_memory_decay(struct game_s *g);

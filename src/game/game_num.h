@@ -6,6 +6,7 @@
 
 extern bool game_num_deterministic;
 extern bool game_num_ai_trans_range_fix;
+extern bool game_num_embargo;  /* DIP-08 new-game default, copied to g->rules_embargo */
 extern bool game_num_projects; /* PLN-03 new-game default, copied to g->rules_projects */
 extern bool game_num_supply;   /* ECO-04 new-game default, copied to g->rules_supply */
 extern bool game_num_spynet;   /* ESP-03/04 new-game default, copied to g->rules_spynet */

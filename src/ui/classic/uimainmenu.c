@@ -591,6 +591,7 @@ static void main_menu_make_options_rules_expansion2_page(struct main_menu_data_s
     menu_make_bool(menu_allocate_item(), "Spy Networks", &game_num_spynet, MOO_KEY_s);
     menu_make_bool(menu_allocate_item(), "Supply Lines", &game_num_supply, MOO_KEY_u);
     menu_make_bool(menu_allocate_item(), "Planetary Projects", &game_num_projects, MOO_KEY_j);
+    menu_make_bool(menu_allocate_item(), "Tech Embargoes", &game_num_embargo, MOO_KEY_t);
     menu_make_back(menu_allocate_item());
 }
 

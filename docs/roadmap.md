@@ -82,7 +82,9 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | DIP-05 | Diplomatic personalities | done (v1) | Lasting memory weighted by personality; Races → Report → M. [features/DIP-05-diplomatic-memory.md](features/DIP-05-diplomatic-memory.md) |
 | DIP-01 | Diplomatic history | done via DIP-05 | The memory panel lists each empire's remembered acts. |
 | DIP-03 | Non-aggression pacts | exists | Vanilla treaty. |
-| DIP-02, 04, 06, 07, 08 | Negotiations, peace terms, espionage incidents, joint wars, tech embargoes | idea | |
+| DIP-07 | Joint wars | exists | Vanilla audience "Declaration of War on Another Race"; allies join wars. |
+| DIP-08 | Tech embargoes | done (v1) | Audience → Propose Treaty → Tech Embargo. [features/DIP-08-tech-embargoes.md](features/DIP-08-tech-embargoes.md) |
+| DIP-02, 04, 06 | Negotiations, peace terms, espionage incidents | idea | |
 | ESP-03, ESP-04 | Counterintelligence focus, spy networks | done (v1) | Watch one rival; networks build over time. ESP-05 targeting exists in vanilla. [features/ESP-spy-networks.md](features/ESP-spy-networks.md) |
 | ESP-01, 02, 06..08 | Other espionage features | idea | |
 | AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |

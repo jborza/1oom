@@ -65,6 +65,7 @@ typedef struct empiretechorbit_s {
     uint8_t policy;         /* ECO-03 empire_policy_t */
     uint8_t policy_lock;    /* ECO-03 years until the policy can change */
     uint8_t spy_watch;      /* ESP-03: player watched by counterintelligence + 1, 0 = none */
+    uint8_t embargo;        /* DIP-08: low nibble target + 1, high nibble requester + 1, 0 = none */
     int8_t ai_p3_countdown;
     int8_t ai_p2_countdown;
     BOOLVEC_DECLARE(contact, PLAYER_NUM);
@@ -358,6 +359,7 @@ struct game_s {
     bool rules_spynet;          /* ESP-03/04 spy networks and counterintelligence, fixed at new game */
     bool rules_supply;          /* ECO-04 supply lines, fixed at new game */
     bool rules_projects;        /* PLN-03 planetary projects, fixed at new game */
+    bool rules_embargo;         /* DIP-08 tech embargoes, fixed at new game */
     bool rules_ai_personality;  /* AI-02/04: AI traits shape attacks and spending, fixed at new game */
     BOOLVEC_DECLARE(ai_improved, PLAYER_NUM);   /* AI-0x improvements per player, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */

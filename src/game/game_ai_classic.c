@@ -4065,7 +4065,7 @@ static void game_ai_classic_turn_diplo_p1(struct game_s *g)
                 } else if (((v + e1->mood_treaty[p2]) > 150) && (e1->treaty[p2] != TREATY_NONAGGRESSION)) { /* BUG ignores Alliance, results in NAP/Alliance oscillation */
                     game_diplo_set_treaty(g, p1, p2, TREATY_NONAGGRESSION);
                 } else {
-                    if ((e1->mood_tech[p2] + 80) < v) {
+                    if (((e1->mood_tech[p2] + 80) < v) && !game_diplo_embargo_blocks(g, p1, p2)) {   /* DIP-08 */
                         tech_field_t field[2];
                         int num[2];
                         uint8_t tech[2];
@@ -4256,7 +4256,7 @@ static void game_ai_classic_turn_diplo_p2_sub1(struct game_s *g, player_id_t p1,
                         break;
                     }
                 }
-                if (found) {
+                if (found && !game_diplo_embargo_blocks(g, p1, p2)) {   /* DIP-08 */
                     int n = 0;
                     v4 = 5;
                     e1->diplo_type[p2] = 29;

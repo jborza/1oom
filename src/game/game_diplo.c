@@ -21,6 +21,69 @@ const int16_t game_diplo_tbl_reldiff[6] = { -50, -30, -20, 0, 10, 20 };
 
 /* -------------------------------------------------------------------------- */
 
+/* DIP-08: the holder keeps the embargo while it likes the requester at least as much as the target */
+bool game_diplo_embargo_keeps(const struct game_s *g, player_id_t holder, player_id_t requester, player_id_t target)
+{
+    const empiretechorbit_t *e = &(g->eto[holder]);
+    return (e->treaty[requester] < TREATY_WAR) && (e->treaty[target] != TREATY_ALLIANCE) && (e->relation1[requester] >= e->relation1[target]);
+}
+
+static bool game_diplo_embargo_holds(const struct game_s *g, player_id_t holder, player_id_t target)
+{
+    uint8_t v = g->eto[holder].embargo;
+    return g->rules_embargo && ((v & 0xf) == (target + 1));
+}
+
+bool game_diplo_embargo_blocks(const struct game_s *g, player_id_t a, player_id_t b)
+{
+    return game_diplo_embargo_holds(g, a, b) || game_diplo_embargo_holds(g, b, a);
+}
+
+/* agree if they like the requester clearly more than the target */
+bool game_diplo_embargo_request(struct game_s *g, player_id_t requester, player_id_t holder, player_id_t target)
+{
+    empiretechorbit_t *e = &(g->eto[holder]);
+    if ((!g->rules_embargo) || (holder == target) || (requester == target) || !game_diplo_embargo_keeps(g, holder, requester, target)
+      || (e->relation1[requester] < (e->relation1[target] + 20))) {
+        return false;
+    }
+    e->embargo = (target + 1) | ((requester + 1) << 4);
+    return true;
+}
+
+/* once a turn: drop embargoes that no longer hold; AIs at war ask their allies for one */
+void game_diplo_embargo_turn(struct game_s *g)
+{
+    if (!g->rules_embargo) {
+        return;
+    }
+    for (player_id_t h = PLAYER_0; h < g->players; ++h) {
+        empiretechorbit_t *e = &(g->eto[h]);
+        if (e->embargo != 0) {
+            player_id_t t = (e->embargo & 0xf) - 1, r = (e->embargo >> 4) - 1;
+            if ((t >= g->players) || (r >= g->players) || !IS_ALIVE(g, t) || !IS_ALIVE(g, r) || !game_diplo_embargo_keeps(g, h, r, t)) {
+                e->embargo = 0;
+            }
+        }
+    }
+    for (player_id_t a = PLAYER_0; a < g->players; ++a) {
+        const empiretechorbit_t *ea = &(g->eto[a]);
+        if (IS_HUMAN(g, a) || !IS_ALIVE(g, a)) {
+            continue;
+        }
+        for (player_id_t t = PLAYER_0; t < g->players; ++t) {
+            if ((t == a) || (ea->treaty[t] < TREATY_WAR)) {
+                continue;
+            }
+            for (player_id_t h = PLAYER_0; h < g->players; ++h) {
+                if ((h != a) && (h != t) && IS_AI(g, h) && (ea->treaty[h] == TREATY_ALLIANCE) && (g->eto[h].embargo == 0)) {
+                    game_diplo_embargo_request(g, a, h, t);
+                }
+            }
+        }
+    }
+}
+
 /* DIP-05: how strongly each personality remembers bad (index 0) and good (index 1) acts, in quarters */
 static const uint8_t tbl_dipmem_w[TRAIT1_NUM][2] = {
     { 4, 2 },   /* xenophobic */
