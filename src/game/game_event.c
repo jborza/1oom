@@ -1260,6 +1260,13 @@ static void game_pirates_fight(struct game_s *g, uint8_t pli)
             g->eto[i].reserve_bc += loot;
             p->pirates = 0;
             game_tech_get_artifact_loot(g, pli, i);  /* one tech roll like Artifacts; humans only, as in vanilla */
+            if (p->machine) {
+                /* EVT-04: the hive's cores are worth studying */
+                tech_field_t f = rnd_0_nm1(TECH_FIELD_NUM, &g->seed);
+                g->eto[i].tech.investment[f] += strength * 5;
+                p->machine = 0;
+                lib_sprintf(buf, sizeof(buf), "Our fleet destroyed the machine hive at %s: %i BC salvage, %i RP from its cores.", p->name, loot, strength * 5);
+            } else
             lib_sprintf(buf, sizeof(buf), "Our fleet destroyed the pirate base at %s and seized %i BC of loot.", p->name, loot);
             game_pirates_msg(g, i, buf);
             log_message("Pirates: player %i destroyed base at %s (strength %i, power %i)\n", i, p->name, strength, power);
@@ -1267,7 +1274,7 @@ static void game_pirates_fight(struct game_s *g, uint8_t pli)
             game_pirates_lose_ships(g, i, pli, 100);
             p->pirates -= power / 2;
             SETMAX(p->pirates, 1);
-            lib_sprintf(buf, sizeof(buf), "Our fleet was destroyed attacking the pirate base at %s.", p->name);
+            lib_sprintf(buf, sizeof(buf), "Our fleet was destroyed attacking the %s at %s.", p->machine ? "machine hive" : "pirate base", p->name);
             game_pirates_msg(g, i, buf);
         }
     }
@@ -1290,7 +1297,7 @@ static void game_pirates_raid(struct game_s *g, uint8_t pli)
         char buf[160];
         SETMIN(f, t->factories);
         t->factories -= f;
-        lib_sprintf(buf, sizeof(buf), "Pirates from %s raided %s and destroyed %i factories.", p->name, t->name, f);
+        lib_sprintf(buf, sizeof(buf), "%s from %s raided %s and destroyed %i factories.", p->machine ? "Machine drones" : "Pirates", p->name, t->name, f);
         game_pirates_msg(g, t->owner, buf);
     }
 }
@@ -1365,10 +1372,79 @@ static void game_pirates_ai(struct game_s *g, uint8_t pli)
     }
 }
 
+/* EVT-04: the machine civilization arrives once and spreads from hive to hive */
+static void game_machines_new_hive(struct game_s *g, uint8_t pli, int strength)
+{
+    planet_t *p = &(g->planet[pli]);
+    p->pirates = strength;
+    p->machine = 1;
+    log_message("Machines: hive at %s (strength %i)\n", p->name, strength);
+}
+
+static void game_machines_turn(struct game_s *g)
+{
+    char buf[160];
+    if (!(g->evn.rules3 & GAME_RULES3_MACHINES)) {
+        return;
+    }
+    if ((g->evn.machines == 0) && (g->year >= 100)) {
+        uint8_t cand[PLANETS_MAX];
+        int n = 0;
+        for (int i = 0; i < g->galaxy_stars; ++i) {
+            const planet_t *p = &(g->planet[i]);
+            bool ok = (p->owner == PLAYER_NONE) && (p->pirates == 0) && (i != g->evn.planet_orion_i);
+            for (player_id_t pi = PLAYER_0; ok && (pi < g->players); ++pi) {
+                ok = (g->gaux->star_dist[i][g->evn.home[pi]] >= 4);
+            }
+            if (ok) {
+                cand[n++] = i;
+            }
+        }
+        g->evn.machines = 1;
+        if (n > 0) {
+            uint8_t pli = cand[rnd_0_nm1(n, &g->seed)];
+            game_machines_new_hive(g, pli, 150);
+            lib_sprintf(buf, sizeof(buf), "A rogue machine civilization has awoken at %s. Its hives will spread.", g->planet[pli].name);
+            game_turnlog_add(g, (1 << g->players) - 1, "%s", buf);
+            for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+                game_pirates_msg(g, pi, buf);
+            }
+        }
+        return;
+    }
+    if ((g->year % 10) != 0) {
+        return;
+    }
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        const planet_t *p = &(g->planet[i]);
+        int best = -1, bestd = 5;
+        if (!p->machine || (p->pirates < 100)) {
+            continue;
+        }
+        for (int j = 0; j < g->galaxy_stars; ++j) {
+            const planet_t *t = &(g->planet[j]);
+            int d = g->gaux->star_dist[i][j];
+            if ((t->owner == PLAYER_NONE) && (t->pirates == 0) && (j != g->evn.planet_orion_i) && (d < bestd)) {
+                best = j;
+                bestd = d;
+            }
+        }
+        if (best >= 0) {
+            game_machines_new_hive(g, best, 40);
+            lib_sprintf(buf, sizeof(buf), "The machine hive at %s has seeded a new hive at %s.", p->name, g->planet[best].name);
+            for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+                if (BOOLVEC_IS1(g->planet[best].explored, pi) || BOOLVEC_IS1(g->planet[best].within_srange, pi)) {
+                    game_pirates_msg(g, pi, buf);
+                }
+            }
+        }
+    }
+}
+
 void game_event_pirates_turn(struct game_s *g)
 {
     int num_bases = 0;
-    if (!g->rules_pirates) {
+    if (!g->rules_pirates && !(g->evn.rules3 & GAME_RULES3_MACHINES)) {
         return;
     }
     for (int pli = 0; pli < g->galaxy_stars; ++pli) {
@@ -1380,14 +1456,17 @@ void game_event_pirates_turn(struct game_s *g)
         if (p->pirates == 0) {
             continue;
         }
-        ++num_bases;
+        num_bases += p->machine ? 0 : 1;
         if (p->pirates < PIRATE_STRENGTH_MAX) {
-            ++p->pirates;
+            p->pirates += (p->machine && (p->pirates < (PIRATE_STRENGTH_MAX - 1))) ? 2 : 1;  /* hives grow faster */
         }
         game_pirates_raid(g, pli);
         game_pirates_ai(g, pli);
     }
-    game_pirates_spawn(g, num_bases);
+    game_machines_turn(g);
+    if (g->rules_pirates) {
+        game_pirates_spawn(g, num_bases);
+    }
 }
 
 /* -------------------------------------------------------------------------- */

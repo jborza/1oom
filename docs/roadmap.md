@@ -100,7 +100,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | SHP-04 | Fleet commanders | idea | |
 | EVT-05 | Pirate enclaves | done (v1) | **High priority.** See feature file. |
 | EVT-03 | Ancient ruins | done via PLN-01 / GAL-04 | Ancient Ruins trait (tech on colonizing) and derelict/station anomalies. |
-| EVT-04, 06 | Rogue AI, precursors | idea | |
+| EVT-04 | Rogue AI civilizations | done (v1) | Machine hives that arrive in 2399 and spread; built on pirate bases. [features/EVT-04-rogue-machines.md](features/EVT-04-rogue-machines.md) |
+| EVT-06 | Precursors | idea | |
 | UI-11 | Achievements | done (v1) | Ten built-in achievements kept per user; Races → Status → A. [features/UI-11-achievements.md](features/UI-11-achievements.md) |
 | UI-13 | Challenge modes | done (v1) | Lone Wolf, Poor Start, Slow Science. [features/UI-13-challenge-modes.md](features/UI-13-challenge-modes.md) |
 | UI-12 | Scenarios | done (v1) | Six built-in setups under Custom Game → Scenario. [features/UI-12-scenarios.md](features/UI-12-scenarios.md) |

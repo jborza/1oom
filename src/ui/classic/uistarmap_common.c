@@ -182,7 +182,7 @@ static void ui_starmap_draw_traits(const planet_t *p, int y)
     }
     if (p->pirates > 0) {
         char buf[32];
-        lib_sprintf(buf, sizeof(buf), "PIRATE BASE %i", p->pirates);
+        lib_sprintf(buf, sizeof(buf), "%s %i", p->machine ? "MACHINE HIVE" : "PIRATE BASE", p->pirates);
         lbxfont_select_set_12_4(0, 5, 0, 0);
         lbxfont_print_str_center(269, y, buf, UI_SCREEN_W, ui_scale);
     }

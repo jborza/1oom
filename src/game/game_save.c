@@ -128,7 +128,7 @@ static int game_save_encode_planet(uint8_t *buf, int pos, const planet_t *p, int
     SG_1OOM_EN_U8(p->focus);    /* was padding */
     SG_1OOM_EN_U8(p->anomaly);
     SG_1OOM_EN_U8(p->project);  /* PLN-03, was padding */
-    SG_1OOM_EN_DUMMY(1);
+    SG_1OOM_EN_U8(p->machine);  /* EVT-04, was padding */
     SG_1OOM_EN_U8(p->pop_oper_fact);
     SG_1OOM_EN_U16(p->bc_to_refit);
     SG_1OOM_EN_U16(p->rebels);
@@ -197,7 +197,7 @@ static int game_save_decode_planet(const uint8_t *buf, int pos, planet_t *p, int
     if (p->project >= PLANET_PROJECT_NUM) {
         p->project = PLANET_PROJECT_NONE;
     }
-    SG_1OOM_DE_DUMMY(1);
+    SG_1OOM_DE_U8(p->machine);
     SG_1OOM_DE_U8(p->pop_oper_fact);
     SG_1OOM_DE_U16(p->bc_to_refit);
     SG_1OOM_DE_U16(p->rebels);
@@ -607,7 +607,8 @@ static int game_save_encode_evn(uint8_t *buf, int pos, const gameevents_t *ev, i
     SG_1OOM_EN_U8(ev->diplo_msg_subtype);
     SG_1OOM_EN_U8(ev->challenge);   /* UI-13, was padding */
     SG_1OOM_EN_U8(ev->rules3);      /* third rules byte, was padding */
-    SG_1OOM_EN_DUMMY(14);
+    SG_1OOM_EN_U8(ev->machines);    /* EVT-04, was padding */
+    SG_1OOM_EN_DUMMY(13);
     SG_1OOM_EN_U8(ev->have_plague);
     SG_1OOM_EN_U8(ev->plague_player);
     SG_1OOM_EN_U8(ev->plague_planet_i);
@@ -660,7 +661,8 @@ static int game_save_decode_evn(const uint8_t *buf, int pos, gameevents_t *ev, i
         ev->challenge = GAME_CHALLENGE_NONE;
     }
     SG_1OOM_DE_U8(ev->rules3);
-    SG_1OOM_DE_DUMMY(14);
+    SG_1OOM_DE_U8(ev->machines);
+    SG_1OOM_DE_DUMMY(13);
     SG_1OOM_DE_U8(ev->have_plague);
     SG_1OOM_DE_U8(ev->plague_player);
     SG_1OOM_DE_U8(ev->plague_planet_i);
