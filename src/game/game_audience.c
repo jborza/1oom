@@ -634,6 +634,56 @@ static void audience_menu_treaty(struct audience_s *au)
             if ((si == 1) || (si == 2)) {
                 si = game_audience_sweeten(au, si);
             }
+            if ((si != 3) && g->rules_peace_terms) {
+                /* DIP-04: offer up to 4 of our colonies nearest to them (not the homeworld) */
+                uint8_t tbl[4];
+                int dist[4], num = 0;
+                for (int i = 0; i < g->galaxy_stars; ++i) {
+                    const planet_t *p = &(g->planet[i]);
+                    int d = 10000;
+                    if ((p->owner != ph) || (i == g->evn.home[ph])) {
+                        continue;
+                    }
+                    for (int j = 0; j < g->galaxy_stars; ++j) {
+                        if ((g->planet[j].owner == pa) && (g->gaux->star_dist[i][j] < d)) {
+                            d = g->gaux->star_dist[i][j];
+                        }
+                    }
+                    for (int k = 0; k <= num; ++k) {
+                        if ((k == num) || (d < dist[k])) {
+                            for (int m = MIN(num, 3); m > k; --m) {
+                                tbl[m] = tbl[m - 1];
+                                dist[m] = dist[m - 1];
+                            }
+                            if (k < 4) {
+                                tbl[k] = i;
+                                dist[k] = d;
+                            }
+                            break;
+                        }
+                    }
+                    if (num < 4) {
+                        ++num;
+                    }
+                }
+                if (num > 0) {
+                    struct strbuild_s strtbl_build = strbuild_init(au->strtbl_buf, AUDIENCE_STRTBL_BUFSIZE);
+                    int16_t sel;
+                    for (int i = 0; i < num; ++i) {
+                        strbuild_catf(&strtbl_build, "%s Cede %s", game_str_au_bull, g->planet[tbl[i]].name);
+                        au->strtbl[i] = strbuild_finish(&strtbl_build);
+                    }
+                    au->strtbl[num] = game_str_au_opts_agree[1];  /* "Forget It" */
+                    au->strtbl[num + 1] = NULL;
+                    au->buf = "Would a planet buy peace?";
+                    au->condtbl = NULL;
+                    sel = ui_audience_ask4(au);
+                    if ((sel >= 0) && (sel < num)) {
+                        game_diplo_cede_planet(g, tbl[sel], ph, pa);
+                        si = 3;
+                    }
+                }
+            }
             if (si == 3) {
                 game_diplo_stop_war(g, ph, pa);
             }

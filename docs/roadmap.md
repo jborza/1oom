@@ -84,9 +84,12 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | DIP-03 | Non-aggression pacts | exists | Vanilla treaty. |
 | DIP-07 | Joint wars | exists | Vanilla audience "Declaration of War on Another Race"; allies join wars. |
 | DIP-08 | Tech embargoes | done (v1) | Audience → Propose Treaty → Tech Embargo. [features/DIP-08-tech-embargoes.md](features/DIP-08-tech-embargoes.md) |
-| DIP-02, 04, 06 | Negotiations, peace terms, espionage incidents | idea | |
+| DIP-02 | Better treaty negotiations | exists | Vanilla sweeteners (BC or tech when the AI hesitates); DIP-04 adds planets for peace, DIP-08 adds embargoes. |
+| DIP-04 | Peace terms | done (v1) | Cede a planet for peace; tech transfer and ceasefire are vanilla. [features/DIP-04-peace-terms.md](features/DIP-04-peace-terms.md) |
+| DIP-06 | Espionage-driven incidents | exists / DIP-05 | Vanilla: caught or framed spies hurt relations; DIP-05 makes them lasting. |
 | ESP-03, ESP-04 | Counterintelligence focus, spy networks | done (v1) | Watch one rival; networks build over time. ESP-05 targeting exists in vanilla. [features/ESP-spy-networks.md](features/ESP-spy-networks.md) |
-| ESP-01, 02, 06..08 | Other espionage features | idea | |
+| ESP-01 | Intelligence reports | exists | Vanilla empire report; plus UI-10 history, CBT-03 battles and DIP-05 memory panel. |
+| ESP-02, 06..08 | Spy missions, disinformation, recon ships, covert ops | idea | |
 | AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |
 | AI-07 | Difficulty without bonuses | done | The fair AI builds its own colony ships. |
 | AI-02, AI-04 | AI personalities, specialized profiles | done (v1) | Vanilla traits set attack margin, treaty breaking, war declarations, spare-industry use. [features/AI-02-personalities.md](features/AI-02-personalities.md) |

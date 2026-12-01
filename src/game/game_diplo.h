@@ -8,6 +8,8 @@ struct game_s;
 
 extern const int16_t game_diplo_tbl_reldiff[6];
 
+/* DIP-04: hand a planet over as a peace term */
+extern void game_diplo_cede_planet(struct game_s *g, uint8_t pli, player_id_t from, player_id_t to);
 /* DIP-08: an embargo blocks tech trades between a and b */
 extern bool game_diplo_embargo_keeps(const struct game_s *g, player_id_t holder, player_id_t requester, player_id_t target);
 extern bool game_diplo_embargo_blocks(const struct game_s *g, player_id_t a, player_id_t b);

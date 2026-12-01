@@ -159,6 +159,7 @@ typedef enum {
     MAIN_MENU_PAGE_OPTIONS_RULES_OTHER,
     MAIN_MENU_PAGE_OPTIONS_RULES_EXPANSION,
     MAIN_MENU_PAGE_OPTIONS_RULES_EXPANSION2,
+    MAIN_MENU_PAGE_OPTIONS_RULES_EXPANSION3,
     MAIN_MENU_PAGE_PRESET,
     MAIN_MENU_PAGE_NUM,
 } main_menu_page_id_t;
@@ -665,7 +666,15 @@ static void main_menu_make_options_rules_expansion2_page(struct main_menu_data_s
     menu_make_bool(menu_allocate_item(), "Planetary Projects", &game_num_projects, MOO_KEY_j);
     menu_make_bool(menu_allocate_item(), "Tech Embargoes", &game_num_embargo, MOO_KEY_t);
     menu_make_bool(menu_allocate_item(), "Racial Events", &game_num_racial_events, MOO_KEY_r);
+    menu_make_page(menu_allocate_item(), "More", MAIN_MENU_PAGE_OPTIONS_RULES_EXPANSION3, MOO_KEY_m);
+    menu_make_back(menu_allocate_item());
+}
+
+static void main_menu_make_options_rules_expansion3_page(struct main_menu_data_s *d)
+{
+    d->set_item_dimensions = mm_options_set_item_dimensions;
     menu_make_enum(menu_allocate_item(), "Challenge", mm_get_challenge_value, &game_num_challenge, 0, GAME_CHALLENGE_NUM - 1, MOO_KEY_c);
+    menu_make_bool(menu_allocate_item(), "Peace Terms", &game_num_peace_terms, MOO_KEY_p);
     menu_make_back(menu_allocate_item());
 }
 
@@ -837,6 +846,9 @@ static struct main_menu_page_s mm_pages[MAIN_MENU_PAGE_NUM] = {
     },
     {
         main_menu_make_options_rules_expansion2_page,
+    },
+    {
+        main_menu_make_options_rules_expansion3_page,
     },
     {
         main_menu_make_preset_page,

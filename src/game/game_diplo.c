@@ -21,6 +21,23 @@ const int16_t game_diplo_tbl_reldiff[6] = { -50, -30, -20, 0, 10, 20 };
 
 /* -------------------------------------------------------------------------- */
 
+void game_diplo_cede_planet(struct game_s *g, uint8_t pli, player_id_t from, player_id_t to)
+{
+    planet_t *p = &(g->planet[pli]);
+    p->owner = to;
+    p->prev_owner = from;
+    p->rebels = 0;
+    p->unrest = PLANET_UNREST_NORMAL;
+    p->unrest_reported = false;
+    p->reloc = pli;
+    p->trans_num = 0;
+    p->buildship = 0;
+    p->governor = PLANET_GOVERNOR_OFF;
+    p->focus = PLANET_FOCUS_BALANCED;
+    g->seen[from][pli].owner = to;  /* the former owner knows at once */
+    game_diplo_memory_add(g, to, from, 20, 0);
+}
+
 /* DIP-08: the holder keeps the embargo while it likes the requester at least as much as the target */
 bool game_diplo_embargo_keeps(const struct game_s *g, player_id_t holder, player_id_t requester, player_id_t target)
 {

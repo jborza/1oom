@@ -24,6 +24,7 @@ bool game_num_supply = false;
 bool game_num_projects = false;
 bool game_num_embargo = false;
 bool game_num_racial_events = false;
+bool game_num_peace_terms = false;
 uint32_t game_num_challenge = 0;
 int game_num_ai_improved_mask = -1;
 bool game_num_real_ai_battles = false;
