@@ -69,14 +69,14 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 
 | ID | Feature | Status | Notes |
 |---|---|---|---|
-| SHP-03 | More active ship designs | idea | `NUM_SHIPDESIGNS` is used across fleets, saves, AI, UI. |
+| SHP-03 | More active ship designs | deferred | `NUM_SHIPDESIGNS` (6) sizes arrays stored in every save (orbits, fleets, ship counts). 10 needs a save-format version bump with a converter, plus every 6-slot screen. |
 | GAL-02 | Larger galaxies | done | Gigantic: 192 stars. |
 | GAL-05 | Hidden star systems | done (v1) | 1 in 10 dark stars, revealed by exploring, scanner coverage or range-7 scanners. [features/GAL-05-hidden-stars.md](features/GAL-05-hidden-stars.md) |
 | TEC-01 | More technologies | idea | |
 | TEC-05, TEC-07 | Tech combinations, repeatable research | done (v1) | Five synergies. Repeatable research is vanilla (future techs to level 100); advanced levels only add past that. [features/TEC-advanced-research.md](features/TEC-advanced-research.md) |
 | TEC-02 | Exclusive research | done (v1) | First two techs of each tier exclude each other. [features/TEC-02-exclusive-research.md](features/TEC-02-exclusive-research.md) |
 | TEC-03, 06 | Rare and lost techs | done via EVT-07 | Precursor vaults give lost knowledge (RP) and a rare tech that is not on the empire's own research list. |
-| TEC-01, 04 | More technologies, prototypes | idea | Need new tech table entries (original data files). |
+| TEC-01, 04 | More technologies, prototypes | deferred | Tech names, groups and effects come from the original data files (`gaux` tech tables); new techs need a data extension first. |
 
 ## Phase 4 — New systems
 
