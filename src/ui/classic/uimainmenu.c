@@ -416,6 +416,71 @@ static bool mm_load_preset(void)
     return true;
 }
 
+/* UI-12: built-in scenarios fill in the custom game options (and switch some expansion rules on) */
+#define MM_SCENARIO_NUM 6
+static uint32_t mm_scenario_sel = MM_SCENARIO_NUM;   /* none chosen yet */
+
+static const char *mm_get_scenario_value(uint32_t i)
+{
+    static const char *names[MM_SCENARIO_NUM] = { "Crowded Galaxy", "Lonely Giants", "Armada", "Spiral War", "Twin Empires", "Pirate Frontier" };
+    return (i < MM_SCENARIO_NUM) ? names[i] : "None";
+}
+
+static const char *mm_get_scenario_str(void)
+{
+    return mm_get_scenario_value(mm_scenario_sel);
+}
+
+static bool mm_apply_scenario(void)
+{
+    struct game_new_options_s *o = &game_opt_custom;
+    mm_scenario_sel = (mm_scenario_sel + 1) % (MM_SCENARIO_NUM + 1);   /* each click: next scenario, applied at once */
+    if (mm_scenario_sel == MM_SCENARIO_NUM) {
+        return true;    /* "None": leave the options as they are */
+    }
+    o->galaxy_shape = GALAXY_SHAPE_CLASSIC;
+    o->homeworlds.num_fighters = 2;
+    o->homeworlds.armed_colony_ships = false;
+    switch (mm_scenario_sel) {
+        case 0: /* Crowded Galaxy */
+            o->players = 6;
+            o->galaxy_size = GALAXY_SIZE_SMALL;
+            break;
+        case 1: /* Lonely Giants */
+            o->players = 2;
+            o->galaxy_size = GALAXY_SIZE_HUGE;
+            o->homeworlds.special = PLANET_SPECIAL_RICH;
+            break;
+        case 2: /* Armada */
+            o->players = 4;
+            o->galaxy_size = GALAXY_SIZE_MEDIUM;
+            o->homeworlds.num_fighters = 6;
+            o->homeworlds.armed_colony_ships = true;
+            break;
+        case 3: /* Spiral War */
+            o->players = 6;
+            o->galaxy_size = GALAXY_SIZE_LARGE;
+            o->galaxy_shape = GALAXY_SHAPE_SPIRAL;
+            o->galaxy_shape_arms = 2;
+            break;
+        case 4: /* Twin Empires */
+            o->players = 2;
+            o->galaxy_size = GALAXY_SIZE_LARGE;
+            o->galaxy_shape = GALAXY_SHAPE_TWIN;
+            break;
+        case 5: /* Pirate Frontier */
+            o->players = 4;
+            o->galaxy_size = GALAXY_SIZE_MEDIUM;
+            game_num_pirates = true;
+            game_num_anomalies = true;
+            game_num_planet_traits = true;
+            break;
+        default:
+            break;
+    }
+    return true;
+}
+
 static void main_menu_make_game_custom_page(struct main_menu_data_s *d)
 {
     d->set_item_dimensions = mm_custom_set_item_dimensions;
@@ -426,6 +491,7 @@ static void main_menu_make_game_custom_page(struct main_menu_data_s *d)
     menu_make_enum(menu_allocate_item(), "Preset", mm_get_preset_value, &mm_preset_sel, 0, MM_PRESET_NUM - 1, MOO_KEY_p);
     menu_make_func(menu_allocate_item(), "Save Preset", mm_save_preset, MOO_KEY_v);
     menu_make_func(menu_allocate_item(), "Load Preset", mm_load_preset, MOO_KEY_o);
+    menu_make_str_func(menu_allocate_item(), "Scenario", mm_get_scenario_str, mm_apply_scenario, MOO_KEY_s);
     menu_make_back(menu_allocate_item());
     menu_make_action(menu_allocate_item(), "Next", MAIN_MENU_ACT_CUSTOM_GAME, MOO_KEY_n);
 }
