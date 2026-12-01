@@ -167,3 +167,39 @@ int ui_cmd_spynet(struct game_s *g, int api, struct input_token_s *param, int nu
     }
     return 0;
 }
+
+/* CBT-03 */
+static const char *ui_battle_party_name(const struct game_s *g, int party)
+{
+    static const char *monsters[] = { "Space Crystal", "Space Amoeba", "Guardian" };
+    if (party < PLAYER_NUM) {
+        return game_str_tbl_race[g->eto[party].race];
+    }
+    party -= PLAYER_NUM;
+    return (party < 3) ? monsters[party] : "?";
+}
+
+int ui_cmd_battles(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    const struct game_battlelog_s *bl = &(g->battlelog);
+    int shown = 0;
+    puts("Empire      Battles  Won  Ships lost  Ships destroyed");
+    for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+        if ((pi != api) && BOOLVEC_IS0(g->eto[api].contact, pi)) {
+            continue;
+        }
+        printf("%-10s %8u %4u %11u %16u\n", game_str_tbl_race[g->eto[pi].race], bl->fought[pi], bl->won[pi], bl->ships_lost[pi], bl->ships_killed[pi]);
+    }
+    for (int i = 0; (i < bl->num) && (shown < 15); ++i) {
+        const struct game_battle_rec_s *r = &(bl->rec[i]);
+        if ((r->att != api) && (r->def != api) && (!BOOLVEC_IS1(g->planet[r->planet].explored, api))) {
+            continue;   /* battles you would not have heard of */
+        }
+        printf("%i %-12s %s (%u->%u) vs %s (%u->%u, bases %u->%u): %s won\n", r->year + YEAR_BASE, g->planet[r->planet].name,
+               ui_battle_party_name(g, r->att), r->att_before, r->att_after,
+               ui_battle_party_name(g, r->def), r->def_before, r->def_after, r->bases_before, r->bases_after,
+               ui_battle_party_name(g, r->winner));
+        ++shown;
+    }
+    return 0;
+}

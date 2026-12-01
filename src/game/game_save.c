@@ -30,6 +30,7 @@
 #define GAME_SAVE_HIST  0x31545348/*HST1*/
 #define GAME_SAVE_DIPMEM    0x31504944/*DIP1*/
 #define GAME_SAVE_SPYNET    0x31505345/*ESP1*/
+#define GAME_SAVE_BATTLES   0x314c5442/*BTL1*/
 #define GAME_SAVE_OFFS_VERSION  8
 #define GAME_SAVE_OFFS_NAME 16
 
@@ -788,6 +789,30 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
         SG_1OOM_EN_U32(GAME_SAVE_SPYNET);
         SG_1OOM_EN_TBL_TBL_U8(g->spynet, g->players, g->players);
     }
+    {
+        /* CBT-03 battle log */
+        const struct game_battlelog_s *bl = &(g->battlelog);
+        SG_1OOM_EN_U32(GAME_SAVE_BATTLES);
+        SG_1OOM_EN_TBL_U32(bl->fought, g->players);
+        SG_1OOM_EN_TBL_U32(bl->won, g->players);
+        SG_1OOM_EN_TBL_U32(bl->ships_lost, g->players);
+        SG_1OOM_EN_TBL_U32(bl->ships_killed, g->players);
+        SG_1OOM_EN_U16(bl->num);
+        for (int i = 0; i < bl->num; ++i) {
+            const struct game_battle_rec_s *r = &(bl->rec[i]);
+            SG_1OOM_EN_U16(r->year);
+            SG_1OOM_EN_U8(r->planet);
+            SG_1OOM_EN_U8(r->att);
+            SG_1OOM_EN_U8(r->def);
+            SG_1OOM_EN_U8(r->winner);
+            SG_1OOM_EN_U16(r->att_before);
+            SG_1OOM_EN_U16(r->att_after);
+            SG_1OOM_EN_U16(r->def_before);
+            SG_1OOM_EN_U16(r->def_after);
+            SG_1OOM_EN_U16(r->bases_before);
+            SG_1OOM_EN_U16(r->bases_after);
+        }
+    }
     return pos;
 }
 
@@ -968,6 +993,35 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
     if (((buflen - pos) >= (4 + g->players * g->players)) && (GET_LE_32(&buf[pos]) == GAME_SAVE_SPYNET)) {
         pos += 4;
         SG_1OOM_DE_TBL_TBL_U8(g->spynet, g->players, g->players);
+    }
+    if (((buflen - pos) >= (6 + 16 * g->players)) && (GET_LE_32(&buf[pos]) == GAME_SAVE_BATTLES)) {
+        struct game_battlelog_s *bl = &(g->battlelog);
+        int num;
+        pos += 4;
+        SG_1OOM_DE_TBL_U32(bl->fought, g->players);
+        SG_1OOM_DE_TBL_U32(bl->won, g->players);
+        SG_1OOM_DE_TBL_U32(bl->ships_lost, g->players);
+        SG_1OOM_DE_TBL_U32(bl->ships_killed, g->players);
+        SG_1OOM_DE_U16(num);
+        if ((num > GAME_BATTLELOG_MAX) || ((pos + num * 18) > buflen)) {
+            log_warning("Save: ignoring invalid battle log\n");
+            num = 0;
+        }
+        for (int i = 0; i < num; ++i) {
+            struct game_battle_rec_s *r = &(bl->rec[i]);
+            SG_1OOM_DE_U16(r->year);
+            SG_1OOM_DE_U8(r->planet);
+            SG_1OOM_DE_U8(r->att);
+            SG_1OOM_DE_U8(r->def);
+            SG_1OOM_DE_U8(r->winner);
+            SG_1OOM_DE_U16(r->att_before);
+            SG_1OOM_DE_U16(r->att_after);
+            SG_1OOM_DE_U16(r->def_before);
+            SG_1OOM_DE_U16(r->def_after);
+            SG_1OOM_DE_U16(r->bases_before);
+            SG_1OOM_DE_U16(r->bases_after);
+        }
+        bl->num = num;
     }
     if (pos < buflen) {
         log_warning("Save: decode read len %i < got %i (left %i)\n", pos, buflen, buflen - pos);

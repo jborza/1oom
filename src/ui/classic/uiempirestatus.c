@@ -26,7 +26,66 @@ struct empirestatus_data_s {
     uint8_t *gfx;
     struct game_stats_s st;
     bool history;   /* UI-10: line graphs instead of bars */
+    bool battles;   /* CBT-03: combat statistics instead of bars */
+    player_id_t api;
 };
+
+/* CBT-03 */
+static const char *empirestatus_party_name(const struct game_s *g, int party)
+{
+    static const char *monsters[] = { "Crystal", "Amoeba", "Guardian" };
+    if (party < PLAYER_NUM) {
+        return game_str_tbl_race[g->eto[party].race];
+    }
+    party -= PLAYER_NUM;
+    return (party < 3) ? monsters[party] : "?";
+}
+
+static void empirestatus_draw_battles(const struct empirestatus_data_s *d)
+{
+    const struct game_s *g = d->g;
+    const struct game_stats_s *st = &(d->st);
+    const struct game_battlelog_s *bl = &(g->battlelog);
+    char buf[96];
+    int y = 40, shown = 0;
+    ui_draw_filled_rect(5, 24, 314, 194, 0x3a, ui_scale);
+    lbxfont_select(2, 6, 0, 0);
+    lbxfont_print_str_normal(14, 28, "Empire", UI_SCREEN_W, ui_scale);
+    lbxfont_print_str_right(120, 28, "Battles", UI_SCREEN_W, ui_scale);
+    lbxfont_print_str_right(160, 28, "Won", UI_SCREEN_W, ui_scale);
+    lbxfont_print_str_right(225, 28, "Ships lost", UI_SCREEN_W, ui_scale);
+    lbxfont_print_str_right(305, 28, "Ships destroyed", UI_SCREEN_W, ui_scale);
+    ui_draw_line1(12, 35, 308, 35, 0, ui_scale);
+    for (int i = 0; i < st->num; ++i, y += 7) {
+        player_id_t pi = st->p[i];
+        ui_draw_filled_rect(12, y + 1, 14, y + 3, tbl_banner_color2[g->eto[pi].banner], ui_scale);
+        lbxfont_print_str_normal(18, y, game_str_tbl_race[g->eto[pi].race], UI_SCREEN_W, ui_scale);
+        lbxfont_print_num_right(120, y, bl->fought[pi], UI_SCREEN_W, ui_scale);
+        lbxfont_print_num_right(160, y, bl->won[pi], UI_SCREEN_W, ui_scale);
+        lbxfont_print_num_right(225, y, bl->ships_lost[pi], UI_SCREEN_W, ui_scale);
+        lbxfont_print_num_right(305, y, bl->ships_killed[pi], UI_SCREEN_W, ui_scale);
+    }
+    y += 4;
+    ui_draw_line1(12, y, 308, y, 0, ui_scale);
+    y += 4;
+    lbxfont_print_str_normal(14, y, "Latest battles you know of (ships before -> after)", UI_SCREEN_W, ui_scale);
+    y += 9;
+    for (int i = 0; (i < bl->num) && (y < 186); ++i) {
+        const struct game_battle_rec_s *r = &(bl->rec[i]);
+        if ((r->att != d->api) && (r->def != d->api) && BOOLVEC_IS0(g->planet[r->planet].explored, d->api)) {
+            continue;
+        }
+        lib_sprintf(buf, sizeof(buf), "%i %s: %s %i->%i vs %s %i->%i, %s won", r->year + YEAR_BASE, g->planet[r->planet].name,
+                    empirestatus_party_name(g, r->att), r->att_before, r->att_after,
+                    empirestatus_party_name(g, r->def), r->def_before, r->def_after, empirestatus_party_name(g, r->winner));
+        lbxfont_print_str_normal(14, y, buf, UI_SCREEN_W, ui_scale);
+        y += 7;
+        ++shown;
+    }
+    if (shown == 0) {
+        lbxfont_print_str_normal(14, y, "None yet.", UI_SCREEN_W, ui_scale);
+    }
+}
 
 /* UI-10: value of stat s (0..5, 5 = total relative to the leader) for list entry i in history sample r */
 static int empirestatus_hist_v(const struct game_s *g, const struct game_stats_s *st, int r, int s, int i)
@@ -100,12 +159,17 @@ static void empirestatus_draw_cb(void *vptr)
     lbxfont_select_set_12_4(5, 5, 0, 0);
     lbxfont_print_str_normal(15, 11, game_str_year, UI_SCREEN_W, ui_scale);
     lbxfont_print_num_normal(42, 11, g->year + YEAR_BASE, UI_SCREEN_W, ui_scale);
+    if (d->battles) {
+        lbxfont_print_str_right(305, 11, "(B) Bars", UI_SCREEN_W, ui_scale);
+        empirestatus_draw_battles(d);
+        return;
+    }
     if (d->history && (g->hist.num > 0)) {
         char buf[32];
         lib_sprintf(buf, sizeof(buf), "%i-%i  (H) Bars", g->hist.year0 + YEAR_BASE, g->hist.year0 + (g->hist.num - 1) * g->hist.step + YEAR_BASE);
         lbxfont_print_str_right(305, 11, buf, UI_SCREEN_W, ui_scale);
     } else {
-        lbxfont_print_str_right(305, 11, d->history ? "No history yet  (H) Bars" : "(H) History", UI_SCREEN_W, ui_scale);
+        lbxfont_print_str_right(305, 11, d->history ? "No history yet  (H) Bars" : "(H)istory (B)attles", UI_SCREEN_W, ui_scale);
     }
 
     lbxfont_select(2, 6, 0, 0);
@@ -144,11 +208,13 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
 {
     struct empirestatus_data_s d;
     bool flag_done = false;
-    int16_t oi_hist_prev = UIOBJI_INVALID;
+    int16_t oi_hist_prev = UIOBJI_INVALID, oi_btl_prev = UIOBJI_INVALID;
 
     empirestatus_data_load(&d);
     d.g = g;
     d.history = false;
+    d.battles = false;
+    d.api = api;
 
     game_stats_all(g, api, &(d.st));
 
@@ -162,6 +228,10 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
         ui_delay_prepare();
         if ((oi != UIOBJI_NONE) && (oi == oi_hist_prev)) {
             d.history = !d.history;
+            d.battles = false;
+        } else if ((oi != UIOBJI_NONE) && (oi == oi_btl_prev)) {
+            d.battles = !d.battles;
+            d.history = false;
         } else if (oi != UIOBJI_NONE) {
             flag_done = true;
         }
@@ -171,6 +241,7 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
             oi_hist = uiobj_add_mousearea(220, 8, 310, 18, MOO_KEY_h);   /* before the catch-all area */
             uiobj_add_mousearea_all(MOO_KEY_SPACE);
             oi_hist_prev = oi_hist;
+            oi_btl_prev = uiobj_add_inputkey(MOO_KEY_b);
             ui_draw_finish();
             ui_delay_ticks_or_click(1);
         }

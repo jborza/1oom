@@ -267,6 +267,56 @@ void game_battle_prepare(struct battle_s *bt, int party_r, int party_l, uint8_t 
     }
 }
 
+/* CBT-03 */
+static int game_battle_ships_at(const struct game_s *g, int party, uint8_t pli)
+{
+    int n = 0;
+    if (party < PLAYER_NUM) {
+        const empiretechorbit_t *e = &(g->eto[party]);
+        for (int j = 0; j < e->shipdesigns_num; ++j) {
+            n += e->orbit[pli].ships[j];
+        }
+    }
+    return n;
+}
+
+static void game_battle_log(struct game_s *g, uint8_t pli, int att, int def, int winner, int att_b, int def_b, int bases_b)
+{
+    struct game_battlelog_s *bl = &(g->battlelog);
+    struct game_battle_rec_s *r;
+    int att_a = game_battle_ships_at(g, att, pli), def_a = game_battle_ships_at(g, def, pli);
+    for (int i = GAME_BATTLELOG_MAX - 1; i > 0; --i) {
+        bl->rec[i] = bl->rec[i - 1];
+    }
+    r = &(bl->rec[0]);
+    r->year = g->year;
+    r->planet = pli;
+    r->att = att;
+    r->def = def;
+    r->winner = winner;
+    r->att_before = MIN(att_b, 0xffff);
+    r->att_after = MIN(att_a, 0xffff);
+    r->def_before = MIN(def_b, 0xffff);
+    r->def_after = MIN(def_a, 0xffff);
+    r->bases_before = bases_b;
+    r->bases_after = g->planet[pli].missile_bases;
+    if (bl->num < GAME_BATTLELOG_MAX) {
+        ++bl->num;
+    }
+    if (att < PLAYER_NUM) {
+        ++bl->fought[att];
+        bl->won[att] += (winner == att) ? 1 : 0;
+        bl->ships_lost[att] += att_b - att_a;
+        bl->ships_killed[att] += def_b - def_a;
+    }
+    if (def < PLAYER_NUM) {
+        ++bl->fought[def];
+        bl->won[def] += (winner == def) ? 1 : 0;
+        bl->ships_lost[def] += def_b - def_a;
+        bl->ships_killed[def] += att_b - att_a;
+    }
+}
+
 void game_battle_handle_all(struct game_s *g)
 {
     struct battle_s bt[1];
@@ -356,12 +406,16 @@ void game_battle_handle_all(struct game_s *g)
                    afterwards on the same turn could be fixed */
                 BOOLVEC_SET0(tbl_have_force, party_att);
             } else {
+                int log_att = party_att, log_def = party_def;
+                int log_att_b = game_battle_ships_at(g, party_att, pli), log_def_b = game_battle_ships_at(g, party_def, pli);
+                int log_bases_b = p->missile_bases;
                 if (!IS_HUMAN(g, party_def) && !IS_HUMAN(g, party_att) && !game_num_real_ai_battles) {
                     game_battle_prepare(bt, party_att, party_def, pli);
                     if (game_ai->battle_ai_ai_resolve(bt)) {
                         /* HACK _att won, swap variables */
                         int t = party_def; party_def = party_att; party_att = t;
                     }
+                    game_battle_log(g, pli, log_att, log_def, party_def, log_att_b, log_def_b, log_bases_b);
                     /* _def won */
                     BOOLVEC_SET0(tbl_have_force, party_att);
                     game_battle_post(g, party_att, party_def, pli);
@@ -388,6 +442,7 @@ void game_battle_handle_all(struct game_s *g)
                             /* HACK _r won, swap variables */
                             int t = party_r; party_r = party_l; party_l = t;
                         }
+                        game_battle_log(g, pli, log_att, log_def, party_l, log_att_b, log_def_b, log_bases_b);
                         /* _l won */
                         BOOLVEC_SET0(tbl_have_force, party_r);
                         game_battle_post(g, party_r, party_l, pli);

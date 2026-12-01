@@ -309,6 +309,21 @@ struct game_dipmem_s {
     struct game_dipmem_event_s ev[PLAYER_NUM][PLAYER_NUM][GAME_DIPMEM_EVENTS]; /* newest first */
 };
 
+/* CBT-03 combat statistics */
+#define GAME_BATTLELOG_MAX  64
+struct game_battle_rec_s {
+    uint16_t year;
+    uint8_t planet;
+    uint8_t att, def, winner;   /* party: player or PLAYER_NUM + monster */
+    uint16_t att_before, att_after, def_before, def_after; /* ships */
+    uint16_t bases_before, bases_after;
+};
+struct game_battlelog_s {
+    uint16_t num;   /* records in use, newest first */
+    struct game_battle_rec_s rec[GAME_BATTLELOG_MAX];
+    uint32_t fought[PLAYER_NUM], won[PLAYER_NUM], ships_lost[PLAYER_NUM], ships_killed[PLAYER_NUM];
+};
+
 struct game_aux_s;
 
 /* UI-10: per-turn empire statistics (the 0..100 values of the status screen) */
@@ -375,6 +390,7 @@ struct game_s {
     shipdesign_t current_design[PLAYER_NUM];
     struct game_aux_s *gaux;
     uint8_t spynet[PLAYER_NUM][PLAYER_NUM]; /* ESP-04 [spy][target] network level 0..100, saved after the end mark */
+    struct game_battlelog_s battlelog;  /* CBT-03, saved after the end mark */
     struct game_dipmem_s dipmem;    /* DIP-05, saved after the end mark */
     struct game_history_s hist; /* UI-10, saved after the end mark */
 };

@@ -41,7 +41,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | UI-10 | Game statistics | done | Races → Status → H: line graphs over the whole game; history saved after the end mark. |
 | UI-06 | Turn history | idea | |
 | UI-07 | Undo planned orders | exists? | 1oom saves an Undo slot before each turn (`undo`, load slot 8); finer-grained undo would be new. |
-| CBT-03 | Combat statistics | idea | |
+| CBT-03 | Combat statistics | done | Battle log and per-empire totals; Races → Status → B. [features/CBT-03-combat-statistics.md](features/CBT-03-combat-statistics.md) |
 | ECO-02 | Production presets | done | |
 
 ## Phase 2 — New content within original limits
