@@ -33,14 +33,14 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | UI-08 | Auto-save history | done | |
 | UI-09 | Custom game presets | done | |
 | CBT-02 | Battle speed controls | done | |
-| UI-02 | Planet management dashboard | exists? | 1oom has a Planets screen (`ui/classic/uiplanets.c`); check what is missing before building. |
-| UI-03 | Fleet management dashboard | exists? | 1oom has a Fleets screen (`ui/classic/uifleet.c`); check what is missing. |
+| UI-02 | Planet management dashboard | exists | Vanilla Planets screen (`uiplanets.c`); with ECO-01 governors, PLN-02 focus and PLN-03 projects shown on the starmap. |
+| UI-03 | Fleet management dashboard | exists | Vanilla Fleets screen (`uifleet.c`); SHP-02 refit added via Alt+U. |
 | UI-04 | Research comparison | done | Costs of all choices shown. |
-| UI-05 | Colony notifications | exists? | 1oom has message filters (UI Options → Addons → Message Filter, `msg_filter_*`). |
+| UI-05 | Colony notifications | exists | Vanilla message filters (UI Options → Add-ons → Message Filter). |
 | UI-01 | Improved galaxy map | idea | |
 | UI-10 | Game statistics | done | Races → Status → H: line graphs over the whole game; history saved after the end mark. |
 | UI-06 | Turn history | idea | |
-| UI-07 | Undo planned orders | exists? | 1oom saves an Undo slot before each turn (`undo`, load slot 8); finer-grained undo would be new. |
+| UI-07 | Undo planned orders | exists | Vanilla Undo slot saved before each turn (`undo` option, load slot 8). Finer-grained undo not planned. |
 | CBT-03 | Combat statistics | done | Battle log and per-empire totals; Races → Status → B. [features/CBT-03-combat-statistics.md](features/CBT-03-combat-statistics.md) |
 | ECO-02 | Production presets | done | |
 
@@ -80,7 +80,9 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ID | Feature | Status | Notes |
 |---|---|---|---|
 | DIP-05 | Diplomatic personalities | done (v1) | Lasting memory weighted by personality; Races → Report → M. [features/DIP-05-diplomatic-memory.md](features/DIP-05-diplomatic-memory.md) |
-| DIP-* (others) | Diplomacy features (incl. DIP-07 joint wars, DIP-08 tech embargoes) | idea | |
+| DIP-01 | Diplomatic history | done via DIP-05 | The memory panel lists each empire's remembered acts. |
+| DIP-03 | Non-aggression pacts | exists | Vanilla treaty. |
+| DIP-02, 04, 06, 07, 08 | Negotiations, peace terms, espionage incidents, joint wars, tech embargoes | idea | |
 | ESP-03, ESP-04 | Counterintelligence focus, spy networks | done (v1) | Watch one rival; networks build over time. ESP-05 targeting exists in vanilla. [features/ESP-spy-networks.md](features/ESP-spy-networks.md) |
 | ESP-01, 02, 06..08 | Other espionage features | idea | |
 | AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |
@@ -92,7 +94,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ECO-04 | Supply lines | done (v1) | −1 attack/defense outside half fuel range of a colony; planet box shows NO SUPPLY. [features/ECO-04-supply-lines.md](features/ECO-04-supply-lines.md) |
 | SHP-04 | Fleet commanders | idea | |
 | EVT-05 | Pirate enclaves | done (v1) | **High priority.** See feature file. |
-| EVT-03, 04, 06 | Ancient ruins, rogue AI, precursors | idea | |
+| EVT-03 | Ancient ruins | done via PLN-01 / GAL-04 | Ancient Ruins trait (tech on colonizing) and derelict/station anomalies. |
+| EVT-04, 06 | Rogue AI, precursors | idea | |
 | UI-11..13 | Achievements, scenarios, challenge modes | idea | |
 | RAC-01 | Racial techs and ships | idea | |
 | RAC-02 | Racial events | idea | |
