@@ -31,6 +31,7 @@ bool game_num_vaults = false;
 bool game_num_leviathans = false;
 bool game_num_commanders = false;
 bool game_num_advanced = false;
+bool game_num_exclusive = false;
 uint32_t game_num_challenge = 0;
 int game_num_ai_improved_mask = -1;
 bool game_num_real_ai_battles = false;

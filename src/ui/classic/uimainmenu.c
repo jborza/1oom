@@ -681,6 +681,7 @@ static void main_menu_make_options_rules_expansion3_page(struct main_menu_data_s
     menu_make_bool(menu_allocate_item(), "Space Leviathans", &game_num_leviathans, MOO_KEY_l);
     menu_make_bool(menu_allocate_item(), "Fleet Commanders", &game_num_commanders, MOO_KEY_k);
     menu_make_bool(menu_allocate_item(), "Advanced Research", &game_num_advanced, MOO_KEY_a);
+    menu_make_bool(menu_allocate_item(), "Exclusive Research", &game_num_exclusive, MOO_KEY_x);
     menu_make_back(menu_allocate_item());
 }
 

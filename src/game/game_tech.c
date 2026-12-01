@@ -189,6 +189,16 @@ static uint8_t game_tech_get_next_techs(const struct game_s *g, player_id_t play
                         break;
                     }
                 }
+                if ((!have) && (l < 2) && (g->evn.rules3 & GAME_RULES3_EXCLUSIVE)) {
+                    /* TEC-02: the first two techs of a tier exclude each other */
+                    uint8_t partner = rl[tier][l ^ 1];
+                    for (int i = 0; (i < len) && partner; ++i) {
+                        if (rc[i] == partner) {
+                            have = true;    /* locked out, though it can still be traded or stolen */
+                            break;
+                        }
+                    }
+                }
                 if ((!have) && (num < TECH_NEXT_MAX)) {
                     tbl[num++] = t;
                 }

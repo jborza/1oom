@@ -347,6 +347,7 @@ struct game_turnlog_s {
 #define GAME_RULES3_LEVIATHANS   8  /* EVT-02 */
 #define GAME_RULES3_COMMANDERS   16 /* SHP-04 */
 #define GAME_RULES3_ADVANCED     32 /* TEC-05/07 */
+#define GAME_RULES3_EXCLUSIVE    64 /* TEC-02 */
 #define GAME_ADVANCED_LEVEL_MAX  10
 
 /* UI-13 challenge modes */
