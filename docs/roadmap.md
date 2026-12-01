@@ -98,7 +98,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | EVT-05 | Pirate enclaves | done (v1) | **High priority.** See feature file. |
 | EVT-03 | Ancient ruins | done via PLN-01 / GAL-04 | Ancient Ruins trait (tech on colonizing) and derelict/station anomalies. |
 | EVT-04, 06 | Rogue AI, precursors | idea | |
-| UI-11..13 | Achievements, scenarios, challenge modes | idea | |
+| UI-11 | Achievements | done (v1) | Ten built-in achievements kept per user; Races → Status → A. [features/UI-11-achievements.md](features/UI-11-achievements.md) |
+| UI-12, 13 | Scenarios, challenge modes | idea | |
 | RAC-01 | Racial techs and ships | idea | |
 | RAC-02 | Racial events | done (v1) | One event per race. [features/RAC-02-racial-events.md](features/RAC-02-racial-events.md) |
 

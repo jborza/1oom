@@ -14,6 +14,7 @@ extern int ui_cmd_battles(struct game_s *g, int api, struct input_token_s *param
 extern int ui_cmd_planet_project(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var);
 extern int ui_cmd_state(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var);
 extern int ui_cmd_turnlog(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var);
+extern int ui_cmd_achievements(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var);
 extern int ui_cmd_empirestats(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var);
 
 #endif

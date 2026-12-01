@@ -969,6 +969,7 @@ int main_do(void)
             }
             if (game_end.type != GAME_END_QUIT) {
                 game_end = game_turn_process(&game);
+                game_achievements_check(&game, game_end.type);  /* UI-11 */
                 if ((game_opt_sim_turns > 0) && (--game_opt_sim_turns == 0)) {
                     game_log_sim_stats(&game);
                     if ((game_end.type == GAME_END_NONE) || (game_end.type == GAME_END_FINAL_WAR)) {

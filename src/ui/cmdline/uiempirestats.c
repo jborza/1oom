@@ -355,3 +355,17 @@ int ui_cmd_turnlog(struct game_s *g, int api, struct input_token_s *param, int n
     }
     return 0;
 }
+
+/* UI-11 */
+int ui_cmd_achievements(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    for (int i = 0; i < GAME_ACHIEVEMENT_NUM; ++i) {
+        int y = game_achievement_year(i);
+        printf("[%c] %-22s %s", y ? 'x' : ' ', game_achievement_name(i), game_achievement_desc(i));
+        if (y) {
+            printf(" (%i)", y);
+        }
+        putchar('\n');
+    }
+    return 0;
+}

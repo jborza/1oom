@@ -16,7 +16,7 @@
 - **For humans only:** entries for AI players are not kept, so AIs cannot crowd the log.
 - **Formatting:** multi-line news is joined onto one line.
 - **No rule:** recording is always on, because it changes nothing in the game.
-- **Classic UI:** Races → Status → **L** (header hint "(H)ist (B)attle (L)og"). Long entries wrap.
+- **Classic UI:** Races → Status → **L** (header hint "(H)(B)(L)(A)"). Long entries wrap.
 - **Cmdline UI:** `log`.
 - **Save:** an `LOG1` block after the other trailer blocks. Older saves start with an empty log.
 

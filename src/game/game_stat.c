@@ -10,7 +10,12 @@
 #include "game_misc.h"
 #include "game_num.h"
 #include "game_str.h"
+#include "lib.h"
+#include "log.h"
+#include "os.h"
 #include "types.h"
+#include "ui.h"
+#include "util.h"
 
 /* -------------------------------------------------------------------------- */
 
@@ -223,6 +228,8 @@ void game_turnlog_add(struct game_s *g, uint8_t mask, const char *fmt, ...)
     }
 }
 
+static bool turnlog_conquest[PLAYER_NUM];   /* UI-11: took a planet from another empire this turn */
+
 static struct {
     player_id_t owner[PLANETS_MAX];
     treaty_t treaty[PLAYER_NUM][PLAYER_NUM];
@@ -260,6 +267,7 @@ void game_turnlog_end_turn(struct game_s *g)
         } else if (n == PLAYER_NONE) {
             game_turnlog_add(g, mask, "The %s colony on %s is lost.", game_str_tbl_race[g->eto[o].race], p->name);
         } else {
+            turnlog_conquest[n] = true;
             game_turnlog_add(g, mask, "%s take %s from the %s.", game_str_tbl_races[g->eto[n].race], p->name, game_str_tbl_races[g->eto[o].race]);
         }
     }
@@ -268,6 +276,127 @@ void game_turnlog_end_turn(struct game_s *g)
             treaty_t t = g->eto[a].treaty[b];
             if (t != turnlog_old.treaty[a][b]) {
                 game_turnlog_add(g, (1 << a) | (1 << b), "%s and %s: %s.", game_str_tbl_races[g->eto[a].race], game_str_tbl_races[g->eto[b].race], game_str_tbl_ra_treaty[t]);
+            }
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* UI-11 achievements */
+
+static const struct {
+    const char *key, *name, *desc;
+} tbl_ach[GAME_ACHIEVEMENT_NUM] = {
+    { "colony", "First Colony", "Own 2 planets" },
+    { "expand", "Expansionist", "Own 10 planets" },
+    { "power", "Galactic Power", "Own a quarter of all stars" },
+    { "science", "Scholar", "Tech levels summing to 150" },
+    { "conquer", "Conqueror", "Take a planet from another empire" },
+    { "admiral", "Admiral", "Win 10 space battles" },
+    { "allies", "Statesman", "Be allied with two empires at once" },
+    { "survivor", "Survivor", "Reach the year 2400" },
+    { "orion", "Orion", "Hold Orion" },
+    { "victory", "Emperor of the Galaxy", "Win the game" }
+};
+static int ach_year[GAME_ACHIEVEMENT_NUM];
+static bool ach_loaded = false;
+
+static void game_achievements_fname(char *buf, int buflen)
+{
+    util_concat_buf(buf, buflen, os_get_path_user(), FSDEV_DIR_SEP_STR, "1oom_achievements.txt", NULL);
+}
+
+static void game_achievements_load(void)
+{
+    char fname[1024], key[32];
+    int year;
+    FILE *fd;
+    if (ach_loaded) {
+        return;
+    }
+    ach_loaded = true;
+    game_achievements_fname(fname, sizeof(fname));
+    fd = fopen(fname, "r");
+    if (!fd) {
+        return;
+    }
+    while (fscanf(fd, "%31s %d", key, &year) == 2) {
+        for (int i = 0; i < GAME_ACHIEVEMENT_NUM; ++i) {
+            if (strcmp(key, tbl_ach[i].key) == 0) {
+                ach_year[i] = year;
+            }
+        }
+    }
+    fclose(fd);
+}
+
+const char *game_achievement_name(int i)
+{
+    return tbl_ach[i].name;
+}
+
+const char *game_achievement_desc(int i)
+{
+    return tbl_ach[i].desc;
+}
+
+int game_achievement_year(int i)
+{
+    game_achievements_load();
+    return ach_year[i];
+}
+
+static void game_achievement_unlock(struct game_s *g, player_id_t pi, int i)
+{
+    char fname[1024], buf[128];
+    FILE *fd;
+    ach_year[i] = g->year + YEAR_BASE;
+    game_achievements_fname(fname, sizeof(fname));
+    fd = fopen(fname, "a");
+    if (fd) {
+        fprintf(fd, "%s %i\n", tbl_ach[i].key, ach_year[i]);
+        fclose(fd);
+    } else {
+        log_warning("Achievements: could not write '%s'\n", fname);
+    }
+    lib_sprintf(buf, sizeof(buf), "Achievement unlocked: %s. %s.", tbl_ach[i].name, tbl_ach[i].desc);
+    log_message("Achievement: %s\n", tbl_ach[i].key);
+    game_turnlog_add(g, 1 << pi, "%s", buf);
+    ui_turn_msg(g, pi, buf);
+}
+
+/* after each turn: check every human player */
+void game_achievements_check(struct game_s *g, int end_type)
+{
+    game_achievements_load();
+    for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+        const empiretechorbit_t *e = &(g->eto[pi]);
+        int planets = 0, allies = 0;
+        bool have[GAME_ACHIEVEMENT_NUM];
+        if (!IS_HUMAN(g, pi)) {
+            turnlog_conquest[pi] = false;
+            continue;
+        }
+        for (int i = 0; i < g->galaxy_stars; ++i) {
+            planets += (g->planet[i].owner == pi) ? 1 : 0;
+        }
+        for (player_id_t j = PLAYER_0; j < g->players; ++j) {
+            allies += ((j != pi) && (e->treaty[j] == TREATY_ALLIANCE)) ? 1 : 0;
+        }
+        have[0] = planets >= 2;
+        have[1] = planets >= 10;
+        have[2] = (planets * 4) >= g->galaxy_stars;
+        have[3] = game_stat_tech(g, pi) >= 150;
+        have[4] = turnlog_conquest[pi];
+        have[5] = g->battlelog.won[pi] >= 10;
+        have[6] = allies >= 2;
+        have[7] = (g->year + YEAR_BASE) >= 2400;
+        have[8] = (g->evn.planet_orion_i < g->galaxy_stars) && (g->planet[g->evn.planet_orion_i].owner == pi);
+        have[9] = ((end_type == GAME_END_WON_GOOD) || (end_type == GAME_END_WON_TYRANT)) && (g->winner == pi);
+        turnlog_conquest[pi] = false;
+        for (int i = 0; i < GAME_ACHIEVEMENT_NUM; ++i) {
+            if (have[i] && (ach_year[i] == 0)) {
+                game_achievement_unlock(g, pi, i);
             }
         }
     }

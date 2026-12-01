@@ -28,6 +28,7 @@ struct empirestatus_data_s {
     bool history;   /* UI-10: line graphs instead of bars */
     bool battles;   /* CBT-03: combat statistics instead of bars */
     bool log;       /* UI-06: turn log instead of bars */
+    bool ach;       /* UI-11: achievements instead of bars */
     player_id_t api;
 };
 
@@ -40,6 +41,25 @@ static const char *empirestatus_party_name(const struct game_s *g, int party)
     }
     party -= PLAYER_NUM;
     return (party < 3) ? monsters[party] : "?";
+}
+
+static void empirestatus_draw_achievements(const struct empirestatus_data_s *d)
+{
+    char buf[96];
+    ui_draw_filled_rect(5, 24, 314, 194, 0x3a, ui_scale);
+    lbxfont_select(2, 6, 0, 0);
+    lbxfont_print_str_normal(12, 28, "Achievements (kept across all your games)", UI_SCREEN_W, ui_scale);
+    for (int i = 0; i < GAME_ACHIEVEMENT_NUM; ++i) {
+        int y = game_achievement_year(i), ty = 42 + i * 14;
+        lbxfont_select(2, y ? 0xd : 6, 0, 0);
+        lbxfont_print_str_normal(12, ty, game_achievement_name(i), UI_SCREEN_W, ui_scale);
+        if (y) {
+            lib_sprintf(buf, sizeof(buf), "%s - %i", game_achievement_desc(i), y);
+        } else {
+            lib_sprintf(buf, sizeof(buf), "%s", game_achievement_desc(i));
+        }
+        lbxfont_print_str_normal(110, ty, buf, UI_SCREEN_W, ui_scale);
+    }
 }
 
 static void empirestatus_draw_log(const struct empirestatus_data_s *d)
@@ -187,6 +207,11 @@ static void empirestatus_draw_cb(void *vptr)
     lbxfont_select_set_12_4(5, 5, 0, 0);
     lbxfont_print_str_normal(15, 11, game_str_year, UI_SCREEN_W, ui_scale);
     lbxfont_print_num_normal(42, 11, g->year + YEAR_BASE, UI_SCREEN_W, ui_scale);
+    if (d->ach) {
+        lbxfont_print_str_right(305, 11, "(A) Bars", UI_SCREEN_W, ui_scale);
+        empirestatus_draw_achievements(d);
+        return;
+    }
     if (d->log) {
         lbxfont_print_str_right(305, 11, "(L) Bars", UI_SCREEN_W, ui_scale);
         empirestatus_draw_log(d);
@@ -202,7 +227,7 @@ static void empirestatus_draw_cb(void *vptr)
         lib_sprintf(buf, sizeof(buf), "%i-%i  (H) Bars", g->hist.year0 + YEAR_BASE, g->hist.year0 + (g->hist.num - 1) * g->hist.step + YEAR_BASE);
         lbxfont_print_str_right(305, 11, buf, UI_SCREEN_W, ui_scale);
     } else {
-        lbxfont_print_str_right(305, 11, d->history ? "No history yet  (H) Bars" : "(H)ist (B)attle (L)og", UI_SCREEN_W, ui_scale);
+        lbxfont_print_str_right(305, 11, d->history ? "No history yet  (H) Bars" : "(H)(B)(L)(A)", UI_SCREEN_W, ui_scale);
     }
 
     lbxfont_select(2, 6, 0, 0);
@@ -241,13 +266,14 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
 {
     struct empirestatus_data_s d;
     bool flag_done = false;
-    int16_t oi_hist_prev = UIOBJI_INVALID, oi_btl_prev = UIOBJI_INVALID, oi_log_prev = UIOBJI_INVALID;
+    int16_t oi_hist_prev = UIOBJI_INVALID, oi_btl_prev = UIOBJI_INVALID, oi_log_prev = UIOBJI_INVALID, oi_ach_prev = UIOBJI_INVALID;
 
     empirestatus_data_load(&d);
     d.g = g;
     d.history = false;
     d.battles = false;
     d.log = false;
+    d.ach = false;
     d.api = api;
 
     game_stats_all(g, api, &(d.st));
@@ -264,14 +290,22 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
             d.history = !d.history;
             d.battles = false;
             d.log = false;
+            d.ach = false;
         } else if ((oi != UIOBJI_NONE) && (oi == oi_btl_prev)) {
             d.battles = !d.battles;
             d.history = false;
             d.log = false;
+            d.ach = false;
         } else if ((oi != UIOBJI_NONE) && (oi == oi_log_prev)) {
             d.log = !d.log;
             d.history = false;
             d.battles = false;
+            d.ach = false;
+        } else if ((oi != UIOBJI_NONE) && (oi == oi_ach_prev)) {
+            d.ach = !d.ach;
+            d.history = false;
+            d.battles = false;
+            d.log = false;
         } else if (oi != UIOBJI_NONE) {
             flag_done = true;
         }
@@ -283,6 +317,7 @@ void ui_empirestatus(struct game_s *g, player_id_t api)
             oi_hist_prev = oi_hist;
             oi_btl_prev = uiobj_add_inputkey(MOO_KEY_b);
             oi_log_prev = uiobj_add_inputkey(MOO_KEY_l);
+            oi_ach_prev = uiobj_add_inputkey(MOO_KEY_a);
             ui_draw_finish();
             ui_delay_ticks_or_click(1);
         }
