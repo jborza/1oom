@@ -685,6 +685,31 @@ static void game_ai_classic_turn_p1_planet_w(struct game_s *g, struct ai_turn_p1
     }
 }
 
+/* AI-02: how much of a target's defense an AI wants to match before attacking, in percent.
+   Indexed by trait1: xenophobic, ruthless, aggressive, erratic, honorable, pacifistic. */
+static uint64_t game_ai_personality_weight(const struct game_s *g, player_id_t pi, uint64_t weight)
+{
+    static const uint8_t tbl_margin[TRAIT1_NUM] = { 110, 90, 75, 100, 120, 150 };
+    if (!g->rules_ai_personality) {
+        return weight;
+    }
+    return (weight * tbl_margin[g->eto[pi].trait1]) / 100;
+}
+
+/* AI-02: honorable AIs never break a treaty to attack, ruthless ones always do */
+static bool game_ai_personality_break_treaty(const struct game_s *g, player_id_t pi, bool vanilla)
+{
+    if (g->rules_ai_personality) {
+        if (g->eto[pi].trait1 == TRAIT1_HONORABLE) {
+            return false;
+        }
+        if (g->eto[pi].trait1 == TRAIT1_RUTHLESS) {
+            return true;
+        }
+    }
+    return vanilla;
+}
+
 static void game_ai_classic_turn_p1_send_attack(struct game_s *g, struct ai_turn_p1_s *ait, player_id_t pi)
 {
     empiretechorbit_t *e = &(g->eto[pi]);
@@ -723,12 +748,13 @@ static void game_ai_classic_turn_p1_send_attack(struct game_s *g, struct ai_turn
                 if (g->ai_id == GAME_AI_CLASSIC) {
                     weight &= 0xffffffff;   /* WASBUG MOO1 uses 32 bit var */
                 }
+                weight = game_ai_personality_weight(g, pi, weight);
                 if (ait->tbl_force_own[pfrom] > weight) {
                     pto2 = pto;
                     if (pt->owner == PLAYER_NONE) {
                         game_turn_fleet_send(g, ait, pi, pfrom, pto2);
                     } else if (e2->treaty[pi] == TREATY_ALLIANCE) {
-                        if ((rnd_1_n(4, &g->seed) == 1) || ((rnd_1_n(2, &g->seed) == 1) && (e->trait2 == TRAIT2_EXPANSIONIST))) {
+                        if (game_ai_personality_break_treaty(g, pi, (rnd_1_n(4, &g->seed) == 1) || ((rnd_1_n(2, &g->seed) == 1) && (e->trait2 == TRAIT2_EXPANSIONIST)))) {
                             game_diplo_act(g, -10000, pt->owner, pi, 32, pto2, pto2); /* BUG? 2 * pto2?? */
                             game_diplo_break_treaty(g, pi, pt->owner);
                             if (e->relation1[pt->owner] > 30) {
@@ -737,7 +763,7 @@ static void game_ai_classic_turn_p1_send_attack(struct game_s *g, struct ai_turn
                             }
                         }
                     } else if (e2->treaty[pi] == TREATY_NONAGGRESSION) {
-                        if ((rnd_1_n(2, &g->seed) == 1) || (e->trait2 == TRAIT2_EXPANSIONIST)) {
+                        if (game_ai_personality_break_treaty(g, pi, (rnd_1_n(2, &g->seed) == 1) || (e->trait2 == TRAIT2_EXPANSIONIST))) {
                             game_diplo_act(g, -10000, pt->owner, pi, 32, pto2, pto2); /* BUG? 2 * pto2?? */
                             game_diplo_break_treaty(g, pi, pt->owner);
                             if (e->relation1[pt->owner] > 30) { /* BUG? should be 20? */
@@ -779,7 +805,7 @@ static void game_ai_classic_turn_p1_send_attack(struct game_s *g, struct ai_turn
                                 }
                             }
                         }
-                        if (((ait->tbl_force_own[pfrom] * 3) / 2) > weight) {
+                        if (((ait->tbl_force_own[pfrom] * 3) / 2) > game_ai_personality_weight(g, pi, weight)) {
                             game_turn_fleet_send(g, ait, pi, pfrom, pto);
                             ait->tbl_planet_en_w[j] = -1000;
                             break;
@@ -820,6 +846,7 @@ static void game_ai_improved_send_attack(struct game_s *g, struct ai_turn_p1_s *
                 sum += ait->tbl_force_own[i];
             }
         }
+        weight = game_ai_personality_weight(g, pi, weight);
         if ((sum > 0) && ((sum * 4) > (weight * 5))) {
             for (int i = 0; i < g->galaxy_stars; ++i) {
                 if ((ait->tbl_force_own[i] > 0) && (util_math_dist_fast(pt->x, pt->y, g->planet[i].x, g->planet[i].y) < range)) {
@@ -2229,8 +2256,16 @@ static void game_ai_classic_turn_p3(struct game_s *g)
                 if (p->factories >= (p->pop * e->colonist_oper_factories)) {
                     uint8_t si;
                     si = sl[PLANET_SLIDER_IND];
-                    sl[PLANET_SLIDER_DEF] += si / 2;
-                    sl[PLANET_SLIDER_TECH] += (si / 2) + (si % 2);
+                    if (g->rules_ai_personality && (e->trait2 == TRAIT2_MILITARIST)) {
+                        sl[PLANET_SLIDER_SHIP] += si / 2;   /* AI-02: spare industry goes where the objective points */
+                        sl[PLANET_SLIDER_DEF] += si / 4;
+                        sl[PLANET_SLIDER_TECH] += si - (si / 2) - (si / 4);
+                    } else if (g->rules_ai_personality && (e->trait2 == TRAIT2_TECHNOLOGIST)) {
+                        sl[PLANET_SLIDER_TECH] += si;
+                    } else {
+                        sl[PLANET_SLIDER_DEF] += si / 2;
+                        sl[PLANET_SLIDER_TECH] += (si / 2) + (si % 2);
+                    }
                     sl[PLANET_SLIDER_IND] = 0;
                 }
                 if (1
@@ -3787,7 +3822,8 @@ static void game_ai_classic_diplo_wage_war(struct game_s *g, player_id_t p1, pla
         } else {
             if (1
               && (!rnd_0_nm1(20, &g->seed))
-              && ((e2->trait2 == TRAIT2_MILITARIST) || (e2->trait2 == TRAIT2_EXPANSIONIST))
+              && ((e2->trait2 == TRAIT2_MILITARIST) || (e2->trait2 == TRAIT2_EXPANSIONIST)
+                  || (g->rules_ai_personality && ((e2->trait1 == TRAIT1_AGGRESSIVE) || (e2->trait1 == TRAIT1_RUTHLESS))))
               && (e2->trait1 != TRAIT1_HONORABLE)
               && (IS_AI(g, p1) || (g->evn.ceasefire[p1][p2] < 1))
             ) {
@@ -3806,7 +3842,7 @@ static void game_ai_classic_diplo_wage_war(struct game_s *g, player_id_t p1, pla
                 int v;
                 v = game_ai_classic_diplo_wage_war_prod_w(g, p1, p2);
                 v = e1->relation1[p2] - v + game_diplo_tbl_reldiff[e2->trait1] + e1->trust[p2];
-                if (v < -150) {
+                if (v < ((g->rules_ai_personality && (e2->trait1 == TRAIT1_PACIFISTIC)) ? -250 : -150)) {   /* AI-02: pacifists need more */
                     game_ai_classic_diplo_wage_war_do(g, p1, p2);
                 }
             }

@@ -83,7 +83,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | ESP-* | Espionage features | idea | |
 | AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |
 | AI-07 | Difficulty without bonuses | done | The fair AI builds its own colony ships. |
-| AI-02..04, 09 | AI personalities, adaptive AI, external interface | idea | |
+| AI-02, AI-04 | AI personalities, specialized profiles | done (v1) | Vanilla traits set attack margin, treaty breaking, war declarations, spare-industry use. [features/AI-02-personalities.md](features/AI-02-personalities.md) |
+| AI-03, 09 | Adaptive AI, external interface | idea | |
 | ECO-03 | Empire-wide policies | idea | |
 | ECO-04 | Supply lines | idea | |
 | SHP-04 | Fleet commanders | idea | |
