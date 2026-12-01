@@ -98,6 +98,18 @@ static void empirereport_draw_cb(void *vptr)
     lbxfont_select(0, 6, 0, 0);
     lbxfont_print_str_center(40, 74, game_str_tbl_trait1[e->trait1], UI_SCREEN_W, ui_scale);
     lbxfont_print_str_center(40, 81, game_str_tbl_trait2[e->trait2], UI_SCREEN_W, ui_scale);
+    if (game_racial_ship_trait(g, e->race)) {
+        /* RAC-01: the trait name, up to the colon */
+        char tbuf[32];
+        const char *t = game_racial_ship_trait(g, e->race);
+        int n = 0;
+        while (t[n] && (t[n] != ':') && (n < 31)) {
+            tbuf[n] = t[n];
+            ++n;
+        }
+        tbuf[n] = '\0';
+        lbxfont_print_str_center(40, 88, tbuf, UI_SCREEN_W, ui_scale);
+    }
     lbxfont_print_str_center(40, 101, game_str_re_reportis, UI_SCREEN_W, ui_scale);
     {
         int reportage = g->year - g->eto[d->api].spyreportyear[d->pi] - 1;

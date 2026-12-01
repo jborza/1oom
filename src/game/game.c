@@ -710,6 +710,7 @@ const struct cfg_items_s game_cfg_items[] = {
     CFG_ITEM_BOOL("rules_embargo", &game_num_embargo),
     CFG_ITEM_BOOL("rules_racial_events", &game_num_racial_events),
     CFG_ITEM_BOOL("rules_peace_terms", &game_num_peace_terms),
+    CFG_ITEM_BOOL("rules_racial_ships", &game_num_racial_ships),
     CFG_ITEM_INT("rules_challenge", &game_num_challenge, NULL),
     CFG_ITEM_BOOL("rules_ai_first_tech_cost_fix", &game_num_ai_first_tech_cost_fix),
     CFG_ITEM_BOOL("rules_doom_stack_fix", &game_num_doom_stack_fix),

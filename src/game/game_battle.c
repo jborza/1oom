@@ -195,6 +195,20 @@ static void game_battle_prepare_add_ships(struct battle_s *bt, battle_side_i_t s
                 sp->defense += 3;
                 sp->misdefense += 3;
             }
+            if (g->evn.rules3 & GAME_RULES3_RACIAL_SHIPS) {
+                /* RAC-01 */
+                switch (bt->s[side].race) {
+                    case RACE_HUMAN: sp->misdefense += 1; break;
+                    case RACE_SILICOID: sp->hp += sp->hp / 4; break;
+                    case RACE_SAKKRA: SETMAX(sp->repair, 15); break;
+                    case RACE_PSILON: sp->complevel += 2; break;
+                    case RACE_KLACKON: sp->defense += 1; break;
+                    case RACE_BULRATHI: sp->hp += sp->hp / 5; break;
+                    case RACE_MEKLAR: sp->complevel += 1; sp->defense += 1; break;
+                    case RACE_DARLOK: sp->misdefense += 2; break;
+                    default: break;
+                }
+            }
             if (out_of_supply) {
                 sp->complevel -= 1; /* each point is 10 % to hit */
                 sp->defense = MAX(sp->defense - 1, 0);

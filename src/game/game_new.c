@@ -1582,6 +1582,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
         lbxfile_item_release(LBXFILE_NAMES, namedata);
     }
     g->evn.challenge = (game_num_challenge < GAME_CHALLENGE_NUM) ? game_num_challenge : GAME_CHALLENGE_NONE;
+    g->evn.rules3 = game_num_racial_ships ? GAME_RULES3_RACIAL_SHIPS : 0;
     if (g->evn.challenge == GAME_CHALLENGE_POOR_START) {
         for (int i = 0; i < g->galaxy_stars; ++i) {
             planet_t *p = &(g->planet[i]);

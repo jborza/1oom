@@ -104,7 +104,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | UI-11 | Achievements | done (v1) | Ten built-in achievements kept per user; Races → Status → A. [features/UI-11-achievements.md](features/UI-11-achievements.md) |
 | UI-13 | Challenge modes | done (v1) | Lone Wolf, Poor Start, Slow Science. [features/UI-13-challenge-modes.md](features/UI-13-challenge-modes.md) |
 | UI-12 | Scenarios | done (v1) | Six built-in setups under Custom Game → Scenario. [features/UI-12-scenarios.md](features/UI-12-scenarios.md) |
-| RAC-01 | Racial techs and ships | idea | |
+| RAC-01 | Racial techs and ships | done (v1, ship traits) | One combat trait per race without a vanilla bonus. [features/RAC-01-racial-ships.md](features/RAC-01-racial-ships.md) |
 | RAC-02 | Racial events | done (v1) | One event per race. [features/RAC-02-racial-events.md](features/RAC-02-racial-events.md) |
 
 ## Scope changes

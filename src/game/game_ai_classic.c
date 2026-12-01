@@ -2515,6 +2515,9 @@ static void game_ai_classic_battle_ai_ai_get_weights(const struct game_s *g, pla
         if ((e->race == RACE_MRRSHAN) || (e->race == RACE_ALKARI)) {
             tbl[i] += ((g->ai_id == GAME_AI_CLASSIC) ? 15 : 20);
         }
+        if ((g->evn.rules3 & GAME_RULES3_RACIAL_SHIPS) && game_racial_ship_trait(g, e->race)) {
+            tbl[i] += 12;   /* RAC-01: about what the vanilla race bonuses are worth */
+        }
         tbl[i] *= game_num_tbl_hull_w[sd->hull];
     }
 }

@@ -785,6 +785,26 @@ bool game_project_build(struct game_s *g, uint8_t pli, int proj)
     return true;
 }
 
+const char *game_racial_ship_trait(const struct game_s *g, race_t race)
+{
+    static const char *tbl[RACE_NUM] = {
+        "Diplomatic hulls: +1 missile defense",     /* Human */
+        NULL,                                       /* Mrrshan: vanilla +4 attack */
+        "Crystal armor: +25% hit points",           /* Silicoid */
+        "Regenerating hulls: 15% repair per turn",  /* Sakkra */
+        "Advanced computers: +2 attack",            /* Psilon */
+        NULL,                                       /* Alkari: vanilla +3 defense */
+        "Swarm crews: +1 beam defense",             /* Klackon */
+        "Heavy hulls: +20% hit points",             /* Bulrathi */
+        "Cybernetic crews: +1 attack, +1 defense",  /* Meklar */
+        "Stealth plating: +2 missile defense"       /* Darlok */
+    };
+    if (!(g->evn.rules3 & GAME_RULES3_RACIAL_SHIPS) || (race >= RACE_NUM)) {
+        return NULL;
+    }
+    return tbl[race];
+}
+
 int game_supply_range(const struct game_s *g, player_id_t pi)
 {
     int r = (g->eto[pi].fuel_range + 1) / 2;

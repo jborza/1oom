@@ -675,6 +675,7 @@ static void main_menu_make_options_rules_expansion3_page(struct main_menu_data_s
     d->set_item_dimensions = mm_options_set_item_dimensions;
     menu_make_enum(menu_allocate_item(), "Challenge", mm_get_challenge_value, &game_num_challenge, 0, GAME_CHALLENGE_NUM - 1, MOO_KEY_c);
     menu_make_bool(menu_allocate_item(), "Peace Terms", &game_num_peace_terms, MOO_KEY_p);
+    menu_make_bool(menu_allocate_item(), "Racial Ships", &game_num_racial_ships, MOO_KEY_r);
     menu_make_back(menu_allocate_item());
 }
 

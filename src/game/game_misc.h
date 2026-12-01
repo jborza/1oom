@@ -32,6 +32,8 @@ extern int game_planet_focus_bonus(const struct game_s *g, const planet_t *p, pl
 /* ECO-04: true when the star is within supply range of one of the party's colonies (always true with the rule off or for monsters) */
 extern bool game_planet_in_supply(const struct game_s *g, uint8_t pli, int party);
 extern int game_supply_range(const struct game_s *g, player_id_t pi);
+/* RAC-01 racial ship traits; NULL when the race has none (vanilla Mrrshan/Alkari bonuses stay as they are) */
+extern const char *game_racial_ship_trait(const struct game_s *g, race_t race);
 /* PLN-03 planetary projects */
 extern const char *game_project_name(int proj);
 extern const char *game_project_effects(int proj);
