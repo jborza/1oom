@@ -208,7 +208,7 @@ typedef struct planet_s {
     uint8_t focus;      /* PLN-02: planet_focus_t */
     uint8_t anomaly;    /* GAL-04: planet_anomaly_t, cleared once claimed */
     uint8_t project;    /* PLN-03: planet_project_t */
-    uint8_t machine;    /* EVT-04: the pirate base here is a machine hive */
+    uint8_t machine;    /* EVT-04/07: the pirate base here is a machine hive (1) or a precursor vault (2) */
     /* remaining variables used only during game_turn_process */
     uint16_t inbound[PLAYER_NUM];
     uint16_t total_inbound[PLAYER_NUM];

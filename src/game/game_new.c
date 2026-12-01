@@ -1582,7 +1582,32 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
         lbxfile_item_release(LBXFILE_NAMES, namedata);
     }
     g->evn.challenge = (game_num_challenge < GAME_CHALLENGE_NUM) ? game_num_challenge : GAME_CHALLENGE_NONE;
-    g->evn.rules3 = (game_num_racial_ships ? GAME_RULES3_RACIAL_SHIPS : 0) | (game_num_machines ? GAME_RULES3_MACHINES : 0);
+    g->evn.rules3 = (game_num_racial_ships ? GAME_RULES3_RACIAL_SHIPS : 0) | (game_num_machines ? GAME_RULES3_MACHINES : 0) | (game_num_vaults ? GAME_RULES3_VAULTS : 0);
+    if (g->evn.rules3 & GAME_RULES3_VAULTS) {
+        /* EVT-06/07: guarded precursor vaults, own random stream so vanilla rolls are untouched */
+        uint32_t seed = (g->galaxy_seed * 2654435761u) ^ 0x5641554c;
+        int want = (g->galaxy_size >= GALAXY_SIZE_LARGE) ? 3 : ((g->galaxy_size == GALAXY_SIZE_SMALL) ? 1 : 2);
+        for (int w = 0; w < 8; ++w) {
+            rnd_0_nm1(2, &seed);
+        }
+        for (int tries = 0; (tries < 200) && (want > 0); ++tries) {
+            int i = rnd_0_nm1(g->galaxy_stars, &seed);
+            planet_t *p = &(g->planet[i]);
+            bool ok = (p->owner == PLAYER_NONE) && (p->pirates == 0) && (i != g->evn.planet_orion_i) && (p->type != PLANET_TYPE_NOT_HABITABLE);
+            for (player_id_t pi = PLAYER_0; ok && (pi < g->players); ++pi) {
+                const planet_t *h = &(g->planet[g->evn.home[pi]]);
+                ok = (util_math_dist_steps(p->x, p->y, h->x, h->y) >= 5);   /* star_dist is not ready yet */
+            }
+            for (int j = 0; ok && (j < g->galaxy_stars); ++j) {
+                ok = !((g->planet[j].machine == 2) && (util_math_dist_steps(p->x, p->y, g->planet[j].x, g->planet[j].y) < 4));
+            }
+            if (ok) {
+                p->pirates = 220;
+                p->machine = 2;
+                --want;
+            }
+        }
+    }
     if (g->evn.challenge == GAME_CHALLENGE_POOR_START) {
         for (int i = 0; i < g->galaxy_stars; ++i) {
             planet_t *p = &(g->planet[i]);

@@ -54,7 +54,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | GAL-04 | Exploration anomalies | done | Derelict, probe, station; yes/no choice. |
 | EVT-01 | Additional random events | done (v1) | Six text-only events; vanilla events untouched. |
 | EVT-02 | Space monsters | idea | |
-| EVT-07 | Multiple Orion-like mysteries | idea | |
+| EVT-07 | Multiple Orion-like mysteries | done (v1) | Guarded precursor vaults with lost-tech rewards. [features/EVT-07-precursor-vaults.md](features/EVT-07-precursor-vaults.md) |
 | SHP-02 | Ship retrofitting | done | **High priority.** |
 | SHP-01 | Additional weapons | deferred | The AI picks weapons by table index (index order = power); appending breaks that and inserting renumbers saved designs. Needs an order remap first. |
 | ECO-01 | Colony governor | done | |
@@ -101,7 +101,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | EVT-05 | Pirate enclaves | done (v1) | **High priority.** See feature file. |
 | EVT-03 | Ancient ruins | done via PLN-01 / GAL-04 | Ancient Ruins trait (tech on colonizing) and derelict/station anomalies. |
 | EVT-04 | Rogue AI civilizations | done (v1) | Machine hives that arrive in 2399 and spread; built on pirate bases. [features/EVT-04-rogue-machines.md](features/EVT-04-rogue-machines.md) |
-| EVT-06 | Precursors | idea | |
+| EVT-06 | Precursors | done via EVT-07 | Precursor vaults hold lost precursor knowledge. |
 | UI-11 | Achievements | done (v1) | Ten built-in achievements kept per user; Races → Status → A. [features/UI-11-achievements.md](features/UI-11-achievements.md) |
 | UI-13 | Challenge modes | done (v1) | Lone Wolf, Poor Start, Slow Science. [features/UI-13-challenge-modes.md](features/UI-13-challenge-modes.md) |
 | UI-12 | Scenarios | done (v1) | Six built-in setups under Custom Game → Scenario. [features/UI-12-scenarios.md](features/UI-12-scenarios.md) |

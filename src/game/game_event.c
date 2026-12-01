@@ -1260,7 +1260,25 @@ static void game_pirates_fight(struct game_s *g, uint8_t pli)
             g->eto[i].reserve_bc += loot;
             p->pirates = 0;
             game_tech_get_artifact_loot(g, pli, i);  /* one tech roll like Artifacts; humans only, as in vanilla */
-            if (p->machine) {
+            if (p->machine == 2) {
+                /* EVT-06/07: lost precursor knowledge in the two weakest fields; the world is rich */
+                empiretechorbit_t *e = &(g->eto[i]);
+                tech_field_t f1 = TECH_FIELD_COMPUTER, f2 = TECH_FIELD_CONSTRUCTION;
+                for (tech_field_t f = 0; f < TECH_FIELD_NUM; ++f) {
+                    if (e->tech.percent[f] < e->tech.percent[f1]) {
+                        f2 = f1;
+                        f1 = f;
+                    } else if ((f != f1) && (e->tech.percent[f] < e->tech.percent[f2])) {
+                        f2 = f;
+                    }
+                }
+                e->tech.investment[f1] += 1500 + g->year * 10;
+                e->tech.investment[f2] += 1500 + g->year * 10;
+                p->special = PLANET_SPECIAL_ULTRA_RICH;
+                p->machine = 0;
+                lib_sprintf(buf, sizeof(buf), "We cleared the precursor vault at %s: its archives add %i RP to %s and %s, and the world is ultra rich.", p->name, 1500 + g->year * 10, game_str_tbl_te_field[f1], game_str_tbl_te_field[f2]);
+                game_turnlog_add(g, 1 << i, "%s", buf);
+            } else if (p->machine) {
                 /* EVT-04: the hive's cores are worth studying */
                 tech_field_t f = rnd_0_nm1(TECH_FIELD_NUM, &g->seed);
                 g->eto[i].tech.investment[f] += strength * 5;
@@ -1274,7 +1292,7 @@ static void game_pirates_fight(struct game_s *g, uint8_t pli)
             game_pirates_lose_ships(g, i, pli, 100);
             p->pirates -= power / 2;
             SETMAX(p->pirates, 1);
-            lib_sprintf(buf, sizeof(buf), "Our fleet was destroyed attacking the %s at %s.", p->machine ? "machine hive" : "pirate base", p->name);
+            lib_sprintf(buf, sizeof(buf), "Our fleet was destroyed attacking the %s at %s.", (p->machine == 2) ? "precursor vault guardian" : (p->machine ? "machine hive" : "pirate base"), p->name);
             game_pirates_msg(g, i, buf);
         }
     }
@@ -1444,7 +1462,7 @@ static void game_machines_turn(struct game_s *g)
 void game_event_pirates_turn(struct game_s *g)
 {
     int num_bases = 0;
-    if (!g->rules_pirates && !(g->evn.rules3 & GAME_RULES3_MACHINES)) {
+    if (!g->rules_pirates && !(g->evn.rules3 & (GAME_RULES3_MACHINES | GAME_RULES3_VAULTS))) {
         return;
     }
     for (int pli = 0; pli < g->galaxy_stars; ++pli) {
@@ -1457,6 +1475,9 @@ void game_event_pirates_turn(struct game_s *g)
             continue;
         }
         num_bases += p->machine ? 0 : 1;
+        if (p->machine == 2) {
+            continue;   /* EVT-06/07: vault guardians neither grow nor raid */
+        }
         if (p->pirates < PIRATE_STRENGTH_MAX) {
             p->pirates += (p->machine && (p->pirates < (PIRATE_STRENGTH_MAX - 1))) ? 2 : 1;  /* hives grow faster */
         }

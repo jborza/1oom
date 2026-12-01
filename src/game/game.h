@@ -343,6 +343,7 @@ struct game_turnlog_s {
 
 #define GAME_RULES3_RACIAL_SHIPS 1  /* RAC-01 */
 #define GAME_RULES3_MACHINES     2  /* EVT-04 */
+#define GAME_RULES3_VAULTS       4  /* EVT-06/07 */
 
 /* UI-13 challenge modes */
 typedef enum {
