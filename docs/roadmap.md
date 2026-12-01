@@ -89,7 +89,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | DIP-06 | Espionage-driven incidents | exists / DIP-05 | Vanilla: caught or framed spies hurt relations; DIP-05 makes them lasting. |
 | ESP-03, ESP-04 | Counterintelligence focus, spy networks | done (v1) | Watch one rival; networks build over time. ESP-05 targeting exists in vanilla. [features/ESP-spy-networks.md](features/ESP-spy-networks.md) |
 | ESP-01 | Intelligence reports | exists | Vanilla empire report; plus UI-10 history, CBT-03 battles and DIP-05 memory panel. |
-| ESP-02, 06..08 | Spy missions, disinformation, recon ships, covert ops | idea | |
+| ESP-02, 06, 07, 08 | Spy missions, disinformation, recon ships, covert ops | exists | Vanilla: sabotage (factories, bases, incite revolt), framing other empires, scouts and scanners. Policy-level control added by ESP-03/04. |
 | AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |
 | AI-07 | Difficulty without bonuses | done | The fair AI builds its own colony ships. |
 | AI-02, AI-04 | AI personalities, specialized profiles | done (v1) | Vanilla traits set attack margin, treaty breaking, war declarations, spare-industry use. [features/AI-02-personalities.md](features/AI-02-personalities.md) |
