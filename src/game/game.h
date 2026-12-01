@@ -270,6 +270,7 @@ typedef struct gameevents_s {
     uint8_t best_wastereduce[PLAYER_NUM];
     uint8_t best_roboctrl[PLAYER_NUM];
     uint8_t best_terraform[PLAYER_NUM];
+    uint8_t challenge;  /* UI-13 game_challenge_t, fixed at new game, saved in former padding */
 } gameevents_t;
 
 typedef struct seen_s {
@@ -337,6 +338,15 @@ struct game_turnlog_s {
     uint16_t num;
     struct game_turnlog_entry_s e[GAME_TURNLOG_MAX];
 };
+
+/* UI-13 challenge modes */
+typedef enum {
+    GAME_CHALLENGE_NONE = 0,
+    GAME_CHALLENGE_LONE_WOLF,   /* no pacts, alliances or trade with humans */
+    GAME_CHALLENGE_POOR_START,  /* human homeworlds start with half their factories */
+    GAME_CHALLENGE_SLOW_SCIENCE,/* human research costs +25 % */
+    GAME_CHALLENGE_NUM
+} game_challenge_t;
 
 struct game_aux_s;
 

@@ -4531,7 +4531,9 @@ static int game_ai_classic_aud_treaty_nap(struct audience_s *au)
     player_id_t ph = au->ph, pa = au->pa;
     empiretechorbit_t *eh = &(g->eto[ph]);
     int si;
-    if (eh->relation1[pa] > 10) {
+    if (g->evn.challenge == GAME_CHALLENGE_LONE_WOLF) {
+        si = 0;     /* UI-13 */
+    } else if (eh->relation1[pa] > 10) {
         si = game_ai_classic_aud_check_mood(au, 50, 0);
     } else {
         si = 0;
@@ -4545,7 +4547,9 @@ static int game_ai_classic_aud_treaty_alliance(struct audience_s *au)
     player_id_t ph = au->ph, pa = au->pa;
     empiretechorbit_t *eh = &(g->eto[ph]);
     int si;
-    if (eh->relation1[pa] > 50) {
+    if (g->evn.challenge == GAME_CHALLENGE_LONE_WOLF) {
+        si = 0;     /* UI-13 */
+    } else if (eh->relation1[pa] > 50) {
         si = game_ai_classic_aud_check_mood(au, 125, 0);
     } else {
         si = 0;
@@ -4602,6 +4606,9 @@ static int game_ai_classic_aud_treaty_break_alliance(struct audience_s *au)
 static int game_ai_classic_aud_trade(struct audience_s *au)
 {
     int si;
+    if (au->g->evn.challenge == GAME_CHALLENGE_LONE_WOLF) {
+        return 0;   /* UI-13 */
+    }
     si = game_ai_classic_aud_check_mood(au, 50, 1);
     return si;
 }

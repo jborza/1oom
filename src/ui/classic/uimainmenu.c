@@ -582,6 +582,12 @@ static void main_menu_make_options_rules_expansion_page(struct main_menu_data_s 
     menu_make_back(menu_allocate_item());
 }
 
+static const char *mm_get_challenge_value(uint32_t i)
+{
+    static const char *names[GAME_CHALLENGE_NUM] = { "None", "Lone Wolf", "Poor Start", "Slow Science" };
+    return (i < GAME_CHALLENGE_NUM) ? names[i] : "?";
+}
+
 static void main_menu_make_options_rules_expansion2_page(struct main_menu_data_s *d)
 {
     d->set_item_dimensions = mm_options_set_item_dimensions;
@@ -593,6 +599,7 @@ static void main_menu_make_options_rules_expansion2_page(struct main_menu_data_s
     menu_make_bool(menu_allocate_item(), "Planetary Projects", &game_num_projects, MOO_KEY_j);
     menu_make_bool(menu_allocate_item(), "Tech Embargoes", &game_num_embargo, MOO_KEY_t);
     menu_make_bool(menu_allocate_item(), "Racial Events", &game_num_racial_events, MOO_KEY_r);
+    menu_make_enum(menu_allocate_item(), "Challenge", mm_get_challenge_value, &game_num_challenge, 0, GAME_CHALLENGE_NUM - 1, MOO_KEY_c);
     menu_make_back(menu_allocate_item());
 }
 

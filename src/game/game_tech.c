@@ -853,6 +853,9 @@ uint32_t game_tech_get_next_rp(const struct game_s *g, player_id_t player, tech_
         cost /= 1000;
         cost *= 10;
     }
+    if ((g->evn.challenge == GAME_CHALLENGE_SLOW_SCIENCE) && IS_HUMAN(g, player)) {
+        cost += cost / 4;   /* UI-13 */
+    }
     return cost;
 }
 

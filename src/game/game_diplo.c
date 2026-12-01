@@ -516,6 +516,10 @@ void game_diplo_set_treaty(struct game_s *g, player_id_t p1, player_id_t p2, tre
 {
     empiretechorbit_t *e1 = &(g->eto[p1]);
     empiretechorbit_t *e2 = &(g->eto[p2]);
+    if ((g->evn.challenge == GAME_CHALLENGE_LONE_WOLF) && (IS_HUMAN(g, p1) || IS_HUMAN(g, p2))
+      && ((treaty == TREATY_NONAGGRESSION) || (treaty == TREATY_ALLIANCE))) {
+        return; /* UI-13: nobody signs with a lone wolf */
+    }
     e1->treaty[p2] = treaty;
     e2->treaty[p1] = treaty;
 }
@@ -525,7 +529,7 @@ void game_diplo_set_trade(struct game_s *g, player_id_t p1, player_id_t p2, int 
     empiretechorbit_t *e1 = &(g->eto[p1]);
     empiretechorbit_t *e2 = &(g->eto[p2]);
     int v;
-    if (bc == 0) {
+    if ((bc == 0) || ((g->evn.challenge == GAME_CHALLENGE_LONE_WOLF) && (IS_HUMAN(g, p1) || IS_HUMAN(g, p2)))) {
         return;
     }
     if (e1->trade_established_bc[p2] < bc) {

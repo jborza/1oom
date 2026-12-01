@@ -1580,6 +1580,15 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
         game_generate_emperor_names(g, namedata);
         lbxfile_item_release(LBXFILE_NAMES, namedata);
     }
+    g->evn.challenge = (game_num_challenge < GAME_CHALLENGE_NUM) ? game_num_challenge : GAME_CHALLENGE_NONE;
+    if (g->evn.challenge == GAME_CHALLENGE_POOR_START) {
+        for (int i = 0; i < g->galaxy_stars; ++i) {
+            planet_t *p = &(g->planet[i]);
+            if ((p->owner != PLAYER_NONE) && IS_HUMAN(g, p->owner)) {
+                p->factories /= 2;  /* UI-13 */
+            }
+        }
+    }
     g->active_player = PLAYER_0;
     return 0;
 }

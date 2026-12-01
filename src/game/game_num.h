@@ -6,6 +6,7 @@
 
 extern bool game_num_deterministic;
 extern bool game_num_ai_trans_range_fix;
+extern uint32_t game_num_challenge; /* UI-13 new-game default, copied to g->evn.challenge */
 extern bool game_num_racial_events; /* RAC-02 new-game default */
 extern bool game_num_embargo;  /* DIP-08 new-game default, copied to g->rules_embargo */
 extern bool game_num_projects; /* PLN-03 new-game default, copied to g->rules_projects */
