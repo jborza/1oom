@@ -6,6 +6,7 @@
 #include "comp.h"
 #include "game.h"
 #include "game_aux.h"
+#include "game_diplo.h"
 #include "game_misc.h"
 #include "game_stat.h"
 #include "game_str.h"
@@ -29,7 +30,42 @@ struct empirereport_data_s {
     uint8_t *gfx;
     player_id_t api;
     player_id_t pi;
+    bool memory;    /* DIP-05: show what this empire remembers instead of its techs */
 };
+
+static bool empirereport_have_memory(const struct empirereport_data_s *d)
+{
+    return d->g->rules_dipmemory && IS_AI(d->g, d->pi) && (d->pi != d->api);
+}
+
+static void empirereport_draw_memory(const struct empirereport_data_s *d)
+{
+    const struct game_s *g = d->g;
+    const struct game_dipmem_s *dm = &(g->dipmem);
+    int m = dm->mem[d->pi][d->api], y = 50;
+    trait1_t t = g->eto[d->pi].trait1;
+    const char *feel = (m <= -30) ? "a deep grudge" : (m < -10) ? "a grudge" : (m <= 10) ? "nothing special" : (m < 30) ? "goodwill" : "gratitude";
+    char buf[80];
+    ui_draw_filled_rect(80, 2, 315, 194, 0x3a, ui_scale);
+    lbxfont_select(3, 0, 0, 0);
+    lbxfont_set_color_c_n(0x26, 6);
+    lib_sprintf(buf, sizeof(buf), "What the %s remember", game_str_tbl_races[g->eto[d->pi].race]);
+    lbxfont_print_str_center(198, 14, buf, UI_SCREEN_W, ui_scale);
+    ui_draw_line1(90, 22, 306, 22, 0x26, ui_scale);
+    lbxfont_select(0, 6, 0, 0);
+    lib_sprintf(buf, sizeof(buf), "They feel %s towards you (%+i).", feel, m);
+    lbxfont_print_str_normal(90, 28, buf, UI_SCREEN_W, ui_scale);
+    lib_sprintf(buf, sizeof(buf), "Being %s, they forget 1 point every %i years.", game_str_tbl_trait1[t], ((t == TRAIT1_HONORABLE) || (t == TRAIT1_XENOPHOBIC)) ? 4 : 2);
+    lbxfont_print_str_normal(90, 36, buf, UI_SCREEN_W, ui_scale);
+    if (dm->num[d->pi][d->api] == 0) {
+        lbxfont_print_str_normal(90, y, "Nothing notable yet.", UI_SCREEN_W, ui_scale);
+    }
+    for (int i = 0; i < dm->num[d->pi][d->api]; ++i) {
+        const struct game_dipmem_event_s *ev = &(dm->ev[d->pi][d->api][i]);
+        lib_sprintf(buf, sizeof(buf), "%i  You %s (%+i)", ev->year + YEAR_BASE, game_diplo_memory_event_str(ev->dtype, ev->v), ev->v);
+        lbxfont_print_str_normal(90, y + i * 9, buf, UI_SCREEN_W, ui_scale);
+    }
+}
 
 static void empirereport_data_load(struct empirereport_data_s *d)
 {
@@ -72,6 +108,9 @@ static void empirereport_draw_cb(void *vptr)
         }
         lbxfont_print_str_center(40, 108, buf, UI_SCREEN_W, ui_scale);
     }
+    if (empirereport_have_memory(d)) {
+        lbxfont_print_str_center(40, 114, d->memory ? "(M) Techs" : "(M) Memory", UI_SCREEN_W, ui_scale);
+    }
     lbxfont_select(3, 0, 0, 0);
     lbxfont_set_color_c_n(0x26, 6);
     lbxfont_print_str_center(41, 128, game_str_re_alliance, UI_SCREEN_W, ui_scale);
@@ -107,6 +146,10 @@ static void empirereport_draw_cb(void *vptr)
                 ++n;
             }
         }
+    }
+    if (d->memory) {
+        empirereport_draw_memory(d);
+        return;
     }
     for (int f = 0; f < TECH_FIELD_NUM; ++f) {
         const uint8_t *rct = &(srd->researchcompleted[f][0]);
@@ -156,11 +199,13 @@ void ui_empirereport(struct game_s *g, player_id_t active_player, player_id_t pi
 {
     struct empirereport_data_s d;
     bool flag_done = false;
+    int16_t oi_mem = UIOBJI_INVALID;
 
     empirereport_data_load(&d);
     d.g = g;
     d.api = active_player;
     d.pi = pi;
+    d.memory = false;
 
     game_update_production(g);
     game_update_empire_contact(g);
@@ -174,12 +219,15 @@ void ui_empirereport(struct game_s *g, player_id_t active_player, player_id_t pi
         int16_t oi;
         oi = uiobj_handle_input_cond();
         ui_delay_prepare();
-        if (oi != UIOBJI_NONE) {
+        if ((oi != UIOBJI_NONE) && (oi == oi_mem)) {
+            d.memory = !d.memory;
+        } else if (oi != UIOBJI_NONE) {
             flag_done = true;
         }
         if (!flag_done) {
             empirereport_draw_cb(&d);
             uiobj_table_clear();
+            oi_mem = empirereport_have_memory(&d) ? uiobj_add_mousearea(10, 112, 70, 120, MOO_KEY_m) : UIOBJI_INVALID;
             uiobj_add_mousearea_all(MOO_KEY_SPACE);
             ui_draw_finish();
             ui_delay_ticks_or_click(1);

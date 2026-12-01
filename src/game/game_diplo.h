@@ -8,6 +8,11 @@ struct game_s;
 
 extern const int16_t game_diplo_tbl_reldiff[6];
 
+/* DIP-05 */
+extern void game_diplo_memory_add(struct game_s *g, player_id_t observer, player_id_t actor, int v, int dtype);
+extern void game_diplo_memory_decay(struct game_s *g);
+extern int game_diplo_memory_target(const struct game_s *g, player_id_t observer, player_id_t actor, int target);
+extern const char *game_diplo_memory_event_str(int dtype, int v);
 extern void game_diplo_act(struct game_s *g, int dv, player_id_t pi, player_id_t pi2, int dtype, uint8_t pli1, int16_t dp2);
 extern void game_diplo_break_treaty(struct game_s *g, player_id_t breaker, player_id_t victim);
 extern void game_diplo_start_war(struct game_s *g, player_id_t pi1, player_id_t pi2);

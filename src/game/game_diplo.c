@@ -21,6 +21,100 @@ const int16_t game_diplo_tbl_reldiff[6] = { -50, -30, -20, 0, 10, 20 };
 
 /* -------------------------------------------------------------------------- */
 
+/* DIP-05: how strongly each personality remembers bad (index 0) and good (index 1) acts, in quarters */
+static const uint8_t tbl_dipmem_w[TRAIT1_NUM][2] = {
+    { 4, 2 },   /* xenophobic */
+    { 2, 3 },   /* ruthless */
+    { 3, 3 },   /* aggressive */
+    { 3, 3 },   /* erratic */
+    { 6, 4 },   /* honorable */
+    { 4, 5 }    /* pacifistic */
+};
+
+void game_diplo_memory_add(struct game_s *g, player_id_t observer, player_id_t actor, int v, int dtype)
+{
+    struct game_dipmem_s *dm = &(g->dipmem);
+    int m;
+    if ((!g->rules_dipmemory) || (observer >= g->players) || (actor >= g->players) || (observer == actor) || (v == 0)) {
+        return;
+    }
+    v = (v * tbl_dipmem_w[g->eto[observer].trait1][(v > 0) ? 1 : 0]) / 8;
+    if (v == 0) {
+        return;
+    }
+    m = dm->mem[observer][actor] + v;
+    SETRANGE(m, -GAME_DIPMEM_MAX, GAME_DIPMEM_MAX);
+    dm->mem[observer][actor] = m;
+    if ((v >= 4) || (v <= -4)) {
+        struct game_dipmem_event_s *ev = dm->ev[observer][actor];
+        for (int i = GAME_DIPMEM_EVENTS - 1; i > 0; --i) {
+            ev[i] = ev[i - 1];
+        }
+        ev[0].year = g->year;
+        ev[0].dtype = dtype;
+        SETRANGE(v, -127, 127);
+        ev[0].v = v;
+        if (dm->num[observer][actor] < GAME_DIPMEM_EVENTS) {
+            ++dm->num[observer][actor];
+        }
+    }
+}
+
+/* once a turn: memories fade by 1 point every 2 years, every 4 years for honorable and xenophobic empires */
+void game_diplo_memory_decay(struct game_s *g)
+{
+    if (!g->rules_dipmemory) {
+        return;
+    }
+    for (player_id_t o = PLAYER_0; o < g->players; ++o) {
+        trait1_t t = g->eto[o].trait1;
+        int period = ((t == TRAIT1_HONORABLE) || (t == TRAIT1_XENOPHOBIC)) ? 4 : 2;
+        if ((g->year % period) != 0) {
+            continue;
+        }
+        for (player_id_t a = PLAYER_0; a < g->players; ++a) {
+            int8_t *m = &(g->dipmem.mem[o][a]);
+            if (*m > 0) {
+                --*m;
+            } else if (*m < 0) {
+                ++*m;
+            }
+        }
+    }
+}
+
+/* the relation an AI drifts towards: its base relation shifted by what it remembers */
+int game_diplo_memory_target(const struct game_s *g, player_id_t observer, player_id_t actor, int target)
+{
+    if (g->rules_dipmemory) {
+        target += g->dipmem.mem[observer][actor];
+        SETRANGE(target, -100, 100);
+    }
+    return target;
+}
+
+const char *game_diplo_memory_event_str(int dtype, int v)
+{
+    switch (dtype) {
+        case GAME_DIPMEM_TYPE_TREATY: return "broke a treaty with us";
+        case 1: return "signed a treaty with us";
+        case 2: return "traded with us";
+        case 3: return "fought our enemies";
+        case 4: return "spied on us";
+        case 5: return "stole our technology";
+        case 6: return "were caught spying";
+        case 7: return "sabotaged us";
+        case 8: return "grew threatening";
+        case 9: case 10: return "attacked us";
+        case 11: return "used biological weapons";
+        case 12: return "helped our alliance";
+        case 13: return "invaded our colony";
+        case 79: return "voted against us";
+        case 80: return "voted for us";
+        default: return (v > 0) ? "pleased us" : "offended us";
+    }
+}
+
 void game_diplo_act(struct game_s *g, int dv, player_id_t pi, player_id_t pi2, int dtype, uint8_t pli1, int16_t dp2)
 {
     empiretechorbit_t *e = &(g->eto[pi]);
@@ -86,6 +180,7 @@ void game_diplo_act(struct game_s *g, int dv, player_id_t pi, player_id_t pi2, i
         dv = (dv * 3) / 4;
     }
     v1 = dv;
+    game_diplo_memory_add(g, pi2, pi, v1, dtype);    /* DIP-05 */
     if ((e->race == RACE_HUMAN) && (dv > 0)) {
         dv *= 2;
     }
@@ -163,6 +258,9 @@ void game_diplo_break_treaty(struct game_s *g, player_id_t breaker, player_id_t 
         w *= 2;
     }
     eb->trust[victim] -= w;
+    if (w != 0) {
+        game_diplo_memory_add(g, victim, breaker, -40, GAME_DIPMEM_TYPE_TREATY); /* DIP-05 */
+    }
     if (eb->treaty[victim] == TREATY_ALLIANCE) {
         int v = eb->relation2[victim];
         v -= w;

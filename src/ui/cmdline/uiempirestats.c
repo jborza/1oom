@@ -6,6 +6,7 @@
 #include "uiempirestats.h"
 #include "comp.h"
 #include "game.h"
+#include "game_diplo.h"
 #include "game_misc.h"
 #include "game_str.h"
 #include "game_stat.h"
@@ -114,5 +115,26 @@ int ui_cmd_empirepolicy(struct game_s *g, int api, struct input_token_s *param, 
         printf(", locked for %i more years", e->policy_lock);
     }
     putchar('\n');
+    return 0;
+}
+
+/* DIP-05 */
+int ui_cmd_dipmemory(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    const struct game_dipmem_s *dm = &(g->dipmem);
+    if (!g->rules_dipmemory) {
+        puts("Diplomatic memory is off in this game");
+        return 0;
+    }
+    for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+        if ((pi == api) || BOOLVEC_IS0(g->eto[api].contact, pi)) {
+            continue;
+        }
+        printf("%s (%s) remembers %+i\n", game_str_tbl_race[g->eto[pi].race], game_str_tbl_trait1[g->eto[pi].trait1], dm->mem[pi][api]);
+        for (int i = 0; i < dm->num[pi][api]; ++i) {
+            const struct game_dipmem_event_s *ev = &(dm->ev[pi][api][i]);
+            printf("  %i: you %s (%+i)\n", ev->year + YEAR_BASE, game_diplo_memory_event_str(ev->dtype, ev->v), ev->v);
+        }
+    }
     return 0;
 }

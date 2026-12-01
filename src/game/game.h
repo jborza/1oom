@@ -293,6 +293,21 @@ typedef enum {
 } empire_policy_t;
 #define EMPIRE_POLICY_LOCK_YEARS    10
 
+/* DIP-05 diplomatic memory: what each empire remembers about the others */
+#define GAME_DIPMEM_EVENTS  6
+#define GAME_DIPMEM_MAX     60
+struct game_dipmem_event_s {
+    uint16_t year;
+    uint8_t dtype;  /* game_diplo_act type, or GAME_DIPMEM_TYPE_TREATY */
+    int8_t v;       /* change to the memory score */
+};
+#define GAME_DIPMEM_TYPE_TREATY 0xff
+struct game_dipmem_s {
+    int8_t mem[PLAYER_NUM][PLAYER_NUM];     /* [observer][actor], -60..60 */
+    uint8_t num[PLAYER_NUM][PLAYER_NUM];
+    struct game_dipmem_event_s ev[PLAYER_NUM][PLAYER_NUM][GAME_DIPMEM_EVENTS]; /* newest first */
+};
+
 struct game_aux_s;
 
 /* UI-10: per-turn empire statistics (the 0..100 values of the status screen) */
@@ -323,6 +338,7 @@ struct game_s {
     bool rules_fair_ai;         /* AI-07: no AI production/tech/base-cost/colony-ship bonuses */
     bool rules_anomalies;       /* GAL-04, fixed at new game */
     bool rules_policies;        /* ECO-03 empire policies, fixed at new game */
+    bool rules_dipmemory;       /* DIP-05 diplomatic memory, fixed at new game */
     bool rules_ai_personality;  /* AI-02/04: AI traits shape attacks and spending, fixed at new game */
     BOOLVEC_DECLARE(ai_improved, PLAYER_NUM);   /* AI-0x improvements per player, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */
@@ -356,6 +372,7 @@ struct game_s {
     seen_t seen[PLAYER_NUM][PLANETS_MAX];
     shipdesign_t current_design[PLAYER_NUM];
     struct game_aux_s *gaux;
+    struct game_dipmem_s dipmem;    /* DIP-05, saved after the end mark */
     struct game_history_s hist; /* UI-10, saved after the end mark */
 };
 

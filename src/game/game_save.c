@@ -28,6 +28,7 @@
 #define GAME_SAVE_MAGIC "1oomSAVE"
 #define GAME_SAVE_END   0x646e450a/*dnE\n*/
 #define GAME_SAVE_HIST  0x31545348/*HST1*/
+#define GAME_SAVE_DIPMEM    0x31504944/*DIP1*/
 #define GAME_SAVE_OFFS_VERSION  8
 #define GAME_SAVE_OFFS_NAME 16
 
@@ -698,7 +699,7 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     SG_1OOM_EN_U8(g->ai_id);
     SG_1OOM_EN_U8((g->rules_planet_traits ? 1 : 0) | (g->rules_retrofit ? 2 : 0) | (g->rules_pirates ? 4 : 0) | (g->rules_specialization ? 8 : 0) | (g->rules_more_events ? 16 : 0) | (g->rules_fair_ai ? 32 : 0) | (g->rules_anomalies ? 64 : 0) | (g->rules_ai_personality ? 128 : 0)); /* was padding; old saves read as 0 */
     SG_1OOM_EN_BV(g->ai_improved, PLAYER_NUM); /* was padding */
-    SG_1OOM_EN_U8(g->rules_policies ? 1 : 0);   /* second rules byte, was padding */
+    SG_1OOM_EN_U8((g->rules_policies ? 1 : 0) | (g->rules_dipmemory ? 2 : 0));   /* second rules byte, was padding */
     SG_1OOM_EN_U8(g->active_player);
     SG_1OOM_EN_U8(g->difficulty);
     SG_1OOM_EN_U8(g->galaxy_size);
@@ -764,6 +765,22 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
             SG_1OOM_EN_TBL_TBL_U8(h->v[i], g->players, GAME_HISTORY_STATS);
         }
     }
+    if (g->rules_dipmemory) {
+        /* DIP-05 memory after the history */
+        const struct game_dipmem_s *dm = &(g->dipmem);
+        SG_1OOM_EN_U32(GAME_SAVE_DIPMEM);
+        for (int o = 0; o < g->players; ++o) {
+            for (int a = 0; a < g->players; ++a) {
+                SG_1OOM_EN_U8((uint8_t)dm->mem[o][a]);
+                SG_1OOM_EN_U8(dm->num[o][a]);
+                for (int i = 0; i < GAME_DIPMEM_EVENTS; ++i) {
+                    SG_1OOM_EN_U16(dm->ev[o][a][i].year);
+                    SG_1OOM_EN_U8(dm->ev[o][a][i].dtype);
+                    SG_1OOM_EN_U8((uint8_t)dm->ev[o][a][i].v);
+                }
+            }
+        }
+    }
     return pos;
 }
 
@@ -805,6 +822,7 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
         uint8_t rules2;
         SG_1OOM_DE_U8(rules2);
         g->rules_policies = (rules2 & 1) != 0;
+        g->rules_dipmemory = (rules2 & 2) != 0;
     }
     SG_1OOM_DE_U8(g->active_player);
     SG_1OOM_DE_U8(g->difficulty);
@@ -918,6 +936,25 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
                 SG_1OOM_DE_TBL_TBL_U8(h->v[i], g->players, GAME_HISTORY_STATS);
             }
             h->num = num;
+        }
+    }
+    if ((buflen - pos) >= (4 + g->players * g->players * (2 + GAME_DIPMEM_EVENTS * 4)) && (GET_LE_32(&buf[pos]) == GAME_SAVE_DIPMEM)) {
+        struct game_dipmem_s *dm = &(g->dipmem);
+        pos += 4;
+        for (int o = 0; o < g->players; ++o) {
+            for (int a = 0; a < g->players; ++a) {
+                uint8_t b;
+                SG_1OOM_DE_U8(b);
+                dm->mem[o][a] = (int8_t)b;
+                SG_1OOM_DE_U8(b);
+                dm->num[o][a] = (b <= GAME_DIPMEM_EVENTS) ? b : GAME_DIPMEM_EVENTS;
+                for (int i = 0; i < GAME_DIPMEM_EVENTS; ++i) {
+                    SG_1OOM_DE_U16(dm->ev[o][a][i].year);
+                    SG_1OOM_DE_U8(dm->ev[o][a][i].dtype);
+                    SG_1OOM_DE_U8(b);
+                    dm->ev[o][a][i].v = (int8_t)b;
+                }
+            }
         }
     }
     if (pos < buflen) {

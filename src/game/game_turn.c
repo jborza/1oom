@@ -416,7 +416,7 @@ static void game_turn_diplo_adjust(struct game_s *g)
                 int16_t r1, r2;
                 uint8_t v;
                 r1 = e->relation1[j];
-                r2 = e->relation2[j];
+                r2 = game_diplo_memory_target(g, i, j, e->relation2[j]);  /* DIP-05 */
                 v = (abs(r1) > rnd_1_n(105, &g->seed)) ? rnd_0_nm1(2, &g->seed) : 0;
                 if (r1 < r2) {
                     r1 += v;
@@ -1833,6 +1833,7 @@ struct game_end_s game_turn_process(struct game_s *g)
         g->planet_focus_i[i] = old_focus[i]; /* FIXME should not be needed anymore */
     }
     ++g->year;
+    game_diplo_memory_decay(g); /* DIP-05 */
     for (player_id_t i = PLAYER_0; i < g->players; ++i) {
         if (g->eto[i].policy_lock > 0) {
             --g->eto[i].policy_lock;    /* ECO-03 */

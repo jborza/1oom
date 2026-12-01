@@ -79,7 +79,8 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 
 | ID | Feature | Status | Notes |
 |---|---|---|---|
-| DIP-* | Diplomacy features (incl. DIP-07 joint wars, DIP-08 tech embargoes) | idea | Diplomatic personalities is **high priority**. |
+| DIP-05 | Diplomatic personalities | done (v1) | Lasting memory weighted by personality; Races → Report → M. [features/DIP-05-diplomatic-memory.md](features/DIP-05-diplomatic-memory.md) |
+| DIP-* (others) | Diplomacy features (incl. DIP-07 joint wars, DIP-08 tech embargoes) | idea | |
 | ESP-* | Espionage features | idea | |
 | AI-01 | Improved strategic AI | done (first step) | Fleet concentration: 56 % of planets head-to-head. |
 | AI-07 | Difficulty without bonuses | done | The fair AI builds its own colony ships. |
