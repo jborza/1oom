@@ -2143,6 +2143,37 @@ static void game_ai_fair_colony_program(struct game_s *g, player_id_t pi)
     }
 }
 
+/* AI-03: +1 (build ships) when a hostile empire's fleet is over 1.5x ours, else 0.
+   Also shifting to research when safe was tried and made the AI weaker. */
+static int game_ai_adaptive_stance(const struct game_s *g, player_id_t pi)
+{
+    uint64_t own = 0, threat = 0;
+    bool any_hostile = false;
+    for (player_id_t p2 = PLAYER_0; p2 < g->players; ++p2) {
+        const empiretechorbit_t *e2 = &(g->eto[p2]);
+        uint64_t f = 0;
+        if (!IS_ALIVE(g, p2)) {
+            continue;
+        }
+        for (int i = 0; i < e2->shipdesigns_num; ++i) {
+            f += (uint64_t)g->srd[p2].shipcount[i] * game_num_tbl_hull_w[g->srd[p2].design[i].hull];
+        }
+        if (p2 == pi) {
+            own = f;
+        } else if (BOOLVEC_IS1(g->eto[pi].contact, p2)) {
+            bool hostile = (g->eto[pi].treaty[p2] >= TREATY_WAR) || (g->eto[pi].relation1[p2] < -20);
+            if (hostile) {
+                any_hostile = true;
+                SETMAX(threat, f);
+            }
+        }
+    }
+    if (any_hostile && ((threat * 2) > (own * 3))) {
+        return 1;
+    }
+    return 0;
+}
+
 /* PLN-03: one project a turn on the most productive planet without one, matching what it spends most on */
 static void game_ai_projects(struct game_s *g, player_id_t pi)
 {
@@ -2234,6 +2265,7 @@ static void game_ai_classic_turn_p3(struct game_s *g)
         }
         if (--e->ai_p3_countdown <= 0) {
             int w_ship, w_def, w_ind, w_eco;
+            int stance = AI_IMPROVED(g, pi) ? game_ai_adaptive_stance(g, pi) : 0;  /* AI-03 */
             e->ai_p3_countdown = rnd_1_n(5, &g->seed) + 1;
             game_update_eco_on_waste(g, pi, true);
             w_ship = ai_p3_tbl_w[ti][0];
@@ -2310,6 +2342,12 @@ static void game_ai_classic_turn_p3(struct game_s *g)
                         } else {
                             sl[PLANET_SLIDER_TECH] += r2;
                         }
+                    }
+                    if (stance != 0) {
+                        /* AI-03: under threat move up to 10 points from research to ships */
+                        int v = MIN(10, sl[PLANET_SLIDER_TECH]);
+                        sl[PLANET_SLIDER_TECH] -= v;
+                        sl[PLANET_SLIDER_SHIP] += v;
                     }
                 }
             }
