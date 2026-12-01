@@ -701,6 +701,7 @@ const struct cfg_items_s game_cfg_items[] = {
     CFG_ITEM_BOOL("rules_policies", &game_num_policies),
     CFG_ITEM_BOOL("rules_dipmemory", &game_num_dipmemory),
     CFG_ITEM_BOOL("rules_spynet", &game_num_spynet),
+    CFG_ITEM_BOOL("rules_supply", &game_num_supply),
     CFG_ITEM_BOOL("rules_ai_first_tech_cost_fix", &game_num_ai_first_tech_cost_fix),
     CFG_ITEM_BOOL("rules_doom_stack_fix", &game_num_doom_stack_fix),
     CFG_ITEM_BOOL("rules_bt_no_tohit_acc", &game_num_bt_no_tohit_acc),

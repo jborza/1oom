@@ -10,6 +10,7 @@
 #include "game_aux.h"
 #include "game_battle_human.h"
 #include "game_diplo.h"
+#include "game_misc.h"
 #include "game_fleet.h"
 #include "game_num.h"
 #include "game_parsed.h"
@@ -177,6 +178,7 @@ static void game_battle_prepare_add_ships(struct battle_s *bt, battle_side_i_t s
     const empiretechorbit_t *e = &(g->eto[bt->s[side].party]);
     const shipdesign_t *sd = &(g->srd[bt->s[side].party].design[0]);
     bool flag_shield_disable = (g->planet[planet_i].battlebg == 0);
+    bool out_of_supply = !game_planet_in_supply(g, planet_i, bt->s[side].party);  /* ECO-04 */
     shipparsed_t sp[1];
     int num_types = 0;
     for (int i = 0; i < e->shipdesigns_num; ++i) {
@@ -192,6 +194,11 @@ static void game_battle_prepare_add_ships(struct battle_s *bt, battle_side_i_t s
             if (bt->s[side].race == RACE_ALKARI) {
                 sp->defense += 3;
                 sp->misdefense += 3;
+            }
+            if (out_of_supply) {
+                sp->complevel -= 1; /* each point is 10 % to hit */
+                sp->defense = MAX(sp->defense - 1, 0);
+                sp->misdefense = MAX(sp->misdefense - 1, 0);
             }
             if (flag_shield_disable) {
                 sp->pshield = 0;

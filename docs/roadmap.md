@@ -88,7 +88,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | AI-02, AI-04 | AI personalities, specialized profiles | done (v1) | Vanilla traits set attack margin, treaty breaking, war declarations, spare-industry use. [features/AI-02-personalities.md](features/AI-02-personalities.md) |
 | AI-03, 09 | Adaptive AI, external interface | idea | |
 | ECO-03 | Empire-wide policies | done (v1) | Six policies, 10-year lock, Alt+E; AI picks by objective. [features/ECO-03-empire-policies.md](features/ECO-03-empire-policies.md) |
-| ECO-04 | Supply lines | idea | |
+| ECO-04 | Supply lines | done (v1) | −1 attack/defense outside half fuel range of a colony; planet box shows NO SUPPLY. [features/ECO-04-supply-lines.md](features/ECO-04-supply-lines.md) |
 | SHP-04 | Fleet commanders | idea | |
 | EVT-05 | Pirate enclaves | done (v1) | **High priority.** See feature file. |
 | EVT-03, 04, 06 | Ancient ruins, rogue AI, precursors | idea | |

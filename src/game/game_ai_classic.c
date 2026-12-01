@@ -696,6 +696,12 @@ static uint64_t game_ai_personality_weight(const struct game_s *g, player_id_t p
     return (weight * tbl_margin[g->eto[pi].trait1]) / 100;
 }
 
+/* ECO-04: a fifth more force for targets outside our supply */
+static uint64_t game_ai_supply_weight(const struct game_s *g, player_id_t pi, uint8_t pto, uint64_t weight)
+{
+    return game_planet_in_supply(g, pto, pi) ? weight : ((weight * 6) / 5);
+}
+
 /* AI-02: honorable AIs never break a treaty to attack, ruthless ones always do */
 static bool game_ai_personality_break_treaty(const struct game_s *g, player_id_t pi, bool vanilla)
 {
@@ -749,6 +755,7 @@ static void game_ai_classic_turn_p1_send_attack(struct game_s *g, struct ai_turn
                     weight &= 0xffffffff;   /* WASBUG MOO1 uses 32 bit var */
                 }
                 weight = game_ai_personality_weight(g, pi, weight);
+                weight = game_ai_supply_weight(g, pi, pto, weight);
                 if (ait->tbl_force_own[pfrom] > weight) {
                     pto2 = pto;
                     if (pt->owner == PLAYER_NONE) {
@@ -805,7 +812,7 @@ static void game_ai_classic_turn_p1_send_attack(struct game_s *g, struct ai_turn
                                 }
                             }
                         }
-                        if (((ait->tbl_force_own[pfrom] * 3) / 2) > game_ai_personality_weight(g, pi, weight)) {
+                        if (((ait->tbl_force_own[pfrom] * 3) / 2) > game_ai_supply_weight(g, pi, pto, game_ai_personality_weight(g, pi, weight))) {
                             game_turn_fleet_send(g, ait, pi, pfrom, pto);
                             ait->tbl_planet_en_w[j] = -1000;
                             break;
@@ -847,6 +854,7 @@ static void game_ai_improved_send_attack(struct game_s *g, struct ai_turn_p1_s *
             }
         }
         weight = game_ai_personality_weight(g, pi, weight);
+        weight = game_ai_supply_weight(g, pi, pto, weight);
         if ((sum > 0) && ((sum * 4) > (weight * 5))) {
             for (int i = 0; i < g->galaxy_stars; ++i) {
                 if ((ait->tbl_force_own[i] > 0) && (util_math_dist_fast(pt->x, pt->y, g->planet[i].x, g->planet[i].y) < range)) {
@@ -2471,6 +2479,12 @@ static bool game_ai_classic_battle_ai_ai_resolve_do(struct battle_s *bt)
     }
     for (int i = 0; i < bt->s[SIDE_R].num_types; ++i) {
         wr += bt->s[SIDE_R].tbl_ships[i] * tbl_weight_r[bt->s[SIDE_R].tbl_shiptype[i]];
+    }
+    if (!game_planet_in_supply(g, bt->planet_i, bt->s[SIDE_L].party)) {
+        wl = (wl * 85) / 100;  /* ECO-04 */
+    }
+    if (!game_planet_in_supply(g, bt->planet_i, bt->s[SIDE_R].party)) {
+        wr = (wr * 85) / 100;
     }
     wl += base_l * 75 * bt->bases;
     wr += base_r * 75 * bt->bases;

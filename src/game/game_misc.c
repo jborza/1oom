@@ -737,6 +737,27 @@ static const char *tbl_policy_effects[EMPIRE_POLICY_NUM] = {
     "industry +25%, defense -10%", "defense +30%, ships -10%", "ecology +25%, defense -10%"
 };
 
+int game_supply_range(const struct game_s *g, player_id_t pi)
+{
+    int r = (g->eto[pi].fuel_range + 1) / 2;
+    return MAX(r, 3);
+}
+
+bool game_planet_in_supply(const struct game_s *g, uint8_t pli, int party)
+{
+    int range;
+    if ((!g->rules_supply) || (party >= g->players) || (party < 0) || (pli >= g->galaxy_stars)) {
+        return true;
+    }
+    range = game_supply_range(g, party);
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        if ((g->planet[i].owner == party) && (g->gaux->star_dist[pli][i] <= range)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 const char *game_policy_name(int pol)
 {
     return ((pol >= 0) && (pol < EMPIRE_POLICY_NUM)) ? tbl_policy_name[pol] : "?";

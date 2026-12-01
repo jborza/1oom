@@ -29,6 +29,9 @@ extern int game_get_pop_growth_for_eco(const struct game_s *g, const planet_t *p
 extern int game_adjust_prod_by_planet(const struct game_s *g, int prod, const planet_t *p, race_t race, planet_slider_i_t si);
 extern int game_planet_focus_bonus(const struct game_s *g, const planet_t *p, planet_slider_i_t si);
 /* ECO-03 empire policies */
+/* ECO-04: true when the star is within supply range of one of the party's colonies (always true with the rule off or for monsters) */
+extern bool game_planet_in_supply(const struct game_s *g, uint8_t pli, int party);
+extern int game_supply_range(const struct game_s *g, player_id_t pi);
 extern const char *game_policy_name(int pol);
 extern const char *game_policy_effects(int pol);
 extern int game_policy_bonus(const struct game_s *g, player_id_t pi, planet_slider_i_t si);

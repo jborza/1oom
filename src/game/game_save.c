@@ -703,7 +703,7 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     SG_1OOM_EN_U8(g->ai_id);
     SG_1OOM_EN_U8((g->rules_planet_traits ? 1 : 0) | (g->rules_retrofit ? 2 : 0) | (g->rules_pirates ? 4 : 0) | (g->rules_specialization ? 8 : 0) | (g->rules_more_events ? 16 : 0) | (g->rules_fair_ai ? 32 : 0) | (g->rules_anomalies ? 64 : 0) | (g->rules_ai_personality ? 128 : 0)); /* was padding; old saves read as 0 */
     SG_1OOM_EN_BV(g->ai_improved, PLAYER_NUM); /* was padding */
-    SG_1OOM_EN_U8((g->rules_policies ? 1 : 0) | (g->rules_dipmemory ? 2 : 0) | (g->rules_spynet ? 4 : 0));   /* second rules byte, was padding */
+    SG_1OOM_EN_U8((g->rules_policies ? 1 : 0) | (g->rules_dipmemory ? 2 : 0) | (g->rules_spynet ? 4 : 0) | (g->rules_supply ? 8 : 0));   /* second rules byte, was padding */
     SG_1OOM_EN_U8(g->active_player);
     SG_1OOM_EN_U8(g->difficulty);
     SG_1OOM_EN_U8(g->galaxy_size);
@@ -856,6 +856,7 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
         g->rules_policies = (rules2 & 1) != 0;
         g->rules_dipmemory = (rules2 & 2) != 0;
         g->rules_spynet = (rules2 & 4) != 0;
+        g->rules_supply = (rules2 & 8) != 0;
     }
     SG_1OOM_DE_U8(g->active_player);
     SG_1OOM_DE_U8(g->difficulty);
