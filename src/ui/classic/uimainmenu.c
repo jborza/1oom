@@ -678,6 +678,7 @@ static void main_menu_make_options_rules_expansion3_page(struct main_menu_data_s
     menu_make_bool(menu_allocate_item(), "Racial Ships", &game_num_racial_ships, MOO_KEY_r);
     menu_make_bool(menu_allocate_item(), "Rogue Machines", &game_num_machines, MOO_KEY_m);
     menu_make_bool(menu_allocate_item(), "Precursor Vaults", &game_num_vaults, MOO_KEY_v);
+    menu_make_bool(menu_allocate_item(), "Space Leviathans", &game_num_leviathans, MOO_KEY_l);
     menu_make_back(menu_allocate_item());
 }
 

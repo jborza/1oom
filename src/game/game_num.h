@@ -7,6 +7,7 @@
 extern bool game_num_deterministic;
 extern bool game_num_ai_trans_range_fix;
 extern uint32_t game_num_challenge; /* UI-13 new-game default, copied to g->evn.challenge */
+extern bool game_num_leviathans; /* EVT-02 new-game default */
 extern bool game_num_vaults;     /* EVT-06/07 new-game default */
 extern bool game_num_machines;   /* EVT-04 new-game default */
 extern bool game_num_racial_ships; /* RAC-01 new-game default */

@@ -272,7 +272,7 @@ typedef struct gameevents_s {
     uint8_t best_terraform[PLAYER_NUM];
     uint8_t challenge;  /* UI-13 game_challenge_t, fixed at new game, saved in former padding */
     uint8_t rules3;     /* third rules byte, fixed at new game: GAME_RULES3_* */
-    uint8_t machines;   /* EVT-04: 1 once the machine civilization has arrived */
+    uint8_t machines;   /* EVT-04: 1 once the machine civilization has arrived; EVT-02: bit 1 once leviathans arrived */
 } gameevents_t;
 
 typedef struct seen_s {
@@ -344,6 +344,7 @@ struct game_turnlog_s {
 #define GAME_RULES3_RACIAL_SHIPS 1  /* RAC-01 */
 #define GAME_RULES3_MACHINES     2  /* EVT-04 */
 #define GAME_RULES3_VAULTS       4  /* EVT-06/07 */
+#define GAME_RULES3_LEVIATHANS   8  /* EVT-02 */
 
 /* UI-13 challenge modes */
 typedef enum {

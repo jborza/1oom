@@ -1278,6 +1278,9 @@ static void game_pirates_fight(struct game_s *g, uint8_t pli)
                 p->machine = 0;
                 lib_sprintf(buf, sizeof(buf), "We cleared the precursor vault at %s: its archives add %i RP to %s and %s, and the world is ultra rich.", p->name, 1500 + g->year * 10, game_str_tbl_te_field[f1], game_str_tbl_te_field[f2]);
                 game_turnlog_add(g, 1 << i, "%s", buf);
+            } else if (p->machine == 3) {
+                p->machine = 0;
+                lib_sprintf(buf, sizeof(buf), "Our fleet slew the space leviathan at %s and sold its remains for %i BC.", p->name, loot);
             } else if (p->machine) {
                 /* EVT-04: the hive's cores are worth studying */
                 tech_field_t f = rnd_0_nm1(TECH_FIELD_NUM, &g->seed);
@@ -1292,7 +1295,7 @@ static void game_pirates_fight(struct game_s *g, uint8_t pli)
             game_pirates_lose_ships(g, i, pli, 100);
             p->pirates -= power / 2;
             SETMAX(p->pirates, 1);
-            lib_sprintf(buf, sizeof(buf), "Our fleet was destroyed attacking the %s at %s.", (p->machine == 2) ? "precursor vault guardian" : (p->machine ? "machine hive" : "pirate base"), p->name);
+            lib_sprintf(buf, sizeof(buf), "Our fleet was destroyed attacking the %s at %s.", (p->machine == 3) ? "space leviathan" : ((p->machine == 2) ? "precursor vault guardian" : (p->machine ? "machine hive" : "pirate base")), p->name);
             game_pirates_msg(g, i, buf);
         }
     }
@@ -1315,7 +1318,7 @@ static void game_pirates_raid(struct game_s *g, uint8_t pli)
         char buf[160];
         SETMIN(f, t->factories);
         t->factories -= f;
-        lib_sprintf(buf, sizeof(buf), "%s from %s raided %s and destroyed %i factories.", p->machine ? "Machine drones" : "Pirates", p->name, t->name, f);
+        lib_sprintf(buf, sizeof(buf), "%s from %s raided %s and destroyed %i factories.", (p->machine == 3) ? "The space leviathan" : (p->machine ? "Machine drones" : "Pirates"), p->name, t->name, f);
         game_pirates_msg(g, t->owner, buf);
     }
 }
@@ -1459,10 +1462,85 @@ static void game_machines_turn(struct game_s *g)
     }
 }
 
+/* EVT-02: space leviathans arrive in 2349 and roam between empty stars */
+static void game_leviathans_turn(struct game_s *g)
+{
+    char buf[160];
+    if (!(g->evn.rules3 & GAME_RULES3_LEVIATHANS) || (g->year < 50)) {
+        return;
+    }
+    if (!(g->evn.machines & 2)) {
+        int num = (g->players + 1) / 2;
+        g->evn.machines |= 2;
+        for (int k = 0; k < num; ++k) {
+            uint8_t cand[PLANETS_MAX];
+            int n = 0;
+            for (int i = 0; i < g->galaxy_stars; ++i) {
+                const planet_t *p = &(g->planet[i]);
+                bool ok = (p->owner == PLAYER_NONE) && (p->pirates == 0) && (i != g->evn.planet_orion_i);
+                for (player_id_t pi = PLAYER_0; ok && (pi < g->players); ++pi) {
+                    ok = (g->gaux->star_dist[i][g->evn.home[pi]] >= 4);
+                }
+                if (ok) {
+                    cand[n++] = i;
+                }
+            }
+            if (n > 0) {
+                planet_t *p = &(g->planet[cand[rnd_0_nm1(n, &g->seed)]]);
+                p->pirates = 120;
+                p->machine = 3;
+                lib_sprintf(buf, sizeof(buf), "A space leviathan has been sighted near %s.", p->name);
+                game_turnlog_add(g, (1 << g->players) - 1, "%s", buf);
+                for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+                    game_pirates_msg(g, pi, buf);
+                }
+                log_message("Leviathan: at %s\n", p->name);
+            }
+        }
+        return;
+    }
+    if ((g->year % 5) != 0) {
+        return;
+    }
+    uint8_t lev[PLANETS_MAX];
+    int lev_num = 0;
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        if ((g->planet[i].machine == 3) && (g->planet[i].pirates > 0)) {
+            lev[lev_num++] = i;
+        }
+    }
+    for (int k = 0; k < lev_num; ++k) {
+        int i = lev[k];
+        planet_t *p = &(g->planet[i]);
+        uint8_t cand[PLANETS_MAX];
+        int n = 0;
+        for (int j = 0; j < g->galaxy_stars; ++j) {
+            const planet_t *t = &(g->planet[j]);
+            bool fleets = false;
+            for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+                for (int d = 0; d < NUM_SHIPDESIGNS; ++d) {
+                    fleets |= (g->eto[pi].orbit[j].ships[d] > 0);
+                }
+            }
+            if ((j != i) && (t->owner == PLAYER_NONE) && (t->pirates == 0) && (j != g->evn.planet_orion_i) && !fleets && (g->gaux->star_dist[i][j] <= 4)) {
+                cand[n++] = j;
+            }
+        }
+        if (n > 0) {
+            planet_t *t = &(g->planet[cand[rnd_0_nm1(n, &g->seed)]]);
+            t->pirates = p->pirates;
+            t->machine = 3;
+            p->pirates = 0;
+            p->machine = 0;
+            log_message("Leviathan: %s -> %s\n", p->name, t->name);
+        }
+    }
+}
+
 void game_event_pirates_turn(struct game_s *g)
 {
     int num_bases = 0;
-    if (!g->rules_pirates && !(g->evn.rules3 & (GAME_RULES3_MACHINES | GAME_RULES3_VAULTS))) {
+    if (!g->rules_pirates && !(g->evn.rules3 & (GAME_RULES3_MACHINES | GAME_RULES3_VAULTS | GAME_RULES3_LEVIATHANS))) {
         return;
     }
     for (int pli = 0; pli < g->galaxy_stars; ++pli) {
@@ -1479,12 +1557,13 @@ void game_event_pirates_turn(struct game_s *g)
             continue;   /* EVT-06/07: vault guardians neither grow nor raid */
         }
         if (p->pirates < PIRATE_STRENGTH_MAX) {
-            p->pirates += (p->machine && (p->pirates < (PIRATE_STRENGTH_MAX - 1))) ? 2 : 1;  /* hives grow faster */
+            p->pirates += ((p->machine == 1) && (p->pirates < (PIRATE_STRENGTH_MAX - 1))) ? 2 : 1;  /* hives grow faster */
         }
         game_pirates_raid(g, pli);
         game_pirates_ai(g, pli);
     }
     game_machines_turn(g);
+    game_leviathans_turn(g);
     if (g->rules_pirates) {
         game_pirates_spawn(g, num_bases);
     }

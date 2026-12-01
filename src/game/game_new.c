@@ -1582,7 +1582,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
         lbxfile_item_release(LBXFILE_NAMES, namedata);
     }
     g->evn.challenge = (game_num_challenge < GAME_CHALLENGE_NUM) ? game_num_challenge : GAME_CHALLENGE_NONE;
-    g->evn.rules3 = (game_num_racial_ships ? GAME_RULES3_RACIAL_SHIPS : 0) | (game_num_machines ? GAME_RULES3_MACHINES : 0) | (game_num_vaults ? GAME_RULES3_VAULTS : 0);
+    g->evn.rules3 = (game_num_racial_ships ? GAME_RULES3_RACIAL_SHIPS : 0) | (game_num_machines ? GAME_RULES3_MACHINES : 0) | (game_num_vaults ? GAME_RULES3_VAULTS : 0) | (game_num_leviathans ? GAME_RULES3_LEVIATHANS : 0);
     if (g->evn.rules3 & GAME_RULES3_VAULTS) {
         /* EVT-06/07: guarded precursor vaults, own random stream so vanilla rolls are untouched */
         uint32_t seed = (g->galaxy_seed * 2654435761u) ^ 0x5641554c;
