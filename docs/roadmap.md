@@ -73,7 +73,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | GAL-02 | Larger galaxies | done | Gigantic: 192 stars. |
 | GAL-05 | Hidden star systems | idea | |
 | TEC-01 | More technologies | idea | |
-| TEC-05, TEC-07 | Tech combinations, repeatable research | done (v1) | Five synergies; advanced levels for finished fields. [features/TEC-advanced-research.md](features/TEC-advanced-research.md) |
+| TEC-05, TEC-07 | Tech combinations, repeatable research | done (v1) | Five synergies. Repeatable research is vanilla (future techs to level 100); advanced levels only add past that. [features/TEC-advanced-research.md](features/TEC-advanced-research.md) |
 | TEC-02..04, 06 | Exclusive, rare, prototype, lost techs | idea | Need new tech table entries (original data files). Lost tech partly via EVT-07 vaults. |
 
 ## Phase 4 — New systems
