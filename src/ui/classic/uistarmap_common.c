@@ -573,6 +573,18 @@ void ui_starmap_draw_starmap(struct starmap_data_s *d)
                 }
                 lbxfont_print_str_center_limit(tx, ty, str, STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
                 done = true;
+            } else if ((ui_data.starmap.star_text_type == UI_SM_STAR_TEXT_PRODUCTION) && (p->owner == d->api)) {
+                lib_sprintf(str, sizeof(str), "%i BC", p->prod_after_maint);
+                lbxfont_print_str_center_limit(tx, ty, str, STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
+                done = true;
+            } else if ((ui_data.starmap.star_text_type == UI_SM_STAR_TEXT_DEFENSE) && visible && (p->owner != PLAYER_NONE)) {
+                if (p->shield) {
+                    lib_sprintf(str, sizeof(str), "%i bases S%i", p->missile_bases, p->shield);
+                } else {
+                    lib_sprintf(str, sizeof(str), "%i bases", p->missile_bases);
+                }
+                lbxfont_print_str_center_limit(tx, ty, str, STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
+                done = true;
             } else if (ui_data.starmap.star_text_type == UI_SM_STAR_TEXT_TRAITS) {
                 char tbuf[64];
                 if (game_planet_get_traits_text(p, tbuf, sizeof(tbuf)) > 0) {
@@ -580,6 +592,11 @@ void ui_starmap_draw_starmap(struct starmap_data_s *d)
                     done = true;
                 }
             }
+        }
+        if ((ui_data.starmap.star_text_type == UI_SM_STAR_TEXT_SUPPLY) && (p->owner != d->api)) {
+            /* UI-01 / ECO-04 */
+            lbxfont_print_str_center_limit(tx, ty, game_planet_in_supply(g, pi, d->api) ? "supply" : "no supply", STARMAP_TEXT_LIMITS, UI_SCREEN_W, starmap_scale);
+            done = true;
         }
         if (ui_data.starmap.star_text_type == UI_SM_STAR_TEXT_DISTANCE) {
             if (p->owner != d->api) {
@@ -1025,6 +1042,9 @@ bool ui_starmap_handle_oi_misc(struct starmap_data_s *d, int16_t oi)
         match = true;
     } else if (oi == d->oi_alt_o) {
         ui_data.starmap.star_text_type = (ui_data.starmap.star_text_type + 1) % UI_SM_STAR_TEXT_NUM;
+        if ((ui_data.starmap.star_text_type == UI_SM_STAR_TEXT_SUPPLY) && !g->rules_supply) {
+            ui_data.starmap.star_text_type = UI_SM_STAR_TEXT_NAME;  /* UI-01: supply only means something with the rule */
+        }
         match = true;
     } else if ((oi != UIOBJI_INVALID) && (g->planet[planet_focus_i].owner == d->api)
       && ((oi == d->oi_preset_set[0]) || (oi == d->oi_preset_set[1]) || (oi == d->oi_preset_set[2])

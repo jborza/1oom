@@ -62,6 +62,9 @@ typedef enum {
     UI_SM_STAR_TEXT_ENVIRONMENT,
     UI_SM_STAR_TEXT_SPECIAL,
     UI_SM_STAR_TEXT_TRAITS,
+    UI_SM_STAR_TEXT_PRODUCTION, /* UI-01 */
+    UI_SM_STAR_TEXT_DEFENSE,    /* UI-01 */
+    UI_SM_STAR_TEXT_SUPPLY,     /* UI-01, only with the ECO-04 rule */
     UI_SM_STAR_TEXT_NUM,
 } ui_starmap_star_text_t;
 
