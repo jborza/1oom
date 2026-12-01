@@ -2135,6 +2135,27 @@ static void game_ai_fair_colony_program(struct game_s *g, player_id_t pi)
     }
 }
 
+/* ECO-03: the objective picks the peacetime policy, the personality the wartime one */
+static void game_ai_policy(struct game_s *g, player_id_t pi)
+{
+    const empiretechorbit_t *e = &(g->eto[pi]);
+    bool war = false;
+    int pol;
+    for (player_id_t p2 = PLAYER_0; p2 < g->players; ++p2) {
+        war |= (p2 != pi) && (e->treaty[p2] >= TREATY_WAR);
+    }
+    switch (e->trait2) {
+        case TRAIT2_MILITARIST: pol = EMPIRE_POLICY_WAR; break;
+        case TRAIT2_TECHNOLOGIST: case TRAIT2_DIPLOMAT: pol = EMPIRE_POLICY_RESEARCH; break;
+        case TRAIT2_INDUSTRIALIST: pol = (g->year < 80) ? EMPIRE_POLICY_INDUSTRY : EMPIRE_POLICY_RESEARCH; break;   /* factories are mostly built by then */
+        default: pol = EMPIRE_POLICY_GROWTH; break;
+    }
+    if (war) {
+        pol = ((e->trait1 == TRAIT1_PACIFISTIC) || (e->trait1 == TRAIT1_HONORABLE)) ? EMPIRE_POLICY_FORTRESS : EMPIRE_POLICY_WAR;
+    }
+    game_policy_set(g, pi, pol);
+}
+
 static void game_ai_classic_turn_p3(struct game_s *g)
 {
     /* AI p3 slider weights
@@ -2372,6 +2393,9 @@ static void game_ai_classic_turn_p3(struct game_s *g)
         }
         if (g->rules_fair_ai) {
             game_ai_fair_colony_program(g, pi);
+        }
+        if (g->rules_policies) {
+            game_ai_policy(g, pi);
         }
     }
 }

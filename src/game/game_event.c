@@ -419,7 +419,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
             empiretechorbit_t *e = &(g->eto[player]);
             if (g->evn.have_plague != 1) {
                 int v;
-                v = game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
+                v = game_get_tech_prod(g, p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
                 g->evn.plague_val -= v;
                 v = ((rnd_1_n(6, &g->seed) + 4) * p->pop) / 100;
                 SETMIN(v, p->pop);
@@ -505,7 +505,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
         if ((g->evn.have_nova != 1) && (player != PLAYER_NONE)) {
             empiretechorbit_t *e = &(g->eto[player]);
             int v;
-            v = game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
+            v = game_get_tech_prod(g, p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
             g->evn.nova_val -= v;
             if (g->evn.nova_val <= 0) {
                 g->evn.have_nova = 3;

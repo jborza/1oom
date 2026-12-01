@@ -6,6 +6,7 @@
 
 extern bool game_num_deterministic;
 extern bool game_num_ai_trans_range_fix;
+extern bool game_num_policies;  /* ECO-03 new-game default, copied to g->rules_policies */
 extern bool game_num_ai_personality;  /* AI-02 new-game default, copied to g->rules_ai_personality */
 extern bool game_num_anomalies;       /* GAL-04 new-game default, copied to g->rules_anomalies */
 extern bool game_num_fair_ai;          /* AI-07 new-game default, copied to g->rules_fair_ai */

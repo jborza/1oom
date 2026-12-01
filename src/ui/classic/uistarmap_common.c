@@ -956,6 +956,7 @@ void ui_starmap_add_oi_misc(struct starmap_data_s *d)
     d->oi_alt_g = uiobj_add_inputkey(MOO_KEY_g | MOO_MOD_ALT);
     d->oi_alt_p = uiobj_add_inputkey(MOO_KEY_p | MOO_MOD_ALT);
     d->oi_alt_u = uiobj_add_inputkey(MOO_KEY_u | MOO_MOD_ALT);
+    d->oi_alt_e = uiobj_add_inputkey(MOO_KEY_e | MOO_MOD_ALT);
     for (int i = 0; i < GAME_SLIDER_PRESET_NUM; ++i) {
         d->oi_preset_set[i] = uiobj_add_inputkey((MOO_KEY_1 + i) | MOO_MOD_CTRL);
         d->oi_preset_use[i] = uiobj_add_inputkey((MOO_KEY_1 + i) | MOO_MOD_ALT);
@@ -1031,6 +1032,31 @@ bool ui_starmap_handle_oi_misc(struct starmap_data_s *d, int16_t oi)
         planet_t *p = &(g->planet[planet_focus_i]);
         p->focus = (p->focus + 1) % PLANET_FOCUS_NUM;
         match = true;
+    } else if ((oi == d->oi_alt_e) && g->rules_policies) {
+        /* ECO-03: each press offers the next policy; the dialog prefixes "Do you want to" */
+        static int offer = -1;
+        empiretechorbit_t *e = &(g->eto[d->api]);
+        char buf[160];
+        if (e->policy_lock > 0) {
+            lib_sprintf(buf, sizeof(buf), "keep %s (%s)? Locked %i more years.", game_policy_name(e->policy), game_policy_effects(e->policy), e->policy_lock);
+            ui_dialog_yesno(g, d->api, buf, 50, 30, 20);
+            d->reenter = true;
+        } else {
+            if ((offer < 0) || (offer >= EMPIRE_POLICY_NUM) || (offer == e->policy)) {
+                offer = e->policy;
+            }
+            offer = (offer + 1) % EMPIRE_POLICY_NUM;
+            if (offer == e->policy) {
+                offer = (offer + 1) % EMPIRE_POLICY_NUM;
+            }
+            lib_sprintf(buf, sizeof(buf), "adopt %s (%s) for at least %i years?", game_policy_name(offer), game_policy_effects(offer), EMPIRE_POLICY_LOCK_YEARS);   /* must fit 4 lines */
+            if (ui_dialog_yesno(g, d->api, buf, 50, 30, 20)) {
+                game_policy_set(g, d->api, offer);
+                offer = -1;
+            }
+            d->reenter = true;
+        }
+        match = true;
     } else if ((oi == d->oi_alt_u) && g->rules_retrofit && (g->planet[planet_focus_i].owner == d->api)) {
         int to_tbl[NUM_SHIPDESIGNS], num, cost;
         char buf[128];
@@ -1048,6 +1074,7 @@ bool ui_starmap_handle_oi_misc(struct starmap_data_s *d, int16_t oi)
                     }
                 }
             }
+            d->reenter = true;
         }
         match = true;
     } else if ((oi == d->oi_alt_r) && game_reloc_dest_ok(g, planet_focus_i, d->api)) {

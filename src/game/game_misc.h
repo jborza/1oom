@@ -26,9 +26,14 @@ extern int game_get_min_dist(const struct game_s *g, int player_i, int planet_i)
 extern int game_adjust_prod_by_special(int prod, planet_special_t special);
 extern int game_get_pop_growth_max(const struct game_s *g, const planet_t *p, int max_pop3);
 extern int game_get_pop_growth_for_eco(const struct game_s *g, const planet_t *p, int eco);
-extern int game_adjust_prod_by_planet(int prod, const planet_t *p, race_t race, planet_slider_i_t si);
-extern int game_planet_focus_bonus(const planet_t *p, planet_slider_i_t si);
-extern int game_get_tech_prod(int prod, int slider, race_t race, const planet_t *p);
+extern int game_adjust_prod_by_planet(const struct game_s *g, int prod, const planet_t *p, race_t race, planet_slider_i_t si);
+extern int game_planet_focus_bonus(const struct game_s *g, const planet_t *p, planet_slider_i_t si);
+/* ECO-03 empire policies */
+extern const char *game_policy_name(int pol);
+extern const char *game_policy_effects(int pol);
+extern int game_policy_bonus(const struct game_s *g, player_id_t pi, planet_slider_i_t si);
+extern bool game_policy_set(struct game_s *g, player_id_t pi, int pol);
+extern int game_get_tech_prod(const struct game_s *g, int prod, int slider, race_t race, const planet_t *p);
 extern void game_print_prod_of_total(const struct game_s *g, player_id_t pi, int prod, char *buf, size_t bufsize);
 extern bool game_xy_is_in_nebula(const struct game_s *g, int x, int y);
 extern int game_calc_eta_ship(const struct game_s *g, int speed, int x0, int y0, int x1, int y1);

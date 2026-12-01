@@ -307,7 +307,9 @@ static int game_save_encode_eto(uint8_t *buf, int pos, const empiretechorbit_t *
     SG_1OOM_EN_U8(e->ai_p2_countdown);
     SG_1OOM_EN_BV(e->contact, PLAYER_NUM);
     SG_1OOM_EN_BV(e->contact_broken, PLAYER_NUM);
-    SG_1OOM_EN_DUMMY(4);
+    SG_1OOM_EN_U8(e->policy);       /* ECO-03, was padding */
+    SG_1OOM_EN_U8(e->policy_lock);
+    SG_1OOM_EN_DUMMY(2);
     SG_1OOM_EN_TBL_U16(e->relation1, pnum);
     SG_1OOM_EN_TBL_U16(e->relation2, pnum);
     SG_1OOM_EN_TBL_U8(e->diplo_type, pnum);
@@ -399,7 +401,9 @@ static int game_save_decode_eto(const uint8_t *buf, int pos, empiretechorbit_t *
     SG_1OOM_DE_U8(e->ai_p2_countdown);
     SG_1OOM_DE_BV(e->contact, PLAYER_NUM);
     SG_1OOM_DE_BV(e->contact_broken, PLAYER_NUM);
-    SG_1OOM_DE_DUMMY(4);
+    SG_1OOM_DE_U8(e->policy);
+    SG_1OOM_DE_U8(e->policy_lock);
+    SG_1OOM_DE_DUMMY(2);
     SG_1OOM_DE_TBL_U16(e->relation1, pnum);
     SG_1OOM_DE_TBL_U16(e->relation2, pnum);
     SG_1OOM_DE_TBL_U8(e->diplo_type, pnum);
@@ -694,7 +698,7 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     SG_1OOM_EN_U8(g->ai_id);
     SG_1OOM_EN_U8((g->rules_planet_traits ? 1 : 0) | (g->rules_retrofit ? 2 : 0) | (g->rules_pirates ? 4 : 0) | (g->rules_specialization ? 8 : 0) | (g->rules_more_events ? 16 : 0) | (g->rules_fair_ai ? 32 : 0) | (g->rules_anomalies ? 64 : 0) | (g->rules_ai_personality ? 128 : 0)); /* was padding; old saves read as 0 */
     SG_1OOM_EN_BV(g->ai_improved, PLAYER_NUM); /* was padding */
-    SG_1OOM_EN_DUMMY(1);
+    SG_1OOM_EN_U8(g->rules_policies ? 1 : 0);   /* second rules byte, was padding */
     SG_1OOM_EN_U8(g->active_player);
     SG_1OOM_EN_U8(g->difficulty);
     SG_1OOM_EN_U8(g->galaxy_size);
@@ -797,7 +801,11 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
         g->rules_ai_personality = (rules & 128) != 0;
     }
     SG_1OOM_DE_BV(g->ai_improved, PLAYER_NUM);
-    SG_1OOM_DE_DUMMY(1);
+    {
+        uint8_t rules2;
+        SG_1OOM_DE_U8(rules2);
+        g->rules_policies = (rules2 & 1) != 0;
+    }
     SG_1OOM_DE_U8(g->active_player);
     SG_1OOM_DE_U8(g->difficulty);
     if ((g->difficulty < 0) || (g->difficulty >= DIFFICULTY_NUM)) {

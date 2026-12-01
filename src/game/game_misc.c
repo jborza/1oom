@@ -233,7 +233,7 @@ void game_update_total_research(struct game_s *g)
         ) {
             empiretechorbit_t *e;
             e = &(g->eto[p->owner]);
-            e->total_research_bc += game_get_tech_prod(p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
+            e->total_research_bc += game_get_tech_prod(g, p->prod_after_maint, p->slider[PLANET_SLIDER_TECH], e->race, p);
         }
     }
 }
@@ -720,21 +720,71 @@ int game_get_pop_growth_for_eco(const struct game_s *g, const planet_t *p, int e
     return MIN(v, vmax);
 }
 
-/* PLN-02: +15 % for the slider(s) a planet specializes in */
-int game_planet_focus_bonus(const planet_t *p, planet_slider_i_t si)
+/* ECO-03: percent per slider (ship, def, ind, eco, tech) for each empire policy */
+static const int8_t tbl_policy_bonus[EMPIRE_POLICY_NUM][PLANET_SLIDER_NUM] = {
+    {   0,   0,   0,   0,   0 },  /* Balanced */
+    {  20,   0,   0,   0, -10 },  /* War Economy */
+    { -10, -10,   0,   0,  15 },  /* Research Drive */
+    {   0, -10,  25,   0,   0 },  /* Industrial Drive */
+    { -10,  30,   0,   0,   0 },  /* Fortress */
+    {   0, -10,   0,  25,   0 }   /* Growth */
+};
+static const char *tbl_policy_name[EMPIRE_POLICY_NUM] = {
+    "Balanced", "War Economy", "Research Drive", "Industrial Drive", "Fortress", "Growth"
+};
+static const char *tbl_policy_effects[EMPIRE_POLICY_NUM] = {
+    "no bonus", "ships +20%, research -10%", "research +15%, ships and defense -10%",
+    "industry +25%, defense -10%", "defense +30%, ships -10%", "ecology +25%, defense -10%"
+};
+
+const char *game_policy_name(int pol)
 {
+    return ((pol >= 0) && (pol < EMPIRE_POLICY_NUM)) ? tbl_policy_name[pol] : "?";
+}
+
+const char *game_policy_effects(int pol)
+{
+    return ((pol >= 0) && (pol < EMPIRE_POLICY_NUM)) ? tbl_policy_effects[pol] : "?";
+}
+
+int game_policy_bonus(const struct game_s *g, player_id_t pi, planet_slider_i_t si)
+{
+    uint8_t pol;
+    if ((!g->rules_policies) || (pi >= g->players)) {
+        return 0;
+    }
+    pol = g->eto[pi].policy;
+    return (pol < EMPIRE_POLICY_NUM) ? tbl_policy_bonus[pol][si] : 0;
+}
+
+/* returns false if the policy is locked, unchanged or the rule is off */
+bool game_policy_set(struct game_s *g, player_id_t pi, int pol)
+{
+    empiretechorbit_t *e = &(g->eto[pi]);
+    if ((!g->rules_policies) || (pol < 0) || (pol >= EMPIRE_POLICY_NUM) || (pol == e->policy) || (e->policy_lock > 0)) {
+        return false;
+    }
+    e->policy = pol;
+    e->policy_lock = EMPIRE_POLICY_LOCK_YEARS;
+    return true;
+}
+
+/* PLN-02: +15 % for the slider(s) a planet specializes in; ECO-03 adds the owner's empire policy */
+int game_planet_focus_bonus(const struct game_s *g, const planet_t *p, planet_slider_i_t si)
+{
+    int v = game_policy_bonus(g, p->owner, si);
     switch (p->focus) {
-        case PLANET_FOCUS_INDUSTRIAL: return (si == PLANET_SLIDER_IND) ? 15 : 0;
-        case PLANET_FOCUS_MILITARY: return ((si == PLANET_SLIDER_SHIP) || (si == PLANET_SLIDER_DEF)) ? 15 : 0;
-        case PLANET_FOCUS_RESEARCH: return (si == PLANET_SLIDER_TECH) ? 15 : 0;
-        case PLANET_FOCUS_GROWTH: return (si == PLANET_SLIDER_ECO) ? 15 : 0;
-        default: return 0;
+        case PLANET_FOCUS_INDUSTRIAL: return v + ((si == PLANET_SLIDER_IND) ? 15 : 0);
+        case PLANET_FOCUS_MILITARY: return v + (((si == PLANET_SLIDER_SHIP) || (si == PLANET_SLIDER_DEF)) ? 15 : 0);
+        case PLANET_FOCUS_RESEARCH: return v + ((si == PLANET_SLIDER_TECH) ? 15 : 0);
+        case PLANET_FOCUS_GROWTH: return v + ((si == PLANET_SLIDER_ECO) ? 15 : 0);
+        default: return v;
     }
 }
 
-int game_adjust_prod_by_planet(int prod, const planet_t *p, race_t race, planet_slider_i_t si)
+int game_adjust_prod_by_planet(const struct game_s *g, int prod, const planet_t *p, race_t race, planet_slider_i_t si)
 {
-    int pct = game_planet_focus_bonus(p, si);
+    int pct = game_planet_focus_bonus(g, p, si);
     prod = game_adjust_prod_by_special(prod, p->special);
     if ((p->traits == 0) && (pct == 0)) {
         return prod;
@@ -746,7 +796,7 @@ int game_adjust_prod_by_planet(int prod, const planet_t *p, race_t race, planet_
     return prod + (prod * pct) / 100;
 }
 
-int game_get_tech_prod(int prod, int slider, race_t race, const planet_t *p)
+int game_get_tech_prod(const struct game_s *g, int prod, int slider, race_t race, const planet_t *p)
 {
     planet_special_t special = p->special;
     int v = (prod * slider) / 100;
@@ -769,7 +819,7 @@ int game_get_tech_prod(int prod, int slider, race_t race, const planet_t *p)
     if (PLANET_HAS_TRAIT(p, PLANET_TRAIT_MAGNETIC_ANOMALY)) {
         v += v / 2;
     }
-    v += (v * game_planet_focus_bonus(p, PLANET_SLIDER_TECH)) / 100;
+    v += (v * game_planet_focus_bonus(g, p, PLANET_SLIDER_TECH)) / 100;
     return MIN(v, 0x7fff);
 }
 

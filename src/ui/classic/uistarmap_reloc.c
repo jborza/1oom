@@ -125,6 +125,9 @@ void ui_starmap_reloc(struct game_s *g, player_id_t active_player)
             ui_sound_play_sfx_24();
         } else if (ui_starmap_handle_oi_misc(&d, oi1)) {
             ui_sound_play_sfx_24();
+            if (d.reenter) {
+                flag_done = true;
+            }
         } else if (oi1 == oi_search) {
             int i;
             i = ui_search(g, active_player);

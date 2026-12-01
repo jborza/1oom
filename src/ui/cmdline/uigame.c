@@ -52,6 +52,7 @@ static const struct input_cmd_s cmds_turn[] = {
     { "bscrap", "VALUE", "Scrap missile bases", 1, 1, 0, ui_cmd_planet_scrap_bases, 0 },
     { "preset", "[save] N", "Apply slider preset N (1..3) to this planet, or save its sliders as preset N", 1, 2, 0, ui_cmd_planet_preset, 0 },
     { "focus", "[b|i|m|r|g]", "Planet focus (if the rule is on): balanced, industrial,\nmilitary, research or growth; +15% to those sliders", 0, 1, 0, ui_cmd_planet_focus, 0 },
+    { "policy", "[0..5]", "Empire policy (if the rule is on): show, or set 0 balanced, 1 war economy,\n2 research drive, 3 industrial drive, 4 fortress, 5 growth; locked 10 years after a change", 0, 1, 0, ui_cmd_empirepolicy, 0 },
     { "gov", "[s|t|d|off]", "Colony governor: clean waste, build factories,\nthen put the rest into ships, tech or defense", 0, 1, 0, ui_cmd_planet_governor, 0 },
     { "reloc", "[PLANET]", "Relocate built ships to", 0, 1, 0, ui_cmd_planet_reloc, 0 },
     { "trans", "[PLANET NUM]", "Transport troops to", 0, 2, 0, ui_cmd_planet_trans, 0 },

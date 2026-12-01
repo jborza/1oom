@@ -218,7 +218,7 @@ static void game_turn_build_eco(struct game_s *g)
             ecorestore = (e->race != RACE_SILICOID) ? (p->waste / e->have_eco_restoration_n) : 0;
             p->waste += game_turn_build_eco_sub1(p->factories, game_planet_get_pop_oper_fact(g, p), p->pop, p->waste, p->max_pop2);
             ecoprod = (p->slider[PLANET_SLIDER_ECO] * p->prod_after_maint) / 100;
-            ecoprod += (ecoprod * game_planet_focus_bonus(p, PLANET_SLIDER_ECO)) / 100;   /* PLN-02 */
+            ecoprod += (ecoprod * game_planet_focus_bonus(g, p, PLANET_SLIDER_ECO)) / 100;   /* PLN-02 */
             if (e->race != RACE_SILICOID) {
                 if (ecorestore > ecoprod) {
                     p->waste -= e->have_eco_restoration_n * ecoprod;
@@ -472,7 +472,7 @@ static void game_turn_build_def(struct game_s *g)
         if (owner != PLAYER_NONE) {
             empiretechorbit_t *e = &(g->eto[owner]);
             int prod, toup;
-            prod = game_adjust_prod_by_planet((p->slider[PLANET_SLIDER_DEF] * p->prod_after_maint) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_DEF);
+            prod = game_adjust_prod_by_planet(g, (p->slider[PLANET_SLIDER_DEF] * p->prod_after_maint) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_DEF);
             prod += p->bc_to_base;
             toup = cost_diff[owner] * p->missile_bases + p->bc_upgrade_base;
             if (toup >= prod) {
@@ -551,7 +551,7 @@ static void game_turn_build_ship(struct game_s *g)
             shipresearch_t *srd = &(g->srd[owner]);
             int prod;
             uint8_t si;
-            prod = game_adjust_prod_by_planet((p->slider[PLANET_SLIDER_SHIP] * p->prod_after_maint) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_SHIP);
+            prod = game_adjust_prod_by_planet(g, (p->slider[PLANET_SLIDER_SHIP] * p->prod_after_maint) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_SHIP);
             prod += p->bc_to_ship;
             /* BUG: A 1 BC bonus for having the slider > 0.
                This bonus is not taken into account by UI */
@@ -682,7 +682,7 @@ static void game_turn_build_ind(struct game_s *g)
             e = &(g->eto[owner]);
             factold = fact = p->factories;
             cost = game_planet_get_fact_adj_cost(g, p);
-            prod = game_adjust_prod_by_planet((p->slider[PLANET_SLIDER_IND] * p->prod_after_maint) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_IND);
+            prod = game_adjust_prod_by_planet(g, (p->slider[PLANET_SLIDER_IND] * p->prod_after_maint) / 100, p, g->eto[p->owner].race, PLANET_SLIDER_IND);
             prod += p->bc_to_factory;
             bonus = (e->race == RACE_MEKLAR) ? 2 : 0;
             v = e->colonist_oper_factories - p->pop_oper_fact - bonus;
@@ -1833,6 +1833,11 @@ struct game_end_s game_turn_process(struct game_s *g)
         g->planet_focus_i[i] = old_focus[i]; /* FIXME should not be needed anymore */
     }
     ++g->year;
+    for (player_id_t i = PLAYER_0; i < g->players; ++i) {
+        if (g->eto[i].policy_lock > 0) {
+            --g->eto[i].policy_lock;    /* ECO-03 */
+        }
+    }
     if (copyprot_status == 1) {
         ui_copyprotection_lose(g, &game_end);
         return game_end;

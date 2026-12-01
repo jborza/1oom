@@ -6,6 +6,7 @@
 #include "uiempirestats.h"
 #include "comp.h"
 #include "game.h"
+#include "game_misc.h"
 #include "game_str.h"
 #include "game_stat.h"
 #include "lib.h"
@@ -89,5 +90,29 @@ int ui_cmd_empirehistory(struct game_s *g, int api, struct input_token_s *param,
         }
         putchar('\n');
     }
+    return 0;
+}
+
+/* ECO-03 */
+int ui_cmd_empirepolicy(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    const empiretechorbit_t *e = &(g->eto[api]);
+    if (!g->rules_policies) {
+        puts("Empire policies are off in this game");
+        return 0;
+    }
+    if (num_param > 0) {
+        if ((param[0].type != INPUT_TOKEN_NUMBER) || (param[0].data.num < 0) || (param[0].data.num >= EMPIRE_POLICY_NUM)) {
+            return -1;
+        }
+        if (!game_policy_set(g, api, param[0].data.num)) {
+            printf("Cannot change the policy now\n");
+        }
+    }
+    printf("Policy: %s (%s)", game_policy_name(e->policy), game_policy_effects(e->policy));
+    if (e->policy_lock > 0) {
+        printf(", locked for %i more years", e->policy_lock);
+    }
+    putchar('\n');
     return 0;
 }

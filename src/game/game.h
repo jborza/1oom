@@ -62,6 +62,8 @@ typedef struct empiretechorbit_s {
     banner_t banner;
     trait1_t trait1;
     trait2_t trait2;
+    uint8_t policy;         /* ECO-03 empire_policy_t */
+    uint8_t policy_lock;    /* ECO-03 years until the policy can change */
     int8_t ai_p3_countdown;
     int8_t ai_p2_countdown;
     BOOLVEC_DECLARE(contact, PLAYER_NUM);
@@ -279,6 +281,18 @@ typedef struct seen_s {
 #define NEBULA_MAX  4
 #define YEAR_BASE   2299
 
+/* ECO-03 empire-wide policies */
+typedef enum {
+    EMPIRE_POLICY_BALANCED = 0,
+    EMPIRE_POLICY_WAR,
+    EMPIRE_POLICY_RESEARCH,
+    EMPIRE_POLICY_INDUSTRY,
+    EMPIRE_POLICY_FORTRESS,
+    EMPIRE_POLICY_GROWTH,
+    EMPIRE_POLICY_NUM
+} empire_policy_t;
+#define EMPIRE_POLICY_LOCK_YEARS    10
+
 struct game_aux_s;
 
 /* UI-10: per-turn empire statistics (the 0..100 values of the status screen) */
@@ -308,6 +322,7 @@ struct game_s {
     bool rules_more_events;     /* EVT-01, fixed at new game */
     bool rules_fair_ai;         /* AI-07: no AI production/tech/base-cost/colony-ship bonuses */
     bool rules_anomalies;       /* GAL-04, fixed at new game */
+    bool rules_policies;        /* ECO-03 empire policies, fixed at new game */
     bool rules_ai_personality;  /* AI-02/04: AI traits shape attacks and spending, fixed at new game */
     BOOLVEC_DECLARE(ai_improved, PLAYER_NUM);   /* AI-0x improvements per player, fixed at new game */
     uint8_t galaxy_w;  /* 6 8 a c */

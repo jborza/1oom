@@ -276,6 +276,9 @@ void ui_starmap_do(struct game_s *g, player_id_t active_player)
             ui_sound_play_sfx_24();
         } else if (ui_starmap_handle_oi_misc(&d, oi1)) {
             ui_sound_play_sfx_24();
+            if (d.reenter) {
+                flag_done = true;
+            }
         } else if ((oi1 == d.sm.oi_ship) && ui_sm_ships_enabled) {
             ui_sound_play_sfx_24();
             ui_data.ui_main_loop_action = UI_MAIN_LOOP_PLANET_SHIPS;
