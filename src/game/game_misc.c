@@ -3,6 +3,8 @@
 #include <stdio.h>
 
 #include "game_misc.h"
+#include "ui.h"
+#include "game_stat.h"
 #include "bits.h"
 #include "boolvec.h"
 #include "comp.h"
@@ -782,6 +784,133 @@ bool game_project_build(struct game_s *g, uint8_t pli, int proj)
     }
     e->reserve_bc -= PLANET_PROJECT_COST;
     p->project = proj;
+    return true;
+}
+
+static const char *tbl_commander_name[] = {
+    "", "Vance", "Okoro", "Ilsa", "Tarkan", "Mirel", "Quade", "Soren", "Yara", "Brannoc",
+    "Kesh", "Lior", "Matsu", "Ondra", "Pell", "Rhee", "Sable", "Thorne", "Ulla", "Voss", "Wren"
+};
+#define COMMANDER_NAMES ((int)(sizeof(tbl_commander_name) / sizeof(tbl_commander_name[0])))
+
+const char *game_commander_name(int name)
+{
+    return ((name > 0) && (name < COMMANDER_NAMES)) ? tbl_commander_name[name] : "?";
+}
+
+int game_commander_bonus(const struct game_s *g, player_id_t pi, uint8_t star)
+{
+    int best = 0;
+    if (!(g->evn.rules3 & GAME_RULES3_COMMANDERS) || (pi >= g->players)) {
+        return 0;
+    }
+    for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+        const struct game_commander_s *c = &(g->commander[pi][k]);
+        if (c->name && (c->star == star)) {
+            SETMAX(best, 1 + c->level / 3);
+        }
+    }
+    return best;
+}
+
+/* XP from every battle fought at its star; a lost battle may kill it */
+void game_commanders_after_battle(struct game_s *g, player_id_t pi, uint8_t star, bool won)
+{
+    if (!(g->evn.rules3 & GAME_RULES3_COMMANDERS) || (pi >= g->players)) {
+        return;
+    }
+    for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+        struct game_commander_s *c = &(g->commander[pi][k]);
+        if (!c->name || (c->star != star)) {
+            continue;
+        }
+        if (!won && (rnd_1_n(4, &g->seed) == 1)) {
+            game_turnlog_add(g, 1 << pi, "Commander %s was killed in battle at %s.", game_commander_name(c->name), g->planet[star].name);
+            log_message("Commander: player %i loses %s\n", pi, game_commander_name(c->name));
+            c->name = 0;
+            continue;
+        }
+        c->xp += won ? 2 : 1;
+        if (c->xp >= (c->level * 3)) {
+            c->xp = 0;
+            if (c->level < 9) {
+                ++c->level;
+                game_turnlog_add(g, 1 << pi, "Commander %s at %s reaches level %i.", game_commander_name(c->name), g->planet[star].name, c->level);
+                log_message("Commander: player %i %s level %i\n", pi, game_commander_name(c->name), c->level);
+            }
+        }
+    }
+}
+
+static uint8_t game_commanders_biggest_fleet(const struct game_s *g, player_id_t pi)
+{
+    int best = -1, bestn = 0;
+    for (int i = 0; i < g->galaxy_stars; ++i) {
+        int n = 0;
+        for (int d = 0; d < g->eto[pi].shipdesigns_num; ++d) {
+            n += g->eto[pi].orbit[i].ships[d] * game_num_tbl_hull_w[g->srd[pi].design[d].hull];
+        }
+        if (n > bestn) {
+            bestn = n;
+            best = i;
+        }
+    }
+    return (best >= 0) ? best : PLANET_NONE;
+}
+
+/* once a turn: an empire with a free slot is offered a commander about every 25 turns;
+   AI commanders follow the biggest fleet */
+void game_commanders_turn(struct game_s *g)
+{
+    if (!(g->evn.rules3 & GAME_RULES3_COMMANDERS)) {
+        return;
+    }
+    for (player_id_t pi = PLAYER_0; pi < g->players; ++pi) {
+        uint8_t star;
+        if (!IS_ALIVE(g, pi)) {
+            continue;
+        }
+        star = game_commanders_biggest_fleet(g, pi);
+        if (star == PLANET_NONE) {
+            continue;
+        }
+        if (IS_AI(g, pi)) {
+            for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+                if (g->commander[pi][k].name) {
+                    g->commander[pi][k].star = star;
+                    break;  /* the first follows the main fleet, a second keeps its post */
+                }
+            }
+        }
+        if ((g->year >= 20) && (rnd_1_n(25, &g->seed) == 1)) {
+            for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+                struct game_commander_s *c = &(g->commander[pi][k]);
+                if (!c->name) {
+                    c->name = rnd_1_n(COMMANDER_NAMES - 1, &g->seed);
+                    c->star = star;
+                    c->level = 1;
+                    c->xp = 0;
+                    game_turnlog_add(g, 1 << pi, "Commander %s joins our navy and takes command at %s.", game_commander_name(c->name), g->planet[star].name);
+                    log_message("Commander: player %i hires %s at %s\n", pi, game_commander_name(c->name), g->planet[star].name);
+                    if (IS_HUMAN(g, pi)) {
+                        char buf[128];
+                        lib_sprintf(buf, sizeof(buf), "Commander %s joins our navy and takes command of the fleet at %s (Alt+K posts a commander to the selected planet).", game_commander_name(c->name), g->planet[star].name);
+                        ui_turn_msg(g, pi, buf);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+
+bool game_commander_move(struct game_s *g, player_id_t pi, int slot, uint8_t star)
+{
+    struct game_commander_s *c = &(g->commander[pi][slot]);
+    if (!(g->evn.rules3 & GAME_RULES3_COMMANDERS) || !c->name || (g->planet[star].owner != pi)) {
+        return false;
+    }
+    c->star = star;
     return true;
 }
 

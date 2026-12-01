@@ -1837,6 +1837,7 @@ struct game_end_s game_turn_process(struct game_s *g)
     ++g->year;
     game_diplo_memory_decay(g); /* DIP-05 */
     game_diplo_embargo_turn(g); /* DIP-08 */
+    game_commanders_turn(g);    /* SHP-04 */
     for (player_id_t i = PLAYER_0; i < g->players; ++i) {
         if (g->eto[i].policy_lock > 0) {
             --g->eto[i].policy_lock;    /* ECO-03 */

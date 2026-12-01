@@ -2561,6 +2561,12 @@ static bool game_ai_classic_battle_ai_ai_resolve_do(struct battle_s *bt)
     for (int i = 0; i < bt->s[SIDE_R].num_types; ++i) {
         wr += bt->s[SIDE_R].tbl_ships[i] * tbl_weight_r[bt->s[SIDE_R].tbl_shiptype[i]];
     }
+    if (bt->s[SIDE_L].party < PLAYER_NUM) {
+        wl = (wl * (100 + 10 * game_commander_bonus(g, bt->s[SIDE_L].party, bt->planet_i))) / 100;  /* SHP-04 */
+    }
+    if (bt->s[SIDE_R].party < PLAYER_NUM) {
+        wr = (wr * (100 + 10 * game_commander_bonus(g, bt->s[SIDE_R].party, bt->planet_i))) / 100;
+    }
     if (!game_planet_in_supply(g, bt->planet_i, bt->s[SIDE_L].party)) {
         wl = (wl * 85) / 100;  /* ECO-04 */
     }

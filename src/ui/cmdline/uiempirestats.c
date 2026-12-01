@@ -369,3 +369,27 @@ int ui_cmd_achievements(struct game_s *g, int api, struct input_token_s *param, 
     }
     return 0;
 }
+
+/* SHP-04 */
+int ui_cmd_commanders(struct game_s *g, int api, struct input_token_s *param, int num_param, void *var)
+{
+    if (!(g->evn.rules3 & GAME_RULES3_COMMANDERS)) {
+        puts("Fleet commanders are off in this game");
+        return 0;
+    }
+    if (num_param > 0) {
+        if ((param[0].type != INPUT_TOKEN_NUMBER) || (param[0].data.num < 1) || (param[0].data.num > GAME_COMMANDERS_PER_EMPIRE)
+          || !game_commander_move(g, api, param[0].data.num - 1, g->planet_focus_i[api])) {
+            return -1;
+        }
+    }
+    for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+        const struct game_commander_s *c = &(g->commander[api][k]);
+        if (c->name) {
+            printf("%i %-8s level %i (xp %i) at %s, +%i attack there\n", k + 1, game_commander_name(c->name), c->level, c->xp, g->planet[c->star].name, game_commander_bonus(g, api, c->star));
+        } else {
+            printf("%i (none)\n", k + 1);
+        }
+    }
+    return 0;
+}

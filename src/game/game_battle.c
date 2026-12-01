@@ -209,6 +209,7 @@ static void game_battle_prepare_add_ships(struct battle_s *bt, battle_side_i_t s
                     default: break;
                 }
             }
+            sp->complevel += game_commander_bonus(g, bt->s[side].party, planet_i);   /* SHP-04 */
             if (out_of_supply) {
                 sp->complevel -= 1; /* each point is 10 % to hit */
                 sp->defense = MAX(sp->defense - 1, 0);
@@ -324,6 +325,8 @@ static void game_battle_log(struct game_s *g, uint8_t pli, int att, int def, int
     if (bl->num < GAME_BATTLELOG_MAX) {
         ++bl->num;
     }
+    game_commanders_after_battle(g, att, pli, winner == att);  /* SHP-04 */
+    game_commanders_after_battle(g, def, pli, winner == def);
     if (att < PLAYER_NUM) {
         ++bl->fought[att];
         bl->won[att] += (winner == att) ? 1 : 0;

@@ -83,6 +83,19 @@ static void ui_starmap_draw_planetinfo_do(const struct game_s *g, player_id_t ap
                     lbxfont_print_str_normal(230, 44, foc[p->focus], UI_SCREEN_W, ui_scale);
                 }
             }
+            if (p->owner == api) {
+                /* SHP-04 commander tag */
+                for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+                    const struct game_commander_s *cm = &(g->commander[api][k]);
+                    if ((g->evn.rules3 & GAME_RULES3_COMMANDERS) && cm->name && (cm->star == planet_i)) {
+                        char cbuf[16];
+                        lib_sprintf(cbuf, sizeof(cbuf), "CMDR L%i", cm->level);
+                        lbxfont_select(2, 0xe, 0, 0);
+                        lbxfont_print_str_right(305, 37, cbuf, UI_SCREEN_W, ui_scale);
+                        break;
+                    }
+                }
+            }
             if (g->rules_projects && (p->project != PLANET_PROJECT_NONE) && (p->owner != PLAYER_NONE)) {
                 /* PLN-03 project tag, visible to everyone */
                 static const char *prj[PLANET_PROJECT_NUM] = { "", "YARD", "INST", "MINE", "FORT" };
@@ -988,6 +1001,7 @@ void ui_starmap_add_oi_misc(struct starmap_data_s *d)
     d->oi_alt_u = uiobj_add_inputkey(MOO_KEY_u | MOO_MOD_ALT);
     d->oi_alt_e = uiobj_add_inputkey(MOO_KEY_e | MOO_MOD_ALT);
     d->oi_alt_b = uiobj_add_inputkey(MOO_KEY_b | MOO_MOD_ALT);
+    d->oi_alt_k = uiobj_add_inputkey(MOO_KEY_k | MOO_MOD_ALT);
     for (int i = 0; i < GAME_SLIDER_PRESET_NUM; ++i) {
         d->oi_preset_set[i] = uiobj_add_inputkey((MOO_KEY_1 + i) | MOO_MOD_CTRL);
         d->oi_preset_use[i] = uiobj_add_inputkey((MOO_KEY_1 + i) | MOO_MOD_ALT);
@@ -1065,6 +1079,15 @@ bool ui_starmap_handle_oi_misc(struct starmap_data_s *d, int16_t oi)
     } else if ((oi == d->oi_alt_p) && g->rules_specialization && (g->planet[planet_focus_i].owner == d->api)) {
         planet_t *p = &(g->planet[planet_focus_i]);
         p->focus = (p->focus + 1) % PLANET_FOCUS_NUM;
+        match = true;
+    } else if ((oi == d->oi_alt_k) && (g->planet[planet_focus_i].owner == d->api)) {
+        /* SHP-04: post the next commander that is not already here */
+        for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+            if (g->commander[d->api][k].name && (g->commander[d->api][k].star != planet_focus_i)) {
+                game_commander_move(g, d->api, k, planet_focus_i);
+                break;
+            }
+        }
         match = true;
     } else if ((oi == d->oi_alt_b) && g->rules_projects && (g->planet[planet_focus_i].owner == d->api)) {
         /* PLN-03: each press offers the next unlocked project; the dialog prefixes "Do you want to" */

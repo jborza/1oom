@@ -97,7 +97,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | AI-03 | Adaptive AI | done (v1) | Improved AI builds ships when a hostile fleet outgrows its own: +2 pts head-to-head. [features/AI-03-adaptive-ai.md](features/AI-03-adaptive-ai.md) |
 | ECO-03 | Empire-wide policies | done (v1) | Six policies, 10-year lock, Alt+E; AI picks by objective. [features/ECO-03-empire-policies.md](features/ECO-03-empire-policies.md) |
 | ECO-04 | Supply lines | done (v1) | −1 attack/defense outside half fuel range of a colony; planet box shows NO SUPPLY. [features/ECO-04-supply-lines.md](features/ECO-04-supply-lines.md) |
-| SHP-04 | Fleet commanders | idea | |
+| SHP-04 | Fleet commanders | done (v1) | Commanders posted at stars: attack bonus, XP, death; Alt+K. [features/SHP-04-fleet-commanders.md](features/SHP-04-fleet-commanders.md) |
 | EVT-05 | Pirate enclaves | done (v1) | **High priority.** See feature file. |
 | EVT-03 | Ancient ruins | done via PLN-01 / GAL-04 | Ancient Ruins trait (tech on colonizing) and derelict/station anomalies. |
 | EVT-04 | Rogue AI civilizations | done (v1) | Machine hives that arrive in 2399 and spread; built on pirate bases. [features/EVT-04-rogue-machines.md](features/EVT-04-rogue-machines.md) |

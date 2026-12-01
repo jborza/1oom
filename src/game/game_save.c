@@ -32,6 +32,7 @@
 #define GAME_SAVE_SPYNET    0x31505345/*ESP1*/
 #define GAME_SAVE_BATTLES   0x314c5442/*BTL1*/
 #define GAME_SAVE_TURNLOG   0x31474f4c/*LOG1*/
+#define GAME_SAVE_COMMANDERS 0x31444d43/*CMD1*/
 #define GAME_SAVE_OFFS_VERSION  8
 #define GAME_SAVE_OFFS_NAME 16
 
@@ -842,6 +843,18 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
             pos += len;
         }
     }
+    if (g->evn.rules3 & GAME_RULES3_COMMANDERS) {
+        SG_1OOM_EN_U32(GAME_SAVE_COMMANDERS);
+        for (int i = 0; i < g->players; ++i) {
+            for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+                const struct game_commander_s *c = &(g->commander[i][k]);
+                SG_1OOM_EN_U8(c->name);
+                SG_1OOM_EN_U8(c->star);
+                SG_1OOM_EN_U8(c->level);
+                SG_1OOM_EN_U8(c->xp);
+            }
+        }
+    }
     return pos;
 }
 
@@ -1078,6 +1091,21 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
             pos += len;
         }
         tl->num = i;
+    }
+    if (((buflen - pos) >= (4 + g->players * GAME_COMMANDERS_PER_EMPIRE * 4)) && (GET_LE_32(&buf[pos]) == GAME_SAVE_COMMANDERS)) {
+        pos += 4;
+        for (int i = 0; i < g->players; ++i) {
+            for (int k = 0; k < GAME_COMMANDERS_PER_EMPIRE; ++k) {
+                struct game_commander_s *c = &(g->commander[i][k]);
+                SG_1OOM_DE_U8(c->name);
+                SG_1OOM_DE_U8(c->star);
+                SG_1OOM_DE_U8(c->level);
+                SG_1OOM_DE_U8(c->xp);
+                if (c->star >= g->galaxy_stars) {
+                    c->name = 0;
+                }
+            }
+        }
     }
     if (pos < buflen) {
         log_warning("Save: decode read len %i < got %i (left %i)\n", pos, buflen, buflen - pos);

@@ -345,6 +345,7 @@ struct game_turnlog_s {
 #define GAME_RULES3_MACHINES     2  /* EVT-04 */
 #define GAME_RULES3_VAULTS       4  /* EVT-06/07 */
 #define GAME_RULES3_LEVIATHANS   8  /* EVT-02 */
+#define GAME_RULES3_COMMANDERS   16 /* SHP-04 */
 
 /* UI-13 challenge modes */
 typedef enum {
@@ -354,6 +355,15 @@ typedef enum {
     GAME_CHALLENGE_SLOW_SCIENCE,/* human research costs +25 % */
     GAME_CHALLENGE_NUM
 } game_challenge_t;
+
+/* SHP-04 fleet commanders, posted at a star */
+#define GAME_COMMANDERS_PER_EMPIRE  2
+struct game_commander_s {
+    uint8_t name;   /* index into the name table, 0 = slot empty */
+    uint8_t star;
+    uint8_t level;  /* 1.. */
+    uint8_t xp;
+};
 
 struct game_aux_s;
 
@@ -426,6 +436,7 @@ struct game_s {
     shipdesign_t current_design[PLAYER_NUM];
     struct game_aux_s *gaux;
     uint8_t spynet[PLAYER_NUM][PLAYER_NUM]; /* ESP-04 [spy][target] network level 0..100, saved after the end mark */
+    struct game_commander_s commander[PLAYER_NUM][GAME_COMMANDERS_PER_EMPIRE]; /* SHP-04, saved after the end mark */
     struct game_turnlog_s turnlog;  /* UI-06, saved after the end mark */
     struct game_battlelog_s battlelog;  /* CBT-03, saved after the end mark */
     struct game_dipmem_s dipmem;    /* DIP-05, saved after the end mark */

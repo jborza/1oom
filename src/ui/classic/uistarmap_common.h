@@ -51,6 +51,7 @@ struct starmap_data_s {
     int16_t oi_alt_u;   /* SHP-02 refit */
     int16_t oi_alt_e;   /* ECO-03 empire policy */
     int16_t oi_alt_b;   /* PLN-03 planetary project */
+    int16_t oi_alt_k;   /* SHP-04 post a commander here */
     bool reenter;       /* a dialog ran: leave and rebuild the screen, as vanilla does after dialogs */
     int16_t oi_preset_set[3];   /* ECO-02 Ctrl+1..3 */
     int16_t oi_preset_use[3];   /* ECO-02 Alt+1..3 */
@@ -131,6 +132,7 @@ struct starmap_data_s {
         d.oi_alt_u = UIOBJI_INVALID; \
         d.oi_alt_e = UIOBJI_INVALID; \
         d.oi_alt_b = UIOBJI_INVALID; \
+        d.oi_alt_k = UIOBJI_INVALID; \
         d.reenter = false; \
         for (int i = 0; i < 3; ++i) { \
             d.oi_preset_set[i] = UIOBJI_INVALID; \

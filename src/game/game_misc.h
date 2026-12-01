@@ -34,6 +34,12 @@ extern bool game_planet_in_supply(const struct game_s *g, uint8_t pli, int party
 extern int game_supply_range(const struct game_s *g, player_id_t pi);
 /* RAC-01 racial ship traits; NULL when the race has none (vanilla Mrrshan/Alkari bonuses stay as they are) */
 extern const char *game_racial_ship_trait(const struct game_s *g, race_t race);
+/* SHP-04 fleet commanders */
+extern const char *game_commander_name(int name);
+extern int game_commander_bonus(const struct game_s *g, player_id_t pi, uint8_t star);   /* attack bonus at that star */
+extern void game_commanders_after_battle(struct game_s *g, player_id_t pi, uint8_t star, bool won);
+extern void game_commanders_turn(struct game_s *g);
+extern bool game_commander_move(struct game_s *g, player_id_t pi, int slot, uint8_t star);
 /* PLN-03 planetary projects */
 extern const char *game_project_name(int proj);
 extern const char *game_project_effects(int proj);
