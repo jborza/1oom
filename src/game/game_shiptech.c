@@ -1,6 +1,7 @@
 #include "config.h"
 
 #include "game_shiptech.h"
+#include "game.h"
 #include "game_str.h"
 #include "game_techtypes.h"
 #include "types.h"
@@ -648,8 +649,64 @@ struct shiptech_weap_s tbl_shiptech_weap[WEAPON_NUM] = {
         false, 101,
         2, { 0x46, 0x46, 0xdc, 0xdc, 0xdc, 0xd3, 0xd3 },
         0xc, 1
+    },
+    /* SHP-01: range 2, three times cost/space/power, effects of the base weapon (as Heavy Laser to Laser) */
+    { /* HEAVY MASS DRIVER */
+        &game_str_tbl_st_weap[63], &game_str_tbl_st_weapx[63],
+        5, 8, 2,
+        0, true, false, false,
+        0, 1, 1, -1,
+        270, 165, 150,
+        false, TECH_WEAP_MASS_DRIVER,
+        0, { 0x0, 0xc, 0x0, 0x0, 0x0, 0xc, 0x0 },
+        0x17, 0
+    },
+    { /* HEAVY GATLING LASER */
+        &game_str_tbl_st_weap[64], &game_str_tbl_st_weapx[64],
+        1, 4, 2,
+        0, false, false, false,
+        0, 1, 4, -1,
+        270, 60, 210,
+        false, TECH_WEAP_GATLING_LASER,
+        0, { 0x43, 0x41, 0x3f, 0x25, 0x3f, 0x41, 0x43 },
+        0x1, 0
+    },
+    { /* HEAVY NEUTRON PELLET GUN */
+        &game_str_tbl_st_weap[65], &game_str_tbl_st_weapx[65],
+        2, 5, 2,
+        0, true, false, false,
+        0, 1, 1, -1,
+        90, 45, 75,
+        false, TECH_WEAP_NEUTRON_PELLET_GUN,
+        0, { 0x0, 0xae, 0x0, 0x0, 0x0, 0xae, 0x0 },
+        0x1, 0
+    },
+    { /* HEAVY GRAVITON BEAM */
+        &game_str_tbl_st_weap[66], &game_str_tbl_st_weapx[66],
+        1, 15, 2,
+        0, false, false, false,
+        0, 1, 1, -1,
+        180, 60, 150,
+        false, TECH_WEAP_GRAVITON_BEAM,
+        2, { 0xd1, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7 },
+        0x0, 1
+    },
+    { /* HEAVY PARTICLE BEAM */
+        &game_str_tbl_st_weap[67], &game_str_tbl_st_weapx[67],
+        10, 20, 2,
+        0, true, false, false,
+        0, 1, 1, -1,
+        450, 270, 225,
+        false, TECH_WEAP_PARTICLE_BEAM,
+        0, { 0x0, 0xf, 0x0, 0x12, 0x0, 0x15, 0x0 },
+        0x21, 0
     }
 };
+
+bool game_weapon_enabled(const struct game_s *g, int w)
+{
+    return (w < WEAPON_VANILLA_NUM) || (g->evn.rules4 & GAME_RULES4_WEAPONS);
+}
 
 struct shiptech_comp_s tbl_shiptech_comp[SHIP_COMP_NUM] = {
     { &game_str_st_none, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0 },

@@ -648,7 +648,7 @@ int game_design_build_tbl_fit_weapon(struct game_s *g, struct game_design_s *gd,
         fi = tbl_shiptech_weap[i].is_bio ? TECH_FIELD_PLANETOLOGY : TECH_FIELD_WEAPON;
         group = game_design_get_weapon_group(g, &(tbl_shiptech_weap[i]));
         match = (wgroup == WEAPON_GROUP_ALL) || (wgroup == group);
-        if (game_tech_player_has_tech(g, fi, tbl_shiptech_weap[i].tech_i, gd->player_i) && match) {
+        if (game_tech_player_has_tech(g, fi, tbl_shiptech_weap[i].tech_i, gd->player_i) && match && game_weapon_enabled(g, i)) {
             uint8_t n;
             sd->wpnt[wslot] = i;
             /* TODO use binary search */
@@ -973,7 +973,7 @@ void game_design_update_haveflags(struct design_data_s *d)
         while (++wi <= d->last_avail_tech_weap) {
             tech_field_t fi;
             fi = tbl_shiptech_weap[wi].is_bio ? TECH_FIELD_PLANETOLOGY : TECH_FIELD_WEAPON;
-            if (game_tech_player_has_tech(d->g, fi, tbl_shiptech_weap[wi].tech_i, d->gd->player_i)) {
+            if (game_tech_player_has_tech(d->g, fi, tbl_shiptech_weap[wi].tech_i, d->gd->player_i) && game_weapon_enabled(d->g, wi)) {
                 sd->wpnt[i] = wi;
                 sd->wpnn[i] = 1;
                 game_design_update_engines(sd);
@@ -1041,7 +1041,7 @@ void game_design_init_maxtech_haveflags(struct design_data_s *d)
         for (weapon_t wi = WEAPON_NUCLEAR_BOMB; wi < WEAPON_NUM; ++wi) {
             tech_field_t fi;
             fi = tbl_shiptech_weap[wi].is_bio ? TECH_FIELD_PLANETOLOGY : TECH_FIELD_WEAPON;
-            if (game_tech_player_has_tech(d->g, fi, tbl_shiptech_weap[wi].tech_i, d->gd->player_i)) {
+            if (game_tech_player_has_tech(d->g, fi, tbl_shiptech_weap[wi].tech_i, d->gd->player_i) && game_weapon_enabled(d->g, wi)) {
                 j = wi;
             }
         }

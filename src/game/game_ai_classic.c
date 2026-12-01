@@ -1685,6 +1685,11 @@ static void game_ai_classic_design_ship_weapon(struct game_s *g, struct ai_turn_
     shipdesign_t *sd = &(ait->gd.sd);
     int v;
     v = game_design_build_tbl_fit_weapon(g, &ait->gd, tbl_have, sloti, WEAPON_GROUP_ALL);
+    if (v >= WEAPON_VANILLA_NUM) {
+        /* SHP-01: the picker below assumes table order is power order; extra weapons are swapped in afterwards */
+        for (v = WEAPON_VANILLA_NUM - 1; (v > 0) && (tbl_have[v] <= 0); --v) {
+        }
+    }
     if ((sloti == 0) && tbl_shiptech_weap[v].is_bomb && (ait->shiptype != 2/*bomber*/)) {
         --v;
     }
@@ -1709,6 +1714,17 @@ static void game_ai_classic_design_ship_weapon(struct game_s *g, struct ai_turn_
         sd->wpnt[sloti] = v;
         r = ((tbl_shiptech_weap[v].numfire > 0) || (tbl_shiptech_weap[v].nummiss > 0)) ? 41 : 11;
         sd->wpnn[sloti] = (tbl_have[v] * (rnd_1_n(c2 - c1 + r, &g->seed) + c1)) / 100;
+        for (int x = WEAPON_VANILLA_NUM; x < WEAPON_NUM; ++x) {
+            /* SHP-01: the heavy variant of the chosen weapon replaces it at the same total space */
+            if ((tbl_have[x] > 0) && (tbl_shiptech_weap[x].tech_i == tbl_shiptech_weap[v].tech_i)
+              && (tbl_shiptech_weap[x].is_bio == tbl_shiptech_weap[v].is_bio) && (ait->shiptype != 2/*bomber*/)
+              && (sd->wpnn[sloti] >= 3)) {
+                sd->wpnn[sloti] = (sd->wpnn[sloti] * tbl_shiptech_weap[v].space) / tbl_shiptech_weap[x].space;
+                SETMAX(sd->wpnn[sloti], 1);
+                sd->wpnt[sloti] = x;
+                break;
+            }
+        }
     }
 }
 

@@ -273,6 +273,7 @@ typedef struct gameevents_s {
     uint8_t challenge;  /* UI-13 game_challenge_t, fixed at new game, saved in former padding */
     uint8_t rules3;     /* third rules byte, fixed at new game: GAME_RULES3_* */
     uint8_t machines;   /* EVT-04: 1 once the machine civilization has arrived; EVT-02: bit 1 once leviathans arrived */
+    uint8_t rules4;     /* fourth rules byte, fixed at new game: GAME_RULES4_* */
 } gameevents_t;
 
 typedef struct seen_s {
@@ -349,6 +350,7 @@ struct game_turnlog_s {
 #define GAME_RULES3_ADVANCED     32 /* TEC-05/07 */
 #define GAME_RULES3_EXCLUSIVE    64 /* TEC-02 */
 #define GAME_RULES3_HIDDEN       128 /* GAL-05 */
+#define GAME_RULES4_WEAPONS      1  /* SHP-01 */
 #define GAME_ADVANCED_LEVEL_MAX  10
 
 /* UI-13 challenge modes */

@@ -845,6 +845,16 @@ static int savetype_en_moo13_sd(const shipdesign_t *sd, int sb)
 static int savetype_en_moo13(struct game_s *g, const char *fname)
 {
     LOG_DEBUG((2, "%s: '%s'\n", __func__, fname ? fname : "(null)"));
+    for (int i = 0; i < g->players; ++i) {
+        for (int d = 0; d < g->eto[i].shipdesigns_num; ++d) {
+            for (int k = 0; k < WEAPON_SLOT_NUM; ++k) {
+                if (g->srd[i].design[d].wpnt[k] >= WEAPON_VANILLA_NUM) {
+                    log_error("MOO1.3 saves cannot hold the SHP-01 extra weapons (design '%s')\n", g->srd[i].design[d].name);
+                    return -1;
+                }
+            }
+        }
+    }
     if ((g->galaxy_stars > 108) || (g->galaxy_size > GALAXY_SIZE_HUGE)) {
         log_error("MOO1.3 saves hold at most 108 stars (this galaxy has %i)\n", g->galaxy_stars);   /* GAL-02 */
         return -1;

@@ -610,7 +610,8 @@ static int game_save_encode_evn(uint8_t *buf, int pos, const gameevents_t *ev, i
     SG_1OOM_EN_U8(ev->challenge);   /* UI-13, was padding */
     SG_1OOM_EN_U8(ev->rules3);      /* third rules byte, was padding */
     SG_1OOM_EN_U8(ev->machines);    /* EVT-04, was padding */
-    SG_1OOM_EN_DUMMY(13);
+    SG_1OOM_EN_U8(ev->rules4);      /* fourth rules byte, was padding */
+    SG_1OOM_EN_DUMMY(12);
     SG_1OOM_EN_U8(ev->have_plague);
     SG_1OOM_EN_U8(ev->plague_player);
     SG_1OOM_EN_U8(ev->plague_planet_i);
@@ -664,7 +665,8 @@ static int game_save_decode_evn(const uint8_t *buf, int pos, gameevents_t *ev, i
     }
     SG_1OOM_DE_U8(ev->rules3);
     SG_1OOM_DE_U8(ev->machines);
-    SG_1OOM_DE_DUMMY(13);
+    SG_1OOM_DE_U8(ev->rules4);
+    SG_1OOM_DE_DUMMY(12);
     SG_1OOM_DE_U8(ev->have_plague);
     SG_1OOM_DE_U8(ev->plague_player);
     SG_1OOM_DE_U8(ev->plague_planet_i);

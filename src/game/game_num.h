@@ -7,6 +7,7 @@
 extern bool game_num_deterministic;
 extern bool game_num_ai_trans_range_fix;
 extern uint32_t game_num_challenge; /* UI-13 new-game default, copied to g->evn.challenge */
+extern bool game_num_weapons;   /* SHP-01 new-game default */
 extern bool game_num_hidden;    /* GAL-05 new-game default */
 extern bool game_num_exclusive; /* TEC-02 new-game default */
 extern bool game_num_advanced;  /* TEC-05/07 new-game default */

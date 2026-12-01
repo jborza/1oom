@@ -56,7 +56,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 | EVT-02 | Space monsters | done (v1) | Roaming space leviathans on the pirate-base mechanics. [features/EVT-02-space-leviathans.md](features/EVT-02-space-leviathans.md) |
 | EVT-07 | Multiple Orion-like mysteries | done (v1) | Guarded precursor vaults with lost-tech rewards. [features/EVT-07-precursor-vaults.md](features/EVT-07-precursor-vaults.md) |
 | SHP-02 | Ship retrofitting | done | **High priority.** |
-| SHP-01 | Additional weapons | deferred | The AI picks weapons by table index (index order = power); appending breaks that and inserting renumbers saved designs. Needs an order remap first. |
+| SHP-01 | Additional weapons | done (v1) | Five heavy variants appended after the vanilla table; the AI swaps them in after its normal pick. [features/SHP-01-extra-weapons.md](features/SHP-01-extra-weapons.md) |
 | ECO-01 | Colony governor | done | |
 | ECO-05 | Colony development automation | done via ECO-01 | The governor switches from factories to its goal when they are full. |
 | PLN-02 | Planet specialization | done | |

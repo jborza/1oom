@@ -69,7 +69,13 @@ typedef enum {
     WEAPON_CRYSTAL_RAY, /*61*/
     WEAPON_DEATH_RAY, /*62*/
     WEAPON_AMEOBA_STREAM, /*63*/
-    WEAPON_NUM /*64*/
+    /* SHP-01: heavy variants, only with the Extra Weapons rule; appended so saved designs keep their numbers */
+    WEAPON_HEAVY_MASS_DRIVER, /*64*/
+    WEAPON_HEAVY_GATLING_LASER,
+    WEAPON_HEAVY_NEUTRON_PELLET_GUN,
+    WEAPON_HEAVY_GRAVITON_BEAM,
+    WEAPON_HEAVY_PARTICLE_BEAM,
+    WEAPON_NUM
 } weapon_t;
 
 typedef enum {
@@ -303,6 +309,10 @@ struct shiptech_hull_s {
 };
 
 extern struct shiptech_weap_s tbl_shiptech_weap[WEAPON_NUM];
+#define WEAPON_VANILLA_NUM  64
+struct game_s;
+/* SHP-01: weapons past the vanilla table exist only with the Extra Weapons rule */
+extern bool game_weapon_enabled(const struct game_s *g, int w);
 extern struct shiptech_comp_s tbl_shiptech_comp[SHIP_COMP_NUM];
 extern struct shiptech_engine_s tbl_shiptech_engine[SHIP_ENGINE_NUM];
 extern struct shiptech_armor_s tbl_shiptech_armor[SHIP_ARMOR_NUM];
