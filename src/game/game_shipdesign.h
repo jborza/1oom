@@ -31,7 +31,7 @@ typedef struct shipdesign_s {
 } shipdesign_t;
 
 extern int16_t startship_num;
-extern shipdesign_t tbl_startship[NUM_SHIPDESIGNS];
-extern shipcount_t startfleet_ships[NUM_SHIPDESIGNS];
+extern shipdesign_t tbl_startship[NUM_SHIPDESIGNS_VANILLA];
+extern shipcount_t startfleet_ships[NUM_SHIPDESIGNS_VANILLA];
 
 #endif

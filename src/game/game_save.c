@@ -34,6 +34,7 @@
 #define GAME_SAVE_TURNLOG   0x31474f4c/*LOG1*/
 #define GAME_SAVE_COMMANDERS 0x31444d43/*CMD1*/
 #define GAME_SAVE_ADVANCED  0x31564441/*ADV1*/
+#define GAME_SAVE_DESIGNS10 0x30314453/*SD10*/
 #define GAME_SAVE_OFFS_VERSION  8
 #define GAME_SAVE_OFFS_NAME 16
 
@@ -114,7 +115,8 @@ static int game_save_encode_planet(uint8_t *buf, int pos, const planet_t *p, int
     SG_1OOM_EN_U16(p->factories);
     SG_1OOM_EN_TBL_U16(p->slider, PLANET_SLIDER_NUM);
     SG_1OOM_EN_TBL_U8(p->slider_lock, PLANET_SLIDER_NUM);
-    SG_1OOM_EN_U8(p->buildship);
+    /* SHP-03: the stargate is 6 in the vanilla layout; designs 7..10 are kept in the SD10 block */
+    SG_1OOM_EN_U8((p->buildship == BUILDSHIP_STARGATE) ? NUM_SHIPDESIGNS_VANILLA : ((p->buildship >= NUM_SHIPDESIGNS_VANILLA) ? 0 : p->buildship));
     SG_1OOM_EN_U8(p->reloc);
     SG_1OOM_EN_U16(p->missile_bases);
     SG_1OOM_EN_U16(p->bc_to_base);
@@ -175,6 +177,9 @@ static int game_save_decode_planet(const uint8_t *buf, int pos, planet_t *p, int
     SG_1OOM_DE_TBL_U16(p->slider, PLANET_SLIDER_NUM);
     SG_1OOM_DE_TBL_U8(p->slider_lock, PLANET_SLIDER_NUM);
     SG_1OOM_DE_U8(p->buildship);
+    if (p->buildship == NUM_SHIPDESIGNS_VANILLA) {
+        p->buildship = BUILDSHIP_STARGATE;
+    }
     SG_1OOM_DE_U8(p->reloc);
     SG_1OOM_DE_U16(p->missile_bases);
     SG_1OOM_DE_U16(p->bc_to_base);
@@ -229,7 +234,7 @@ static int game_save_encode_enroute(uint8_t *buf, int pos, const fleet_enroute_t
         }
         SG_1OOM_EN_U8(v);
     }
-    SG_1OOM_EN_TBL_U16(r->ships, NUM_SHIPDESIGNS);
+    SG_1OOM_EN_TBL_U16(r->ships, NUM_SHIPDESIGNS_VANILLA);
     return pos;
 }
 
@@ -245,7 +250,7 @@ static int game_save_decode_enroute(const uint8_t *buf, int pos, fleet_enroute_t
         r->speed = v & 0x7f;
         r->retreat = ((v & 0x80) != 0);
     }
-    SG_1OOM_DE_TBL_U16(r->ships, NUM_SHIPDESIGNS);
+    SG_1OOM_DE_TBL_U16(r->ships, NUM_SHIPDESIGNS_VANILLA);
     return pos;
 }
 
@@ -276,7 +281,7 @@ static int game_save_encode_orbits(uint8_t *buf, int pos, const fleet_orbit_t *o
     for (uint8_t i = 0; i < planets; ++i) {
         bool any_ships;
         any_ships = false;
-        for (int j = 0; j < NUM_SHIPDESIGNS; ++j) {
+        for (int j = 0; j < NUM_SHIPDESIGNS_VANILLA; ++j) {
             if (o[i].ships[j] != 0) {
                 any_ships = true;
                 break;
@@ -284,7 +289,7 @@ static int game_save_encode_orbits(uint8_t *buf, int pos, const fleet_orbit_t *o
         }
         if (any_ships) {
             SG_1OOM_EN_U8(i);
-            SG_1OOM_EN_TBL_U16(o[i].ships, NUM_SHIPDESIGNS);
+            SG_1OOM_EN_TBL_U16(o[i].ships, NUM_SHIPDESIGNS_VANILLA);
         }
     }
     SG_1OOM_EN_U8(PLANET_NONE);
@@ -302,7 +307,7 @@ static int game_save_decode_orbits(const uint8_t *buf, int pos, fleet_orbit_t *o
             log_error("Save: decode orbit planet %i >= %i max\n", i, planets);
             return -1;
         }
-        SG_1OOM_DE_TBL_U16(o[i].ships, NUM_SHIPDESIGNS);
+        SG_1OOM_DE_TBL_U16(o[i].ships, NUM_SHIPDESIGNS_VANILLA);
     }
     log_error("Save: decode orbit terminator missing\n");
     return -1;
@@ -557,9 +562,9 @@ static int game_save_encode_srd(uint8_t *buf, int pos, const shipresearch_t *srd
         SG_1OOM_EN_TBL_TBL_U8(srd->researchlist[f], TECH_TIER_NUM, 3);
     }
     SG_1OOM_EN_TBL_TBL_U8(srd->researchcompleted, TECH_FIELD_NUM, TECH_PER_FIELD);
-    SG_1OOM_EN_DUMMY(NUM_SHIPDESIGNS);
-    SG_1OOM_EN_TBL_U16(srd->year, NUM_SHIPDESIGNS);
-    SG_1OOM_EN_DUMMY(NUM_SHIPDESIGNS * 4);
+    SG_1OOM_EN_DUMMY(NUM_SHIPDESIGNS_VANILLA);
+    SG_1OOM_EN_TBL_U16(srd->year, NUM_SHIPDESIGNS_VANILLA);
+    SG_1OOM_EN_DUMMY(NUM_SHIPDESIGNS_VANILLA * 4);
     return pos;
 }
 
@@ -572,9 +577,9 @@ static int game_save_decode_srd(const uint8_t *buf, int pos, shipresearch_t *srd
         SG_1OOM_DE_TBL_TBL_U8(srd->researchlist[f], TECH_TIER_NUM, 3);
     }
     SG_1OOM_DE_TBL_TBL_U8(srd->researchcompleted, TECH_FIELD_NUM, TECH_PER_FIELD);
-    SG_1OOM_DE_DUMMY(NUM_SHIPDESIGNS);
-    SG_1OOM_DE_TBL_U16(srd->year, NUM_SHIPDESIGNS);
-    SG_1OOM_DE_DUMMY(NUM_SHIPDESIGNS * 4);
+    SG_1OOM_DE_DUMMY(NUM_SHIPDESIGNS_VANILLA);
+    SG_1OOM_DE_TBL_U16(srd->year, NUM_SHIPDESIGNS_VANILLA);
+    SG_1OOM_DE_DUMMY(NUM_SHIPDESIGNS_VANILLA * 4);
     return pos;
 }
 
@@ -638,7 +643,7 @@ static int game_save_encode_evn(uint8_t *buf, int pos, const gameevents_t *ev, i
     SG_1OOM_EN_U8(ev->have_guardian);
     SG_1OOM_EN_TBL_U8(ev->home, pnum);
     SG_1OOM_EN_U8(ev->report_stars);
-    SG_1OOM_EN_TBL_TBL_U32(ev->new_ships, pnum, NUM_SHIPDESIGNS);
+    SG_1OOM_EN_TBL_TBL_U32(ev->new_ships, pnum, NUM_SHIPDESIGNS_VANILLA);
     SG_1OOM_EN_TBL_TBL_U16(ev->spies_caught, pnum, pnum);
     SG_1OOM_EN_TBL_TBL_U16(ev->ceasefire, pnum, pnum);
     for (int i = 0; i < pnum; ++i) {
@@ -693,7 +698,7 @@ static int game_save_decode_evn(const uint8_t *buf, int pos, gameevents_t *ev, i
     SG_1OOM_DE_U8(ev->have_guardian);
     SG_1OOM_DE_TBL_U8(ev->home, pnum);
     SG_1OOM_DE_U8(ev->report_stars);
-    SG_1OOM_DE_TBL_TBL_U32(ev->new_ships, pnum, NUM_SHIPDESIGNS);
+    SG_1OOM_DE_TBL_TBL_U32(ev->new_ships, pnum, NUM_SHIPDESIGNS_VANILLA);
     SG_1OOM_DE_TBL_TBL_U16(ev->spies_caught, pnum, pnum);
     SG_1OOM_DE_TBL_TBL_U16(ev->ceasefire, pnum, pnum);
     for (int i = 0; i < pnum; ++i) {
@@ -861,6 +866,46 @@ static int game_save_encode(uint8_t *buf, int buflen, const struct game_s *g, ui
     if (g->evn.rules3 & GAME_RULES3_ADVANCED) {
         SG_1OOM_EN_U32(GAME_SAVE_ADVANCED);
         SG_1OOM_EN_TBL_TBL_U8(g->advanced, g->players, TECH_FIELD_NUM);
+    }
+    {
+        /* SHP-03: slots 7..10 of the fixed 6-slot tables, only when someone has more than 6 designs */
+        bool need = false;
+        const int x = NUM_SHIPDESIGNS - NUM_SHIPDESIGNS_VANILLA;
+        for (int i = 0; i < g->players; ++i) {
+            need |= (g->eto[i].shipdesigns_num > NUM_SHIPDESIGNS_VANILLA);
+        }
+        if (need) {
+            SG_1OOM_EN_U32(GAME_SAVE_DESIGNS10);
+            for (int i = 0; i < g->players; ++i) {
+                for (int k = 0; k < x; ++k) {
+                    SG_1OOM_EN_U16(g->srd[i].year[NUM_SHIPDESIGNS_VANILLA + k]);
+                    SG_1OOM_EN_U32(g->evn.new_ships[i][NUM_SHIPDESIGNS_VANILLA + k]);
+                }
+                for (int pl = 0; pl < g->galaxy_stars; ++pl) {
+                    const shipcount_t *s = &(g->eto[i].orbit[pl].ships[NUM_SHIPDESIGNS_VANILLA]);
+                    bool any = false;
+                    for (int k = 0; k < x; ++k) {
+                        any |= (s[k] != 0);
+                    }
+                    if (any) {
+                        SG_1OOM_EN_U8(pl);
+                        SG_1OOM_EN_TBL_U16(s, x);
+                    }
+                }
+                SG_1OOM_EN_U8(PLANET_NONE);
+            }
+            for (int i = 0; i < g->enroute_num; ++i) {
+                SG_1OOM_EN_TBL_U16(&(g->enroute[i].ships[NUM_SHIPDESIGNS_VANILLA]), x);
+            }
+            for (int pl = 0; pl < g->galaxy_stars; ++pl) {
+                uint8_t b = g->planet[pl].buildship;
+                if ((b >= NUM_SHIPDESIGNS_VANILLA) && (b < NUM_SHIPDESIGNS)) {
+                    SG_1OOM_EN_U8(pl);
+                    SG_1OOM_EN_U8(b);
+                }
+            }
+            SG_1OOM_EN_U8(PLANET_NONE);
+        }
     }
     return pos;
 }
@@ -1117,6 +1162,58 @@ static int game_save_decode(const uint8_t *buf, int buflen, struct game_s *g, ui
     if (((buflen - pos) >= (4 + g->players * TECH_FIELD_NUM)) && (GET_LE_32(&buf[pos]) == GAME_SAVE_ADVANCED)) {
         pos += 4;
         SG_1OOM_DE_TBL_TBL_U8(g->advanced, g->players, TECH_FIELD_NUM);
+    }
+    if (((buflen - pos) >= 4) && (GET_LE_32(&buf[pos]) == GAME_SAVE_DESIGNS10)) {
+        const int x = NUM_SHIPDESIGNS - NUM_SHIPDESIGNS_VANILLA;
+        pos += 4;
+        for (int i = 0; i < g->players; ++i) {
+            if ((pos + x * 6 + 1) > buflen) {
+                log_error("Save: SD10 block truncated\n");
+                return -1;
+            }
+            for (int k = 0; k < x; ++k) {
+                SG_1OOM_DE_U16(g->srd[i].year[NUM_SHIPDESIGNS_VANILLA + k]);
+                SG_1OOM_DE_U32(g->evn.new_ships[i][NUM_SHIPDESIGNS_VANILLA + k]);
+            }
+            for (int loops = 0; ; ++loops) {
+                uint8_t pl;
+                if ((loops > g->galaxy_stars) || (pos >= buflen)) {
+                    log_error("Save: SD10 orbit list broken\n");
+                    return -1;
+                }
+                SG_1OOM_DE_U8(pl);
+                if (pl == PLANET_NONE) {
+                    break;
+                }
+                if ((pl >= g->galaxy_stars) || ((pos + x * 2) > buflen)) {
+                    log_error("Save: SD10 orbit planet %i invalid\n", pl);
+                    return -1;
+                }
+                SG_1OOM_DE_TBL_U16(&(g->eto[i].orbit[pl].ships[NUM_SHIPDESIGNS_VANILLA]), x);
+            }
+        }
+        if ((pos + g->enroute_num * x * 2) > buflen) {
+            log_error("Save: SD10 block truncated\n");
+            return -1;
+        }
+        for (int i = 0; i < g->enroute_num; ++i) {
+            SG_1OOM_DE_TBL_U16(&(g->enroute[i].ships[NUM_SHIPDESIGNS_VANILLA]), x);
+        }
+        for (int loops = 0; ; ++loops) {
+            uint8_t pl, b;
+            if ((loops > g->galaxy_stars) || (pos >= buflen)) {
+                log_error("Save: SD10 build list broken\n");
+                return -1;
+            }
+            SG_1OOM_DE_U8(pl);
+            if (pl == PLANET_NONE) {
+                break;
+            }
+            SG_1OOM_DE_U8(b);
+            if ((pl < g->galaxy_stars) && (b >= NUM_SHIPDESIGNS_VANILLA) && (b < NUM_SHIPDESIGNS)) {
+                g->planet[pl].buildship = b;
+            }
+        }
     }
     if (pos < buflen) {
         log_warning("Save: decode read len %i < got %i (left %i)\n", pos, buflen, buflen - pos);

@@ -92,6 +92,8 @@ extern void game_design_scrap(struct game_s *g, player_id_t player, int shipi, b
    paid from the empire reserve; returns the number refitted (0 if not allowed or affordable) */
 extern int game_design_refit(struct game_s *g, player_id_t player, uint8_t planet_i, int from_i, int to_i, int num);
 extern int game_design_refit_cost(const struct game_s *g, player_id_t player, int from_i, int to_i);
+/* SHP-03: how many designs the player may have (10 for humans with the rule, else 6) */
+extern int game_designs_max(const struct game_s *g, player_id_t player);
 extern bool game_design_add(struct game_s *g, player_id_t player, const shipdesign_t *sd, bool update_reserve_fuel);
 extern void game_design_set_hp(shipdesign_t *sd);
 extern void game_design_update_haveflags(struct design_data_s *d);

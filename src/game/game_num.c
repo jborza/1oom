@@ -34,6 +34,7 @@ bool game_num_advanced = false;
 bool game_num_exclusive = false;
 bool game_num_hidden = false;
 bool game_num_weapons = false;
+bool game_num_ten_designs = false;
 uint32_t game_num_challenge = 0;
 int game_num_ai_improved_mask = -1;
 bool game_num_real_ai_battles = false;

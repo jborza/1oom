@@ -1123,7 +1123,7 @@ static void game_generate_home_etc(struct game_s *g, struct game_new_options_s *
                 sd->look += e->banner * SHIP_LOOK_PER_BANNER;
             }
             memcpy(&g->current_design[i], &srd->design[0], sizeof(shipdesign_t));
-            for (int j = 0; j < NUM_SHIPDESIGNS; ++j) {
+            for (int j = 0; j < NUM_SHIPDESIGNS_VANILLA; ++j) {
                 shipcount_t n;
                 n = startfleet_ships[j];
                 e->orbit[tblhome[i]].ships[j] = n;
@@ -1583,7 +1583,7 @@ int game_new(struct game_s *g, struct game_aux_s *gaux, struct game_new_options_
     }
     g->evn.challenge = (game_num_challenge < GAME_CHALLENGE_NUM) ? game_num_challenge : GAME_CHALLENGE_NONE;
     g->evn.rules3 = (game_num_racial_ships ? GAME_RULES3_RACIAL_SHIPS : 0) | (game_num_machines ? GAME_RULES3_MACHINES : 0) | (game_num_vaults ? GAME_RULES3_VAULTS : 0) | (game_num_leviathans ? GAME_RULES3_LEVIATHANS : 0) | (game_num_commanders ? GAME_RULES3_COMMANDERS : 0) | (game_num_advanced ? GAME_RULES3_ADVANCED : 0) | (game_num_exclusive ? GAME_RULES3_EXCLUSIVE : 0) | (game_num_hidden ? GAME_RULES3_HIDDEN : 0);
-    g->evn.rules4 = game_num_weapons ? GAME_RULES4_WEAPONS : 0;
+    g->evn.rules4 = (game_num_weapons ? GAME_RULES4_WEAPONS : 0) | (game_num_ten_designs ? GAME_RULES4_TEN_DESIGNS : 0);
     if (g->evn.rules3 & GAME_RULES3_VAULTS) {
         /* EVT-06/07: guarded precursor vaults, own random stream so vanilla rolls are untouched */
         uint32_t seed = (g->galaxy_seed * 2654435761u) ^ 0x5641554c;

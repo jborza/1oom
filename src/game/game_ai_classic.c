@@ -541,7 +541,7 @@ static void game_turn_fleet_send(struct game_s *g, struct ai_turn_p1_s *ait, pla
             }
         }
         if (all_sent) {
-            BOOLVEC_CLEAR(o->visible, NUM_SHIPDESIGNS);
+            BOOLVEC_CLEAR(o->visible, PLAYER_NUM);  /* WASBUG used NUM_SHIPDESIGNS, the same 6 in vanilla */
         }
     }
 }
@@ -1985,7 +1985,7 @@ static void game_ai_classic_turn_p2_do(struct game_s *g, player_id_t pi)
             game_ai_classic_design_scrap(g, pi, shipi_remove);
         }
     }
-    for (int loops = 0; (e->shipdesigns_num < NUM_SHIPDESIGNS) && (loops < 10000); ++loops) {
+    for (int loops = 0; (e->shipdesigns_num < NUM_SHIPDESIGNS_VANILLA) && (loops < 10000); ++loops) {   /* SHP-03: AIs keep 6 designs */
         int si;
         si = e->shipdesigns_num;
         if (e->shipi_colony == -1) {
@@ -1999,7 +1999,7 @@ static void game_ai_classic_turn_p2_do(struct game_s *g, player_id_t pi)
         }
         game_ai_classic_design_ship(g, ait, pi);
     }
-    if (e->shipdesigns_num < NUM_SHIPDESIGNS) {
+    if (e->shipdesigns_num < NUM_SHIPDESIGNS_VANILLA) {
         log_fatal_and_die("BUG: %s hang\n", __func__);
     }
     for (int i = 0; i < e->shipdesigns_num; ++i) {
@@ -2016,17 +2016,17 @@ static void game_ai_classic_turn_p2_do(struct game_s *g, player_id_t pi)
         }
     }
     {
-        uint8_t tbl_i[NUM_SHIPDESIGNS];
-        uint16_t tbl_year[NUM_SHIPDESIGNS];
-        for (int i = 0; i < NUM_SHIPDESIGNS; ++i) {
+        uint8_t tbl_i[NUM_SHIPDESIGNS_VANILLA];
+        uint16_t tbl_year[NUM_SHIPDESIGNS_VANILLA];
+        for (int i = 0; i < NUM_SHIPDESIGNS_VANILLA; ++i) {
             tbl_i[i] = i;
             tbl_year[i] = srd->year[i];
             if (i == e->shipi_colony) {
                 tbl_year[i] = 0;
             }
         }
-        for (int j = 0; j < NUM_SHIPDESIGNS - 1; ++j) {
-            for (int i = 0; i < NUM_SHIPDESIGNS - 1; ++i) {
+        for (int j = 0; j < NUM_SHIPDESIGNS_VANILLA - 1; ++j) {
+            for (int i = 0; i < NUM_SHIPDESIGNS_VANILLA - 1; ++i) {
                 uint16_t y1, y;
                 y1 = tbl_year[i + 1];
                 y = tbl_year[i];

@@ -692,6 +692,7 @@ static void main_menu_make_options_rules_expansion4_page(struct main_menu_data_s
     menu_make_bool(menu_allocate_item(), "Exclusive Research", &game_num_exclusive, MOO_KEY_x);
     menu_make_bool(menu_allocate_item(), "Hidden Stars", &game_num_hidden, MOO_KEY_h);
     menu_make_bool(menu_allocate_item(), "Extra Weapons", &game_num_weapons, MOO_KEY_w);
+    menu_make_bool(menu_allocate_item(), "Ten Designs", &game_num_ten_designs, MOO_KEY_t);
     menu_make_back(menu_allocate_item());
 }
 

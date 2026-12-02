@@ -1,6 +1,6 @@
 # SHP-03 — Ten active ship designs
 
-**Status:** specced (plan below, not built).
+**Status:** building. Steps 1–2 done (2026-12-02); steps 3–6 to do. With the rule on and more than 6 designs, the classic screens are not paged yet.
 
 ## Decisions (2026-12-02)
 
@@ -20,6 +20,28 @@
 3. **Vanilla layout:** the save encoder and decoder (14 sites in `game_save.c`), the MOO1.3 import and export, and `saveconv`. These must keep writing exactly 6.
 
 Busiest files: `game_ai_classic.c` (21), `uistarmap_orbit_own.c` (15), `game_save.c` (14), `game_fleet.c` (11), cmdline `uifleet.c` (7), `game_design.c` (7), `game.h` (7).
+
+## Progress
+
+**Steps 1–2 (done):**
+
+- **Capacity and limit:**
+  - `NUM_SHIPDESIGNS` is now the array capacity (10), and `NUM_SHIPDESIGNS_VANILLA` (6) is used for the save layout, the MOO1.3 formats and the starting-fleet tables.
+  - `game_designs_max()` is the per-player limit: 10 for humans with the rule, 6 otherwise. `game_design_add` and the "slots full" checks of both UIs use it.
+  - **Rule:** "Ten Designs" (`rules_ten_designs`, fourth rules byte bit 1) on Expansion page 4.
+- **Found while auditing:**
+  - **Stargate value:** `BUILDSHIP_STARGATE` was defined as `NUM_SHIPDESIGNS`, and a planet's build choice is saved. In memory it is now 10. The native save and MOO1.3 import/export translate it to and from 6, and a planet building design 7–10 is written as 0 in the vanilla section, with the real value in the trailer.
+  - **MOO1.3 macros:** the import and `saveconv` macros sized loops with `TBLLEN()`, so they would have read and written 10 ship counts at MOO1.3 offsets. They now use explicit `_N` variants with 6. MOO1.3 export refuses more than 6 designs.
+  - **AI slot loops:** the AI's "design until slots are full" loop and its scrap ordering used the capacity, so the AI would have filled 10 slots. They now use 6.
+  - **Latent overflow:** `BOOLVEC_CLEAR(o->visible, NUM_SHIPDESIGNS)` cleared a per-player bitvector. It only worked because both were 6; it now uses `PLAYER_NUM`.
+  - **Battles:** stacks 7–10 start at rows 0/7 of the edge column, then of the next column in. Asteroids no longer land on any ship; in vanilla ships never stand where asteroids are placed, so that changes nothing.
+- **Save:**
+  - **Designs:** the vanilla section already stores a variable number of designs, so designs 7–10 are stored there. An older build refuses such a save rather than losing ships.
+  - **Fixed 6-slot tables:** ships in orbit, ships in flight, design years and new-ship counts stay 6 in the vanilla section. Slots 7–10 go in an `SD10` trailer block, written only when an empire has more than 6 designs, together with planets building designs 7–10.
+- **Tests:**
+  - 22/22 vanilla saves identical.
+  - `tests/shp03_save_roundtrip.c` loads a save, adds 4 designs, puts ships in slots 7–10 in orbit (including a planet with ships only in slot 10) and in flight, sets a build choice of design 9, years and new-ship counts, then saves, reloads and compares. The stargate is checked too. It passes, also under ASAN.
+  - **ASAN:** a 150-turn `-realbattles` AI game with the rule on ran clean.
 
 ## Plan
 

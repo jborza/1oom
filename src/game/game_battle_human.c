@@ -84,7 +84,9 @@ static void game_battle_with_human_init_sub1(struct battle_s *bt)
 
 static void game_battle_place_items(struct battle_s *bt)
 {
-    const int8_t tbl_starty[NUM_SHIPDESIGNS] = { 3, 4, 2, 5, 1, 6 };
+    /* SHP-03: stacks 7..10 go to rows 0/7 of the edge column, then of the next column in */
+    const int8_t tbl_starty[NUM_SHIPDESIGNS] = { 3, 4, 2, 5, 1, 6, 0, 7, 0, 7 };
+    const int8_t tbl_startx[NUM_SHIPDESIGNS] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 1 };
     {
         int x = 1, y = 3;
         switch (bt->item[0].side) {
@@ -102,11 +104,11 @@ static void game_battle_place_items(struct battle_s *bt)
         bt->item[0].sy = y;
     }
     for (int i = 1; i <= bt->s[SIDE_L].items; ++i) {
-        bt->item[i].sx = 0;
+        bt->item[i].sx = tbl_startx[i - 1];
         bt->item[i].sy = tbl_starty[i - 1];
     }
     for (int i = 1; i <= bt->s[SIDE_R].items; ++i) {
-        bt->item[i + bt->s[SIDE_L].items].sx = 9;
+        bt->item[i + bt->s[SIDE_L].items].sx = 9 - tbl_startx[i - 1];
         bt->item[i + bt->s[SIDE_L].items].sy = tbl_starty[i - 1];
     }
     for (int i = 0; i < bt->num_rocks; ++i) {
@@ -124,6 +126,11 @@ static void game_battle_place_items(struct battle_s *bt)
                 b = &(bt->item[0]);
                 if ((b->side != SIDE_NONE) && (abs(b->sx - x) <= 1) && (abs(b->sy - y) <= 1)) {
                     flag_ok = false;
+                }
+                for (int k = 1; k <= (bt->s[SIDE_L].items + bt->s[SIDE_R].items); ++k) {
+                    if ((bt->item[k].sx == x) && (bt->item[k].sy == y)) {
+                        flag_ok = false;    /* SHP-03: never on a ship (vanilla ships never stand in columns 2..8) */
+                    }
                 }
             }
             for (int j = 0; j < i; ++j) {

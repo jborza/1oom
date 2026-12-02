@@ -69,7 +69,7 @@ const char *game_str_tbl_home_names[RACE_NUM + 1] = {
 const char *game_str_rndempname = "Mr Random";
 const char *game_str_planet_name_orion = "Orion";
 
-const char *game_str_tbl_stship_names[NUM_SHIPDESIGNS] = {
+const char *game_str_tbl_stship_names[NUM_SHIPDESIGNS_VANILLA] = {
     "SCOUT", "FIGHTER", "DESTROYER", "BOMBER", "COLONY SHIP", "NONE"
 };
 

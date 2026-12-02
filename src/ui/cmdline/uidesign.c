@@ -824,11 +824,11 @@ int ui_cmd_design(struct game_s *g, int api, struct input_token_s *param, int nu
     sd_num = g->eto[api].shipdesigns_num;
     game_design_prepare(g, &gd, api, &g->current_design[api]);
     ok = ui_design(g, &gd, api);
-    if (ok && (sd_num == NUM_SHIPDESIGNS)) {
+    if (ok && (sd_num >= game_designs_max(g, api))) {
         ui_cmd_fleet_specs(g, api, 0, 0, 0);
         ui_cmd_fleet_scrap(g, api, 0, 0, 0);
         sd_num = g->eto[api].shipdesigns_num;
-        ok = (sd_num < NUM_SHIPDESIGNS);
+        ok = (sd_num < game_designs_max(g, api));
         if (ok) {
             game_design_look_fix(g, api, &gd.sd);
         }

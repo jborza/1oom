@@ -8,7 +8,7 @@
 
 int16_t startship_num = 5;
 
-shipdesign_t tbl_startship[NUM_SHIPDESIGNS] = {
+shipdesign_t tbl_startship[NUM_SHIPDESIGNS_VANILLA] = {
     { /* SCOUT */
       "", 10, 0, SHIP_HULL_SMALL, 0,
       { 0, 0, 0, 0 },
@@ -59,4 +59,4 @@ shipdesign_t tbl_startship[NUM_SHIPDESIGNS] = {
     }
 };
 
-shipcount_t startfleet_ships[NUM_SHIPDESIGNS] = { 2, 0, 0, 0, 1, 0 };
+shipcount_t startfleet_ships[NUM_SHIPDESIGNS_VANILLA] = { 2, 0, 0, 0, 1, 0 };

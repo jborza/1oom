@@ -190,7 +190,8 @@ typedef uint16_t shipcount_t;
 typedef uint32_t shipsum_t;
 
 #define SHIP_NAME_NUM   12
-#define NUM_SHIPDESIGNS 6
+#define NUM_SHIPDESIGNS 10          /* SHP-03 array capacity; the per-game limit is game_designs_max() */
+#define NUM_SHIPDESIGNS_VANILLA 6   /* save layout, MOO1.3, start fleets, AI */
 #define BUILDSHIP_STARGATE NUM_SHIPDESIGNS
 
 #define TECH_SPY_MAX    6

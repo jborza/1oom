@@ -155,7 +155,7 @@ ui_turn_action_t ui_game_turn(struct game_s *g, int *load_game_i_ptr, int pi)
                     sd_num = g->eto[pi].shipdesigns_num;
                     game_design_prepare(g, &gd, pi, &g->current_design[pi]);
                     ok = ui_design(g, &gd, pi);
-                    if (ok && (sd_num == NUM_SHIPDESIGNS)) {
+                    if (ok && (sd_num >= game_designs_max(g, pi))) {
                         ui_specs_before(g, pi);
                         ui_data.ui_main_loop_action = UI_MAIN_LOOP_SPECS;
                         ui_data.ui_main_loop_action_next = UI_MAIN_LOOP_SPECS;
@@ -163,7 +163,7 @@ ui_turn_action_t ui_game_turn(struct game_s *g, int *load_game_i_ptr, int pi)
                         ui_data.flag_scrap_for_new_design = true;
                         scrapi = ui_specs(g, pi, false);
                         sd_num = g->eto[pi].shipdesigns_num;
-                        ok = (sd_num < NUM_SHIPDESIGNS);
+                        ok = (sd_num < game_designs_max(g, pi));
                         if (ok) {
                             game_design_look_fix(g, pi, &gd.sd);
                         }

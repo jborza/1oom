@@ -834,11 +834,16 @@ void game_design_scrap(struct game_s *g, player_id_t player, int shipi, bool fla
     game_update_have_reserve_fuel(g);
 }
 
+int game_designs_max(const struct game_s *g, player_id_t player)
+{
+    return ((g->evn.rules4 & GAME_RULES4_TEN_DESIGNS) && IS_HUMAN(g, player)) ? NUM_SHIPDESIGNS : NUM_SHIPDESIGNS_VANILLA;
+}
+
 bool game_design_add(struct game_s *g, player_id_t player, const shipdesign_t *sd, bool update_reserve_fuel)
 {
     empiretechorbit_t *e = &(g->eto[player]);
     int num = e->shipdesigns_num;
-    if (num < NUM_SHIPDESIGNS) {
+    if (num < game_designs_max(g, player)) {
         shipresearch_t *srd = &(g->srd[player]);
         srd->design[num] = *sd;
         srd->year[num] = g->year;

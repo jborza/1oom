@@ -296,6 +296,19 @@ static bool savetype_is_moo13(struct game_s *g, const char *fname)
         } \
         item_ = t_; \
     } while (0)
+/* SHP-03: ship tables hold 10 in memory but 6 in MOO1.3 */
+#define M13_GET_TBL_16_N(item_, addr_, n_) \
+    do { \
+        for (int i_ = 0; i_ < (n_); ++i_) { \
+            item_[i_] = GET_LE_16(&save2buf[(addr_) + i_ * 2]); \
+        } \
+    } while (0)
+#define M13_SET_TBL_16_N(item_, addr_, n_) \
+    do { \
+        for (int i_ = 0; i_ < (n_); ++i_) { \
+            SET_LE_16(&save2buf[(addr_) + i_ * 2], item_[i_]); \
+        } \
+    } while (0)
 #define M13_GET_TBL_16(item_, addr_) \
     do { \
         for (int i_ = 0; i_ < TBLLEN(item_); ++i_) { \
@@ -458,6 +471,9 @@ static int savetype_de_moo13(struct game_s *g, const char *fname)
         M13_GET_TBL_16(p->slider, pb + 0x50);
         M13_GET_TBL_16(p->slider_lock, pb + 0x72);
         M13_GET_16(p->buildship, pb + 0x5a);
+        if (p->buildship == NUM_SHIPDESIGNS_VANILLA) {
+            p->buildship = BUILDSHIP_STARGATE;  /* SHP-03: the stargate is 6 in MOO1.3 */
+        }
         M13_GET_16(p->reloc, pb + 0x5c);
         M13_GET_16(p->missile_bases, pb + 0x5e);
         M13_GET_16(p->bc_to_base, pb + 0x60);
@@ -497,7 +513,7 @@ static int savetype_de_moo13(struct game_s *g, const char *fname)
         M13_GET_16(r->y, rb + 0x04);
         M13_GET_16(r->dest, rb + 0x06);
         M13_GET_8(r->speed, rb + 0x08);
-        M13_GET_TBL_16(r->ships, rb + 0x0a);
+        M13_GET_TBL_16_N(r->ships, rb + 0x0a, NUM_SHIPDESIGNS_VANILLA);
     }
     for (int i = 0; i < g->transport_num; ++i) {
         transport_t *r = &(g->transport[i]);
@@ -574,7 +590,7 @@ static int savetype_de_moo13(struct game_s *g, const char *fname)
             fleet_orbit_t *r = &(e->orbit[j]);
             int ob;
             ob = eb + 0x3a2 + j * 0x18;
-            M13_GET_TBL_16(r->ships, ob + 0x0c);
+            M13_GET_TBL_16_N(r->ships, ob + 0x0c, NUM_SHIPDESIGNS_VANILLA);
         }
         M13_GET_TBL_16(g->eto[PLAYER_0].spyreportfield[i], eb + 0xdc2);
         M13_GET_16(g->eto[PLAYER_0].spyreportyear[i], eb + 0xdce);
@@ -606,7 +622,7 @@ static int savetype_de_moo13(struct game_s *g, const char *fname)
                 ++pos;
             }
         }
-        M13_GET_TBL_16(srd->year, srdb + 0x450);
+        M13_GET_TBL_16_N(srd->year, srdb + 0x450, NUM_SHIPDESIGNS_VANILLA);
     }
     if (savetype_de_moo13_sd(&(g->current_design[PLAYER_0]), 0xe642) != 0) {
         return -1;
@@ -846,6 +862,10 @@ static int savetype_en_moo13(struct game_s *g, const char *fname)
 {
     LOG_DEBUG((2, "%s: '%s'\n", __func__, fname ? fname : "(null)"));
     for (int i = 0; i < g->players; ++i) {
+        if (g->eto[i].shipdesigns_num > NUM_SHIPDESIGNS_VANILLA) {
+            log_error("MOO1.3 saves hold at most %i ship designs (SHP-03)\n", NUM_SHIPDESIGNS_VANILLA);
+            return -1;
+        }
         for (int d = 0; d < g->eto[i].shipdesigns_num; ++d) {
             for (int k = 0; k < WEAPON_SLOT_NUM; ++k) {
                 if (g->srd[i].design[d].wpnt[k] >= WEAPON_VANILLA_NUM) {
@@ -922,7 +942,7 @@ static int savetype_en_moo13(struct game_s *g, const char *fname)
         M13_SET_16(p->factories, pb + 0x3e);
         M13_SET_TBL_16(p->slider, pb + 0x50);
         M13_SET_TBL_16(p->slider_lock, pb + 0x72);
-        M13_SET_16(p->buildship, pb + 0x5a);
+        M13_SET_16((p->buildship == BUILDSHIP_STARGATE) ? NUM_SHIPDESIGNS_VANILLA : p->buildship, pb + 0x5a);
         M13_SET_16(p->reloc, pb + 0x5c);
         M13_SET_16(p->missile_bases, pb + 0x5e);
         M13_SET_16(p->bc_to_base, pb + 0x60);
@@ -956,7 +976,7 @@ static int savetype_en_moo13(struct game_s *g, const char *fname)
         M13_SET_16(r->y, rb + 0x04);
         M13_SET_16(r->dest, rb + 0x06);
         M13_SET_8(r->speed, rb + 0x08);
-        M13_SET_TBL_16(r->ships, rb + 0x0a);
+        M13_SET_TBL_16_N(r->ships, rb + 0x0a, NUM_SHIPDESIGNS_VANILLA);
     }
     for (int i = 0; i < g->transport_num; ++i) {
         const transport_t *r = &(g->transport[i]);
@@ -1033,7 +1053,7 @@ static int savetype_en_moo13(struct game_s *g, const char *fname)
             const fleet_orbit_t *r = &(e->orbit[j]);
             int ob;
             ob = eb + 0x3a2 + j * 0x18;
-            M13_SET_TBL_16(r->ships, ob + 0x0c);
+            M13_SET_TBL_16_N(r->ships, ob + 0x0c, NUM_SHIPDESIGNS_VANILLA);
         }
         M13_SET_TBL_16(g->eto[PLAYER_0].spyreportfield[i], eb + 0xdc2);
         M13_SET_16(g->eto[PLAYER_0].spyreportyear[i], eb + 0xdce);
@@ -1065,7 +1085,7 @@ static int savetype_en_moo13(struct game_s *g, const char *fname)
                 ++pos;
             }
         }
-        M13_SET_TBL_16(srd->year, srdb + 0x450);
+        M13_SET_TBL_16_N(srd->year, srdb + 0x450, NUM_SHIPDESIGNS_VANILLA);
     }
     save2len = SAVE_MOO13_LEN;
     if (savetype_en_moo13_sd(&(g->current_design[PLAYER_0]), 0xe642) != 0) {
