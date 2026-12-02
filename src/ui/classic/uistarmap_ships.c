@@ -18,6 +18,7 @@
 #include "types.h"
 #include "uicursor.h"
 #include "uidelay.h"
+#include "uidesignpage.h"
 #include "uidefs.h"
 #include "uidraw.h"
 #include "uiobj.h"
@@ -48,29 +49,32 @@ static void ui_starmap_ships_draw_cb1(void *vptr)
     lbxgfx_draw_frame(222, 80, ui_data.gfx.starmap.relocate, UI_SCREEN_W, ui_scale);
     ui_draw_filled_rect(225, 81, 312, 160, 0, ui_scale);
 
-    const uint8_t n = g->eto[d->api].shipdesigns_num;
+    const int first = ui_design_page_first(g, d->api), end = ui_design_page_end(g, d->api);  /* SHP-03 */
     ui_data.starmap.stars_xoff1 = 0;
     ui_data.starmap.stars_xoff2 = 0;
-    for (int i = 0; i < NUM_SHIPDESIGNS; ++i) {
+    for (int i = 0; i < UI_DESIGN_PAGE_LEN; ++i) {
         int x = ui_starmap_ships_get_x(i);
         int y = ui_starmap_ships_get_y(i);
         ui_draw_stars(x, y, i * 5, 32, ui_scale);
     }
-    for (int i = 0; i < n; ++i) {
+    for (int i = first; i < end; ++i) {
         const shipdesign_t *sd = &g->srd[d->api].design[i];
         uint8_t *gfx = ui_data.gfx.ships[sd->look];
-        int x = ui_starmap_ships_get_x(i);
-        int y = ui_starmap_ships_get_y(i);
+        int x = ui_starmap_ships_get_x(i - first);
+        int y = ui_starmap_ships_get_y(i - first);
         lbxgfx_set_frame_0(gfx);
         lbxgfx_draw_frame(x, y, gfx, UI_SCREEN_W, ui_scale);
         lbxfont_select(2, 0xd, 0, 0);
         lbxfont_select_set_12_1(2, 0xa, 0, 0);
         lbxfont_print_str_center(x + 19, y + 18, sd->name, UI_SCREEN_W, ui_scale);
     }
+    if (!kbd_is_modifier(MOO_MOD_CTRL) && !kbd_is_modifier(MOO_MOD_ALT)) {
+        ui_design_page_hint(g, d->api, 311, 84);    /* the line the Ctrl/Alt hints use */
+    }
     int i = p->buildship;
-    if (i < n) {
-        int x = ui_starmap_ships_get_x(i);
-        int y = ui_starmap_ships_get_y(i);
+    if ((i >= first) && (i < end)) {
+        int x = ui_starmap_ships_get_x(i - first);
+        int y = ui_starmap_ships_get_y(i - first);
         ui_draw_box1(x - 3, y - 1, x + 40, y + 24, 0x56, 0x56, ui_scale);
     }
     if (kbd_is_modifier(MOO_MOD_CTRL)) {
@@ -94,11 +98,14 @@ void ui_starmap_ships(struct game_s *g, player_id_t active_player)
 {
     bool flag_done = false;
     int16_t oi_ship_design[NUM_SHIPDESIGNS];
-    int16_t oi_cancel, oi_accept, oi_search, oi_finished, oi_s;
+    int16_t oi_cancel, oi_accept, oi_search, oi_finished, oi_s, oi_tab = UIOBJI_INVALID;
     struct starmap_data_s d;
     ui_starmap_common_init(g, &d, active_player);
 
     planet_t *p = &(g->planet[g->planet_focus_i[active_player]]);
+    if (p->buildship < g->eto[active_player].shipdesigns_num) {
+        ui_data.design_page = p->buildship / UI_DESIGN_PAGE_LEN;  /* SHP-03: open on the page of the current choice */
+    }
 
     uiobj_table_clear();
 
@@ -133,8 +140,11 @@ void ui_starmap_ships(struct game_s *g, player_id_t active_player)
         } else if (oi1 == oi_search) {
             ui_sound_play_sfx_24();
             ui_search_set_pos(g, active_player);
+        } else if ((oi1 == oi_tab) && (oi1 != UIOBJI_INVALID)) {
+            ui_design_page_toggle(g, active_player);
         } else if (oi1 == oi_s) {
             p->buildship = (p->buildship + 1) % g->eto[active_player].shipdesigns_num;
+            ui_data.design_page = p->buildship / UI_DESIGN_PAGE_LEN;
         } else if (oi1 == oi_finished) {
             if (ui_starmap_remove_build_finished(g, active_player, p)) {
                 if (ui_extra_enabled) {
@@ -186,11 +196,13 @@ void ui_starmap_ships(struct game_s *g, player_id_t active_player)
             oi_cancel = uiobj_add_t0(227, 163, "", ui_data.gfx.starmap.reloc_bu_cancel, MOO_KEY_ESCAPE);
             oi_accept = uiobj_add_t0(271, 163, "", ui_data.gfx.starmap.reloc_bu_accept, MOO_KEY_SPACE);
             oi_s = uiobj_add_inputkey(MOO_KEY_s);
-            for (int i = 0; i < g->eto[active_player].shipdesigns_num; ++i) {
-                int x = ui_starmap_ships_get_x(i);
-                int y = ui_starmap_ships_get_y(i);
-                oi_ship_design[i] = uiobj_add_mousearea(x - 3, y - 1, x + 40, y + 24, MOO_KEY_1 + i);
+            for (int i = ui_design_page_first(g, active_player); i < ui_design_page_end(g, active_player); ++i) {
+                int k = i - ui_design_page_first(g, active_player);
+                int x = ui_starmap_ships_get_x(k);
+                int y = ui_starmap_ships_get_y(k);
+                oi_ship_design[i] = uiobj_add_mousearea(x - 3, y - 1, x + 40, y + 24, MOO_KEY_1 + k);
             }
+            oi_tab = ui_design_page_have_more(g, active_player) ? uiobj_add_inputkey(MOO_KEY_TAB) : UIOBJI_INVALID;
             oi_search = uiobj_add_inputkey(MOO_KEY_SLASH);
             ui_starmap_fill_oi_ctrl(&d);
             ui_starmap_add_oi_bottom_buttons(&d);

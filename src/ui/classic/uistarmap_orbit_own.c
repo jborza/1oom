@@ -20,6 +20,7 @@
 #include "uidraw.h"
 #include "uidefs.h"
 #include "uidelay.h"
+#include "uidesignpage.h"
 #include "uiobj.h"
 #include "uisearch.h"
 #include "uisound.h"
@@ -50,14 +51,20 @@ static void ui_starmap_orbit_own_draw_cb(void *vptr)
         y = (pf->y - ui_data.starmap.y) * 2 + 5;
         lbxgfx_draw_frame_offs_delay(x, y, !d->anim_delay, ui_data.gfx.starmap.shipbord, STARMAP_LIMITS, UI_SCREEN_W, starmap_scale);
     }
+    const int first = ui_design_list_first(d->oo.sn0.num), rows = ui_design_list_rows(d->oo.sn0.num); /* SHP-03 */
     ui_draw_filled_rect(225, 8, 314, 192, 7, ui_scale);
     lbxgfx_draw_frame(224, 5, ui_data.gfx.starmap.move_shi, UI_SCREEN_W, ui_scale);
-    if (d->oo.sn0.num < NUM_SHIPDESIGNS) {
+    if (rows < UI_DESIGN_PAGE_LEN) {
         lbxgfx_draw_frame(224, 151, ui_data.gfx.starmap.movextra, UI_SCREEN_W, ui_scale);
         ui_draw_filled_rect(228, 155, 309, 175, 7, ui_scale);
     }
     lbxfont_select_set_12_4(0, 5, 0, 0);
-    lbxfont_print_str_center(268, 11, game_str_sm_fleetdep, UI_SCREEN_W, ui_scale);
+    if (d->oo.sn0.num > UI_DESIGN_PAGE_LEN) {
+        /* SHP-03: the title shows the page */
+        lbxfont_print_str_center(268, 11, ui_data.design_page ? "SHIPS 7-10  TAB" : "SHIPS 1-6  TAB", UI_SCREEN_W, ui_scale);
+    } else {
+        lbxfont_print_str_center(268, 11, game_str_sm_fleetdep, UI_SCREEN_W, ui_scale);
+    }
 
     if (g->planet_focus_i[d->api] != d->from) {
         int dist = game_get_min_dist(g, d->api, g->planet_focus_i[d->api]);
@@ -75,7 +82,7 @@ static void ui_starmap_orbit_own_draw_cb(void *vptr)
         lbxgfx_set_frame_0(gfx);
         lbxgfx_draw_frame_offs(x0, y0, gfx, STARMAP_LIMITS, UI_SCREEN_W, starmap_scale);
         if (!ui_starmap_orbit_own_in_frange(d)) {
-            if (d->oo.sn0.num < NUM_SHIPDESIGNS) { /* WASBUG MOO1 compares to 7, resulting in text below last ship */
+            if (rows < UI_DESIGN_PAGE_LEN) { /* WASBUG MOO1 compares to 7, resulting in text below last ship */
                 lib_sprintf(buf, sizeof(buf), "%s %i %s", game_str_sm_destoor, dist, game_str_sm_parsfromcc);
                 lbxfont_select(2, 0, 0, 0);
                 lbxfont_set_gap_h(2);
@@ -105,7 +112,7 @@ static void ui_starmap_orbit_own_draw_cb(void *vptr)
                 buf[0] = '\0';
             }
             lbxfont_select_set_12_4(0, 0, 0, 0);
-            if (d->oo.sn0.num >= NUM_SHIPDESIGNS) {
+            if (rows >= UI_DESIGN_PAGE_LEN) {
                 ui_draw_filled_rect(228, 9, 309, 17, 7, ui_scale);
                 lbxfont_print_str_center(268, 11, buf, UI_SCREEN_W, ui_scale);
             } else {
@@ -113,39 +120,40 @@ static void ui_starmap_orbit_own_draw_cb(void *vptr)
             }
         }
     } else {
-        if (d->oo.sn0.num < NUM_SHIPDESIGNS) {
+        if (rows < UI_DESIGN_PAGE_LEN) {
             lbxfont_select_set_12_4(2, 0xe, 0, 0);
             lbxfont_print_str_split(230, 159, 80, game_str_sm_chdest, 2, UI_SCREEN_W, UI_SCREEN_H, ui_scale);
         }
     }
-    for (int i = 0; i < d->oo.sn0.num; ++i) {
+    for (int k = 0; k < rows; ++k) {
         const shipdesign_t *sd = &(g->srd[d->api].design[0]);
         uint8_t *gfx;
-        int st;
-        ui_draw_filled_rect(227, 22 + i * 26, 259, 46 + i * 26, 0, ui_scale);
-        ui_draw_filled_rect(264, 34 + i * 26, 310, 46 + i * 26, 0, ui_scale);
+        int st, i = first + k;
+        ui_draw_filled_rect(227, 22 + k * 26, 259, 46 + k * 26, 0, ui_scale);
+        ui_draw_filled_rect(264, 34 + k * 26, 310, 46 + k * 26, 0, ui_scale);
         ui_data.starmap.stars_xoff1 = 0;
         ui_data.starmap.stars_xoff2 = 0;
-        ui_draw_stars(227, 22 + i * 26, 0, 32, ui_scale);
+        ui_draw_stars(227, 22 + k * 26, 0, 32, ui_scale);
         st = d->oo.sn0.type[i];
         gfx = ui_data.gfx.ships[sd[st].look];
         lbxgfx_set_frame_0(gfx);
-        lbxgfx_draw_frame(227, 22 + i * 26, gfx, UI_SCREEN_W, ui_scale);
+        lbxgfx_draw_frame(227, 22 + k * 26, gfx, UI_SCREEN_W, ui_scale);
         lbxfont_select(0, 0xd, 0, 0);
         {
             int y;
-            y = 40 + i * 26;
+            y = 40 + k * 26;
             lbxfont_print_num_right(258, y, d->oo.ships[st], UI_SCREEN_W, ui_scale);
             if (ui_extra_enabled) {
-                y = 24 + i * 26;
+                y = 24 + k * 26;
                 lbxfont_select(0, 0x7, 0, 0);
                 lbxfont_print_num_right(258, y, d->oo.sn0.ships[i], UI_SCREEN_W, ui_scale);
                 lbxfont_select(0, 0xd, 0, 0);
             }
         }
         lbxfont_select_set_12_1(2, 0, 0, 0);
-        lbxfont_print_str_center(287, 25 + i * 26, sd[st].name, UI_SCREEN_W, ui_scale);
+        lbxfont_print_str_center(287, 25 + k * 26, sd[st].name, UI_SCREEN_W, ui_scale);
     }
+
     lbxgfx_set_new_frame(ui_data.gfx.starmap.reloc_bu_accept, 1);
     lbxgfx_draw_frame(271, 180, ui_data.gfx.starmap.reloc_bu_accept, UI_SCREEN_W, ui_scale);
 }
@@ -161,13 +169,14 @@ void ui_starmap_orbit_own(struct game_s *g, player_id_t active_player)
             oi_tbl_m[NUM_SHIPDESIGNS],
             oi_tbl_a[NUM_SHIPDESIGNS],
             oi_tbl_n[NUM_SHIPDESIGNS],
-            oi_tbl_s[NUM_SHIPDESIGNS]
+            oi_tbl_s[NUM_SHIPDESIGNS],
+            oi_tab = UIOBJI_INVALID
             ;
     int16_t scrollship = 0;
     struct starmap_data_s d;
     const fleet_orbit_t *r;
     const shipcount_t *os;
-    const uint8_t shiptypes[NUM_SHIPDESIGNS] = { 0, 1, 2, 3, 4, 5 };
+    const uint8_t shiptypes[NUM_SHIPDESIGNS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };   /* SHP-03: every slot */
 
     ui_starmap_common_init(g, &d, active_player);
     d.from = g->planet_focus_i[active_player];
@@ -367,11 +376,13 @@ void ui_starmap_orbit_own(struct game_s *g, player_id_t active_player)
             ui_sound_play_sfx_06();
             flag_done = true;
             ui_data.ui_main_loop_action = UI_MAIN_LOOP_STARMAP;
+        } else if ((oi1 == oi_tab) && (oi1 != UIOBJI_INVALID)) {
+            ui_data.design_page ^= 1;   /* SHP-03 */
         } else if (oi1 == oi_accept) {
 do_accept:
             ui_sound_play_sfx_24();
             if (ui_starmap_orbit_own_in_frange(&d)) {
-                game_send_fleet_from_orbit(g, active_player, d.from, g->planet_focus_i[active_player], d.oo.ships, shiptypes, 6);
+                game_send_fleet_from_orbit(g, active_player, d.from, g->planet_focus_i[active_player], d.oo.ships, shiptypes, NUM_SHIPDESIGNS);
                 game_update_visibility(g);
             }
             if ((!kbd_is_modifier(MOO_MOD_SHIFT)) || BOOLVEC_IS_CLEAR(r->visible, PLAYER_NUM)) {
@@ -464,12 +475,17 @@ do_accept:
             }
             oi_search = uiobj_add_inputkey(MOO_KEY_SLASH);
             ui_starmap_fill_oi_ctrl(&d);
-            for (int i = 0; i < d.oo.sn0.num; ++i) {
-                oi_tbl_p[i] = uiobj_add_t0(288, 35 + i * 26, "", ui_data.gfx.starmap.move_but_p, MOO_KEY_UNKNOWN);
-                oi_tbl_m[i] = uiobj_add_t0(277, 35 + i * 26, "", ui_data.gfx.starmap.move_but_m, MOO_KEY_UNKNOWN);
-                oi_tbl_a[i] = uiobj_add_t0(299, 35 + i * 26, "", ui_data.gfx.starmap.move_but_a, MOO_KEY_UNKNOWN);
-                oi_tbl_n[i] = uiobj_add_t0(265, 35 + i * 26, "", ui_data.gfx.starmap.move_but_n, MOO_KEY_UNKNOWN);
-                oi_tbl_s[i] = uiobj_add_mousewheel(227, 22 + i * 26, 319, 46 + i * 26, &scrollship);
+            {
+                int first = ui_design_list_first(d.oo.sn0.num), rows = ui_design_list_rows(d.oo.sn0.num);
+                for (int k = 0; k < rows; ++k) {
+                    int i = first + k;
+                    oi_tbl_p[i] = uiobj_add_t0(288, 35 + k * 26, "", ui_data.gfx.starmap.move_but_p, MOO_KEY_UNKNOWN);
+                    oi_tbl_m[i] = uiobj_add_t0(277, 35 + k * 26, "", ui_data.gfx.starmap.move_but_m, MOO_KEY_UNKNOWN);
+                    oi_tbl_a[i] = uiobj_add_t0(299, 35 + k * 26, "", ui_data.gfx.starmap.move_but_a, MOO_KEY_UNKNOWN);
+                    oi_tbl_n[i] = uiobj_add_t0(265, 35 + k * 26, "", ui_data.gfx.starmap.move_but_n, MOO_KEY_UNKNOWN);
+                    oi_tbl_s[i] = uiobj_add_mousewheel(227, 22 + k * 26, 319, 46 + k * 26, &scrollship);
+                }
+                oi_tab = (d.oo.sn0.num > UI_DESIGN_PAGE_LEN) ? uiobj_add_inputkey(MOO_KEY_TAB) : UIOBJI_INVALID;
             }
             ui_starmap_add_oi_bottom_buttons(&d);
             ui_starmap_add_oi_misc(&d);

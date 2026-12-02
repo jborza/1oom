@@ -21,6 +21,7 @@
 #include "types.h"
 #include "uicursor.h"
 #include "uidelay.h"
+#include "uidesignpage.h"
 #include "uidefs.h"
 #include "uidraw.h"
 #include "uiobj.h"
@@ -55,19 +56,18 @@ static void specs_draw_cb1(void *vptr)
 {
     struct specs_data_s *d = vptr;
     struct game_s *g = d->g;
-    empiretechorbit_t *e = &(g->eto[d->api]);
     shipresearch_t *srd = &(g->srd[d->api]);
 
     ui_draw_color_buf(0x3a);
     lbxgfx_draw_frame(0, 0, ui_data.gfx.starmap.viewship, UI_SCREEN_W, ui_scale);
 
-    for (int si = 0; si < e->shipdesigns_num; ++si) {
+    for (int si = ui_design_page_first(g, d->api); si < ui_design_page_end(g, d->api); ++si) {
         shipparsed_t sp;
         const shipdesign_t *sd;
         int y;
         sd = &(srd->design[si]);
         game_parsed_from_design(&sp, sd, 1);
-        y = (si << 5) + 5;
+        y = ((si - ui_design_page_first(g, d->api)) << 5) + 5;  /* SHP-03 */
         lbxgfx_draw_frame(44, y - 1, ui_data.gfx.starmap.viewshp2, UI_SCREEN_W, ui_scale);
         ui_draw_filled_rect(6, y, 37, y + 29, 0, ui_scale);
         ui_draw_stars(6, y + 1, si * 5, 32, ui_scale);
@@ -122,6 +122,7 @@ static void specs_draw_cb1(void *vptr)
         lbxfont_print_num_right(295, y + 23, sd->cost, UI_SCREEN_W, ui_scale);
     }
 
+    ui_design_page_hint(g, d->api, 318, 194);
     ui_draw_set_stars_xoffs(false);
     ui_data.starmap.frame_ship = (ui_data.starmap.frame_ship + 1) % 5;
 }
@@ -244,7 +245,7 @@ int ui_specs(struct game_s *g, player_id_t active_player, bool flag_cheat)
 {
     struct specs_data_s d;
     bool flag_done = false;
-    int16_t oi_ma, oi_tbl_scrap[NUM_SHIPDESIGNS], oi_tbl_rename[NUM_SHIPDESIGNS];
+    int16_t oi_ma, oi_tbl_scrap[NUM_SHIPDESIGNS], oi_tbl_rename[NUM_SHIPDESIGNS], oi_tab = UIOBJI_INVALID;
     int scrapi = -1;
     game_update_maint_costs(g);
 
@@ -269,7 +270,9 @@ int ui_specs(struct game_s *g, player_id_t active_player, bool flag_cheat)
         int16_t oi;
         oi = uiobj_handle_input_cond();
         ui_delay_prepare();
-        if ((oi == oi_ma) || (oi == UIOBJI_ESC)) {
+        if ((oi == oi_tab) && (oi != UIOBJI_INVALID)) {
+            ui_design_page_toggle(g, active_player);
+        } else if ((oi == oi_ma) || (oi == UIOBJI_ESC)) {
             if (!flag_cheat) {
                 ui_data.ui_main_loop_action = UI_MAIN_LOOP_FLEET;
                 ui_data.flag_scrap_for_new_design = false;
@@ -296,7 +299,7 @@ int ui_specs(struct game_s *g, player_id_t active_player, bool flag_cheat)
                 lib_strcpy(buf, srd->design[i].name, sizeof(buf));
                 lbxfont_select(0, 0xd, 0, 0);
                 d.renamei = i;
-                if (uiobj_read_str(49, (i << 5) + 7, 55, buf, SHIP_NAME_LEN - 1, 0, false, ctbl)) {
+                if (uiobj_read_str(49, ((i - ui_design_page_first(g, active_player)) << 5) + 7, 55, buf, SHIP_NAME_LEN - 1, 0, false, ctbl)) {
                     util_trim_whitespace(buf, sizeof(buf));
                     if (buf[0] != 0) {
                         lib_strcpy(srd->design[i].name, buf, SHIP_NAME_LEN);
@@ -315,15 +318,19 @@ int ui_specs(struct game_s *g, player_id_t active_player, bool flag_cheat)
                 oi_tbl_rename[i] = UIOBJI_INVALID;
             }
             uiobj_table_clear();
-            if ((sd_num > 1) && !flag_cheat) {
-                for (int i = 0; i < sd_num; ++i) {
-                    oi_tbl_scrap[i] = uiobj_add_t0(106, (i << 5) + 6, "", ui_data.gfx.starmap.viewshbt, MOO_KEY_1 + i);
+            {
+                int first = ui_design_page_first(g, active_player), end = ui_design_page_end(g, active_player);
+                if ((sd_num > 1) && !flag_cheat) {
+                    for (int i = first; i < end; ++i) {
+                        oi_tbl_scrap[i] = uiobj_add_t0(106, ((i - first) << 5) + 6, "", ui_data.gfx.starmap.viewshbt, MOO_KEY_1 + (i - first));
+                    }
                 }
-            }
-            if (!flag_cheat) {
-                for (int i = 0; i < sd_num; ++i) {
-                    oi_tbl_rename[i] = uiobj_add_mousearea(46, (i << 5) + 6, 103, (i << 5) + 13, MOO_KEY_UNKNOWN);
+                if (!flag_cheat) {
+                    for (int i = first; i < end; ++i) {
+                        oi_tbl_rename[i] = uiobj_add_mousearea(46, ((i - first) << 5) + 6, 103, ((i - first) << 5) + 13, MOO_KEY_UNKNOWN);
+                    }
                 }
+                oi_tab = ui_design_page_have_more(g, active_player) ? uiobj_add_inputkey(MOO_KEY_TAB) : UIOBJI_INVALID;
             }
             oi_ma = uiobj_add_mousearea_all(MOO_KEY_o);
             ui_draw_finish();

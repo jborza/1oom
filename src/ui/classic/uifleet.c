@@ -21,6 +21,7 @@
 #include "types.h"
 #include "uicursor.h"
 #include "uidelay.h"
+#include "uidesignpage.h"
 #include "uidefs.h"
 #include "uidraw.h"
 #include "uiobj.h"
@@ -78,14 +79,18 @@ static void fleet_draw_cb(void *vptr)
     lbxgfx_draw_frame(307, 24, ui_data.gfx.starmap.fleetbut_up, UI_SCREEN_W, ui_scale);
     lbxgfx_draw_frame(307, 156, ui_data.gfx.starmap.fleetbut_down, UI_SCREEN_W, ui_scale);
 
-    lbxfont_select_set_12_4(0, 0, 0, 0);
-    lbxfont_print_str_normal(7, 6, game_str_fl_station, UI_SCREEN_W, ui_scale);
+    if (ui_design_page_have_more(g, d->api)) {
+        ui_design_page_hint(g, d->api, 41, 7);  /* SHP-03: the page hint takes the STATION label's place */
+    } else {
+        lbxfont_select_set_12_4(0, 0, 0, 0);
+        lbxfont_print_str_normal(7, 6, game_str_fl_station, UI_SCREEN_W, ui_scale);
+    }
     num = d->num - d->pos;
     SETMIN(num, 5);
 
-    for (int i = 0; i < e->shipdesigns_num; ++i) {
+    for (int i = ui_design_page_first(g, d->api); i < ui_design_page_end(g, d->api); ++i) {
         int x0;
-        x0 = 44 * i + 48;
+        x0 = 44 * (i - ui_design_page_first(g, d->api)) + 48;  /* SHP-03 */
         lbxfont_select(2, 0xd, 0, 0);
         lbxfont_print_str_center(x0 + 19, 6, sd[i].name, UI_SCREEN_W, ui_scale);
     }
@@ -120,12 +125,12 @@ static void fleet_draw_cb(void *vptr)
         } else {
             s = e->orbit[pi].ships;
         }
-        for (int j = 0; j < e->shipdesigns_num; ++j) {
+        for (int j = ui_design_page_first(g, d->api); j < ui_design_page_end(g, d->api); ++j) {
             int ships;
             ships = s[j];
             if (ships) {
                 uint8_t *gfx_ship;
-                x0 = 44 * j + 48;
+                x0 = 44 * (j - ui_design_page_first(g, d->api)) + 48;
                 ui_draw_filled_rect(x0, y0, x0 + 36, y0 + 25, 0, ui_scale);
                 if (!FLEET_IS_ENROUTE(fi)) {
                     int tmp_xoff1 = ui_data.starmap.stars_xoff1;
@@ -204,6 +209,10 @@ enum {
     UI_SORT_SHIP3,
     UI_SORT_SHIP4,
     UI_SORT_SHIP5,
+    UI_SORT_SHIP6,  /* SHP-03 */
+    UI_SORT_SHIP7,
+    UI_SORT_SHIP8,
+    UI_SORT_SHIP9,
     UI_SORT_NUM
 };
 
@@ -305,6 +314,10 @@ UI_SORT_DEFINE_SHIP(2)
 UI_SORT_DEFINE_SHIP(3)
 UI_SORT_DEFINE_SHIP(4)
 UI_SORT_DEFINE_SHIP(5)
+UI_SORT_DEFINE_SHIP(6)
+UI_SORT_DEFINE_SHIP(7)
+UI_SORT_DEFINE_SHIP(8)
+UI_SORT_DEFINE_SHIP(9)
 
 typedef int sort_cb_t(const void *, const void *);
 
@@ -324,7 +337,15 @@ static sort_cb_t * const sort_cb_tbl[UI_SORT_NUM * 2] = {
     fleet_sort_dec_ship4,
     fleet_sort_inc_ship4,
     fleet_sort_dec_ship5,
-    fleet_sort_inc_ship5
+    fleet_sort_inc_ship5,
+    fleet_sort_dec_ship6,
+    fleet_sort_inc_ship6,
+    fleet_sort_dec_ship7,
+    fleet_sort_inc_ship7,
+    fleet_sort_dec_ship8,
+    fleet_sort_inc_ship8,
+    fleet_sort_dec_ship9,
+    fleet_sort_inc_ship9
 };
 
 static void ui_fleet_sort(struct fleet_data_s *d)
@@ -339,7 +360,7 @@ int ui_fleet(struct game_s *g, player_id_t active_player)
 {
     struct fleet_data_s d;
     bool flag_done = false, flag_scrap = false;
-    int16_t oi_up, oi_down, oi_wheel, oi_ok, oi_scrap, oi_view, oi_tbl_ship[NUM_SHIPDESIGNS], oi_tbl_line[FLEET_LINES];
+    int16_t oi_up, oi_down, oi_wheel, oi_ok, oi_scrap, oi_view, oi_tbl_ship[NUM_SHIPDESIGNS], oi_tbl_line[FLEET_LINES], oi_tab = UIOBJI_INVALID;
     int16_t oi_sort[UI_SORT_NUM];
     int ret = -1;
     int16_t scroll = 0;
@@ -386,7 +407,9 @@ int ui_fleet(struct game_s *g, player_id_t active_player)
         ui_cursor_setup_area(1, &ui_cursor_area_tbl[flag_scrap ? 0xa : 0]);
         oi = uiobj_handle_input_cond();
         ui_delay_prepare();
-        if ((oi == oi_ok) || (oi == UIOBJI_ESC)) {
+        if ((oi == oi_tab) && (oi != UIOBJI_INVALID)) {
+            ui_design_page_toggle(g, active_player);
+        } else if ((oi == oi_ok) || (oi == UIOBJI_ESC)) {
             ui_sound_play_sfx_24();
             flag_done = true;
             ui_data.ui_main_loop_action = UI_MAIN_LOOP_STARMAP;
@@ -477,21 +500,26 @@ int ui_fleet(struct game_s *g, player_id_t active_player)
                 lbxgfx_draw_frame(224, 181, ui_data.gfx.starmap.fleetbut_scrap, UI_SCREEN_W, ui_scale);
             }
             if (flag_scrap) {
-                for (int i = 0; i < g->eto[active_player].shipdesigns_num; ++i) {
+                int first = ui_design_page_first(g, active_player);
+                for (int i = first; i < ui_design_page_end(g, active_player); ++i) {
                     int x0;
-                    x0 = 44 * i + 48;
+                    x0 = 44 * (i - first) + 48;
                     oi_tbl_ship[i] = uiobj_add_mousearea(x0, 0, x0 + 38, 180, MOO_KEY_UNKNOWN);
                 }
             } else if (ui_extra_enabled) {
-                const int x0[UI_SORT_NUM] = { 0, 10, 47,  91, 134, 178, 222, 267 };
-                const int x1[UI_SORT_NUM] = { 9, 41, 87, 131, 174, 218, 262, 307 };
+                /* header click areas: index, station, then the page's design columns */
+                const int x0[UI_SORT_SHIP0 + UI_DESIGN_PAGE_LEN] = { 0, 10, 47,  91, 134, 178, 222, 267 };
+                const int x1[UI_SORT_SHIP0 + UI_DESIGN_PAGE_LEN] = { 9, 41, 87, 131, 174, 218, 262, 307 };
                 const int y0 = 5, y1 = 12;
-                int n;
-                n = UI_SORT_SHIP0 + g->eto[active_player].shipdesigns_num;
-                for (int i = 0; i < n; ++i) {
+                int first = ui_design_page_first(g, active_player), n = ui_design_page_end(g, active_player) - first;
+                for (int i = 0; i < UI_SORT_SHIP0; ++i) {
                     oi_sort[i] = uiobj_add_mousearea(x0[i], y0, x1[i], y1, MOO_KEY_UNKNOWN);
                 }
+                for (int k = 0; k < n; ++k) {
+                    oi_sort[UI_SORT_SHIP0 + first + k] = uiobj_add_mousearea(x0[UI_SORT_SHIP0 + k], y0, x1[UI_SORT_SHIP0 + k], y1, MOO_KEY_UNKNOWN);
+                }
             }
+            oi_tab = ui_design_page_have_more(g, active_player) ? uiobj_add_inputkey(MOO_KEY_TAB) : UIOBJI_INVALID;
             for (int i = 0; i < d.lines; ++i) {
                 oi_tbl_line[i] = uiobj_add_mousearea(5, 15 + i * 33, 288, 44 + i * 33, MOO_KEY_UNKNOWN);
             }

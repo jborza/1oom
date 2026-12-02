@@ -292,6 +292,7 @@ struct ui_data_s {
     ui_main_loop_action_t ui_main_loop_action_next;
     uint8_t start_planet_focus_i;
     bool flag_scrap_for_new_design;
+    uint8_t design_page;    /* SHP-03: 0 = designs 1-6, 1 = designs 7-10 on screens built for 6 */
     bool have_help;
     BOOLVEC_DECLARE(players_viewing, PLAYER_NUM);
     char strbuf[UI_STRBUF_SIZE];

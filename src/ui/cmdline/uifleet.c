@@ -43,7 +43,7 @@ static void ui_fleet_print_fleet_orbit(const struct game_s *g, int api, uint8_t 
         p = &(g->planet[planet_i]);
         lib_sprintf(buf, sizeof(buf), "%s [%i] (%i,%i) %s", game_str_fl_inorbit, planet_i, p->x, p->y, ui_planet_str(g, api, planet_i, pname, sizeof(pname)));
         printf("%-40s", buf);
-        for (int k = 0; k < NUM_SHIPDESIGNS; ++k) {
+        for (int k = 0; k < ((g->eto[pi].shipdesigns_num > NUM_SHIPDESIGNS_VANILLA) ? g->eto[pi].shipdesigns_num : NUM_SHIPDESIGNS_VANILLA); ++k) {  /* SHP-03: 6 columns unless more designs */
             printf(" %5i", r->ships[k]);
         }
         if (pi != api) {
@@ -78,7 +78,7 @@ void ui_fleet_print_fleet_enroute(const struct game_s *g, int api, const fleet_e
     const planet_t *p = &(g->planet[r->dest]);
     lib_sprintf(buf, sizeof(buf), "#F%i (%i,%i) %s [%i] %s", (int)(r - g->enroute), r->x, r->y, game_str_fl_moving, r->dest, ui_planet_str(g, api, r->dest, pname, sizeof(pname)));
     printf("%-40s", buf);
-    for (int k = 0; k < NUM_SHIPDESIGNS; ++k) {
+    for (int k = 0; k < ((g->eto[r->owner].shipdesigns_num > NUM_SHIPDESIGNS_VANILLA) ? g->eto[r->owner].shipdesigns_num : NUM_SHIPDESIGNS_VANILLA); ++k) {
         printf(" %5i", r->ships[k]);
     }
     if ((r->owner == api) || g->eto[api].have_ia_scanner) {
@@ -325,7 +325,7 @@ int ui_cmd_fleet_send(struct game_s *g, int api, struct input_token_s *param, in
         }
     }
     {
-        const uint8_t shiptypes[NUM_SHIPDESIGNS] = { 0, 1, 2, 3, 4, 5 };
+        const uint8_t shiptypes[NUM_SHIPDESIGNS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };   /* SHP-03: every slot */
         game_send_fleet_from_orbit(g, api, pfi, pti, ships, shiptypes, NUM_SHIPDESIGNS);
     }
     return 0;

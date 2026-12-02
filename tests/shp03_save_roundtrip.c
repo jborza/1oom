@@ -1,6 +1,8 @@
 /* SHP-03 self-check: designs 7..10 and their ships survive a save and load.
    Build like tests/pln01_trait_effects.c (see its header), replacing the source file.
-   usage: shp03_test SAVE (a native save with at least one fleet in flight is best) */
+   usage: shp03_test SAVE [OUT] (a native save with at least one fleet in flight is best;
+   OUT keeps a playable save with 10 designs for player 1, ships of designs 7..10 at home
+   and the homeworld building design 9) */
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -57,6 +59,12 @@ int main(int argc, char **argv)
     assert(g2.planet[home].buildship == 8);
     if (g.enroute_num > 0) {
         assert(g2.enroute[0].ships[7] == 5);
+    }
+    if (argc > 2) {
+        for (int k = 1; k <= 3; ++k) {
+            g.eto[pi].orbit[home].ships[k] = 5;   /* 9 kinds at home, so lists need two pages */
+        }
+        assert(game_save_do_save_fname(argv[2], "Ten designs", &g, 0) == 0);
     }
     /* the stargate keeps its meaning */
     g.planet[home].buildship = BUILDSHIP_STARGATE;

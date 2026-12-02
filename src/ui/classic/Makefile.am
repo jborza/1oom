@@ -71,6 +71,7 @@ libuiclassic_a_SOURCES = \
     uisearch.h \
     uisound.c \
     uisound.h \
+    uidesignpage.h \
     uispecs.c \
     uispecs.h \
     uispy_esp.c \

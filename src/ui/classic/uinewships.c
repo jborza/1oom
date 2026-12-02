@@ -32,6 +32,7 @@ struct newships_data_s {
     player_id_t api;
     uint8_t *gfx_newship;
     struct starmap_data_s sm;
+    int page;   /* SHP-03: more than 6 kinds of new ships take more than one view */
 };
 
 static void newships_load_data(struct newships_data_s *d)
@@ -57,10 +58,30 @@ static void newships_draw_cb(void *vptr)
     lbxfont_set_color_c_n(0x49, 5);
     lib_sprintf(buf, sizeof(buf), "%s%i", game_str_year, g->year + YEAR_BASE);
     lbxfont_print_str_center(x + 76, y + 9, buf, UI_SCREEN_W, ui_scale);
-    for (int i = 0; i < NUM_SHIPDESIGNS; ++i) {
+    for (int i = 0, k = 0; i < NUM_SHIPDESIGNS; ++i) {
         shipsum_t n;
         n = g->evn.new_ships[d->api][i];
-        if (n != 0) {
+        if ((n != 0) && (g->eto[d->api].shipdesigns_num > NUM_SHIPDESIGNS_VANILLA)) {
+            /* SHP-03: boxes in order of the designs that got ships, 6 per view */
+            int slot = k++ - d->page * 6;
+            if ((slot < 0) || (slot >= 6)) {
+                continue;
+            }
+            const shipdesign_t *sd = &(g->srd[d->api].design[i]);
+            uint8_t *gfx;
+            int x0 = x + 8 + (slot % 3) * 48, y0 = y + 35 + (slot / 3) * 47;
+            ui_draw_filled_rect(x0, y0, x0 + 39, y0 + 39, 0, ui_scale);
+            ui_draw_filled_rect(x0, y0 + 31, x0 + 39, y0 + 39, 0xe9, ui_scale);
+            ui_draw_line1(x0, y0 + 30, x0 + 39, y0 + 30, 0x5c, ui_scale);
+            lbxfont_select(2, 0, 0, 0);
+            lbxfont_print_str_center(x0 + 20, y0 + 33, sd->name, UI_SCREEN_W, ui_scale);
+            ui_draw_stars(x0, y0 + 2, i * 10, 40, ui_scale);
+            gfx = ui_data.gfx.ships[sd->look];
+            lbxgfx_set_frame_0(gfx);
+            lbxgfx_draw_frame(x0 + 4, y0 + 3, gfx, UI_SCREEN_W, ui_scale);
+            lbxfont_select(0, 0xd, 0, 0);
+            lbxfont_print_num_right(x0 + 36, y0 + 23, n, UI_SCREEN_W, ui_scale);
+        } else if (n != 0) {
             const shipdesign_t *sd = &(g->srd[d->api].design[i]);
             uint8_t *gfx;
             int x0, y0;
@@ -94,6 +115,7 @@ void ui_newships(struct game_s *g, int pi)
     ui_switch_1(g, pi);
     d.g = g;
     d.api = pi;
+    d.page = 0;
     ui_starmap_common_init(g, &d.sm, pi);
     d.sm.bottom_highlight = -1;
     newships_load_data(&d);
@@ -105,7 +127,15 @@ void ui_newships(struct game_s *g, int pi)
         ui_delay_prepare();
         oi = uiobj_handle_input_cond();
         if (oi != 0) {
-            flag_done = true;
+            int kinds = 0;
+            for (int i = 0; i < NUM_SHIPDESIGNS; ++i) {
+                kinds += (g->evn.new_ships[pi][i] != 0) ? 1 : 0;
+            }
+            if ((g->eto[pi].shipdesigns_num > NUM_SHIPDESIGNS_VANILLA) && (((d.page + 1) * 6) < kinds)) {
+                ++d.page;   /* SHP-03: show the rest first */
+            } else {
+                flag_done = true;
+            }
         }
         if (!flag_done) {
             newships_draw_cb(&d);

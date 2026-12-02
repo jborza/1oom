@@ -1,6 +1,10 @@
 # SHP-03 — Ten active ship designs
 
-**Status:** building. Steps 1–2 done (2026-12-02); steps 3–6 to do. With the rule on and more than 6 designs, the classic screens are not paged yet.
+**Status:** done (2026-12-02). Checked on screen with tests/tools/ui_shot.sh.
+
+![Fleet screen, designs 7–10](img/SHP-03-fleet-page2.png)
+
+![Build and fleet-deployment panels](img/SHP-03-panels.png)
 
 ## Decisions (2026-12-02)
 
@@ -42,6 +46,36 @@ Busiest files: `game_ai_classic.c` (21), `uistarmap_orbit_own.c` (15), `game_sav
   - 22/22 vanilla saves identical.
   - `tests/shp03_save_roundtrip.c` loads a save, adds 4 designs, puts ships in slots 7–10 in orbit (including a planet with ships only in slot 10) and in flight, sets a build choice of design 9, years and new-ship counts, then saves, reloads and compares. The stargate is checked too. It passes, also under ASAN.
   - **ASAN:** a 150-turn `-realbattles` AI game with the rule on ran clean.
+
+**Steps 3–6 (done):**
+
+- **Game logic:** loops over the full capacity were already safe, because empty slots hold zeros.
+- **Fixed while checking:** sending ships from orbit passed a fixed type list of 6.
+  - **Classic UI:** passed count 6, so designs 7–10 could never leave a star.
+  - **Cmdline UI:** passed `NUM_SHIPDESIGNS` with only 6 types filled in, which would have added slots 7–10 to design 1.
+  - Both now pass all 10 types; vanilla is unchanged because those slots are empty.
+- **Classic screens:** paged with TAB. `ui_data.design_page` is shared, so a page chosen on one screen carries to the next.
+
+  | Screen | How |
+  |---|---|
+  | Fleets | design columns of the page; the header sort and scrap click areas follow the page. The sort table has entries for designs 7–10. "TAB 7-10" replaces the STATION label. |
+  | Ship specs / scrap | rows of the page; number keys 1–6 are page-relative; hint at the bottom right |
+  | Build choice (starmap ships panel) | opens on the page of the planet's current choice; S jumps to the new choice's page; hint on the panel's top line |
+  | Fleet deployment (own orbit) | pages the list of kinds present; the title becomes "SHIPS 1-6 / 7-10 TAB". The layout checks now compare rows on the page with 6, so they are unchanged for up to 6 kinds. |
+  | Enemy orbit, fleet in flight | page the 2-column grid of kinds present |
+  | New ships | with more than 6 designs, boxes go to the designs that got ships, in order; more than 6 kinds take a second view |
+  | Star view | shows at most 6 kinds (decorative) |
+
+- **Cmdline UI:**
+  - Orbit and fleet lines show `max(6, design count)` columns, so vanilla output is unchanged.
+  - `fs` accepts 10 ship counts.
+  - The design-slot checks use the limit.
+- **Verification:**
+  - 22/22 vanilla saves identical.
+  - `tests/shp03_save_roundtrip.c SAVE OUT` also writes a playable save with 10 designs, ships of designs 7–10 and 9 kinds at home. That save was used for the screenshots and for a 30-turn ASAN game driven by the AI-09 client (fleets with designs 7–10 sent out).
+  - **ASAN:** a 150-turn `-realbattles` AI game ran clean.
+- **Not exercised:** a tactical battle with more than 6 stacks per side. It needs a human fleet of 7+ kinds meeting an enemy. The new start positions and the asteroid check were reviewed in code, and the asteroid check runs in every battle.
+- **Unrelated upstream bug found:** ASAN reports a heap read past a shortcut table in `ui_input_list_dynamic` (`src/ui/cmdline/uiinput.c:241`) when the cmdline main menu reads input after a game ends. It also happens in a fresh game with plain "quit". Not fixed here.
 
 ## Plan
 

@@ -19,6 +19,7 @@
 #include "uidraw.h"
 #include "uidefs.h"
 #include "uidelay.h"
+#include "uidesignpage.h"
 #include "uiobj.h"
 #include "uisearch.h"
 #include "uisound.h"
@@ -112,12 +113,13 @@ static void ui_starmap_enroute_draw_cb(void *vptr)
             lbxfont_print_str_center(268, 32, buf, UI_SCREEN_W, ui_scale);
         }
     }
-    for (int i = 0; i < d->en.sn0.num; ++i) {
+    for (int k = 0, first = ui_design_list_first(d->en.sn0.num); k < ui_design_list_rows(d->en.sn0.num); ++k) {  /* SHP-03 */
+        int i = first + k;
         const shipdesign_t *sd = &(g->srd[r->owner].design[0]);
         uint8_t *gfx;
         int st, x, y;
-        x = (i & 1) * 43 + 228;
-        y = (i / 2) * 40 + 44;
+        x = (k & 1) * 43 + 228;
+        y = (k / 2) * 40 + 44;
         ui_draw_filled_rect(x, y, x + 38, y + 24, 0, ui_scale);
         ui_draw_filled_rect(x, y + 28, x + 38, y + 34, 0x1c, ui_scale);
         ui_draw_stars(x, y, 0, 38, ui_scale);
@@ -192,7 +194,7 @@ static int ui_starmap_enroute_prev(const struct game_s *g, player_id_t pi, int i
 void ui_starmap_enroute(struct game_s *g, player_id_t active_player)
 {
     bool flag_done = false;
-    int16_t oi_cancel, oi_accept, oi_search;
+    int16_t oi_cancel, oi_accept, oi_search, oi_tab = UIOBJI_INVALID;
     int16_t oi_f4, oi_f5;
     struct starmap_data_s d;
     fleet_enroute_t *r;
@@ -252,6 +254,8 @@ void ui_starmap_enroute(struct game_s *g, player_id_t active_player)
             if (d.reenter) {
                 flag_done = true;
             }
+        } else if ((oi1 == oi_tab) && (oi1 != UIOBJI_INVALID)) {
+            ui_data.design_page ^= 1;   /* SHP-03 */
         } else if (oi1 == oi_search) {
             ui_sound_play_sfx_24();
             if (ui_search_set_pos(g, active_player)) {
@@ -358,6 +362,7 @@ do_accept:
                 }
             }
             oi_search = uiobj_add_inputkey(MOO_KEY_SLASH);
+            oi_tab = (d.en.sn0.num > UI_DESIGN_PAGE_LEN) ? uiobj_add_inputkey(MOO_KEY_TAB) : UIOBJI_INVALID;
             ui_starmap_fill_oi_ctrl(&d);
             ui_starmap_add_oi_bottom_buttons(&d);
             ui_starmap_add_oi_misc(&d);

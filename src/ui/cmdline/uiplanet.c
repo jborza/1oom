@@ -31,7 +31,7 @@ static void ui_planet_print_orbit_if_visible(const struct game_s *g, player_id_t
         }
         if (any_ships) {
             printf("  - %s fleet at orbit:", game_str_tbl_race[e->race]);
-            for (int i = 0; i < NUM_SHIPDESIGNS; ++i) {
+            for (int i = 0; i < ((g->eto[owner].shipdesigns_num > NUM_SHIPDESIGNS_VANILLA) ? g->eto[owner].shipdesigns_num : NUM_SHIPDESIGNS_VANILLA); ++i) {  /* SHP-03: 6 columns unless more designs */
                 printf(" %5i", o->ships[i]);
             }
             putchar('\n');
@@ -47,7 +47,7 @@ static void ui_planet_print_visible_fleets(const struct game_s *g, player_id_t a
         const fleet_enroute_t *r = &(g->enroute[i]);
         if (BOOLVEC_IS1(r->visible, api) && (r->dest == planet_i) && ((r->owner == api) || e->have_ia_scanner)) {
             printf("  - %s fleet ETA %i turns:", game_str_tbl_race[e->race], game_calc_eta_ship(g, r->speed, p->x, p->y, r->x, r->y));
-            for (int i = 0; i < NUM_SHIPDESIGNS; ++i) {
+            for (int i = 0; i < ((g->eto[r->owner].shipdesigns_num > NUM_SHIPDESIGNS_VANILLA) ? g->eto[r->owner].shipdesigns_num : NUM_SHIPDESIGNS_VANILLA); ++i) {
                 printf(" %5i", r->ships[i]);
             }
             putchar('\n');

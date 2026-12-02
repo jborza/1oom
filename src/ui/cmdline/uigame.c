@@ -62,7 +62,7 @@ static const struct input_cmd_s cmds_turn[] = {
     { "reloc", "[PLANET]", "Relocate built ships to", 0, 1, 0, ui_cmd_planet_reloc, 0 },
     { "trans", "[PLANET NUM]", "Transport troops to", 0, 2, 0, ui_cmd_planet_trans, 0 },
     { "res", "[BC]", "Transfer reserves", 0, 1, 0, ui_cmd_planet_reserve, 0 },
-    { "fs", "PLANET [NUM]*", "Send fleet to\nAll ships are sent if no NUM given", 1, 7, 0, ui_cmd_fleet_send, 0 },
+    { "fs", "PLANET [NUM]*", "Send fleet to\nAll ships are sent if no NUM given", 1, 1 + NUM_SHIPDESIGNS, 0, ui_cmd_fleet_send, 0 },
     { "des", NULL, "Ship design", 0, 0, 0, ui_cmd_design, 0 },
     { "fleet", NULL, "Display fleets", 0, 0, 0, ui_cmd_fleet_list, 0 },
     { "scrap", "[SHIP]", "Scrap ship", 0, 1, 0, ui_cmd_fleet_scrap, 0 },

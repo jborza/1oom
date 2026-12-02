@@ -121,9 +121,9 @@ static void starview_draw_cb(void *vptr)
         for (int i = 0; i < e->shipdesigns_num; ++i) {
             int ships;
             ships = e->orbit[d->planet_i].ships[i];
-            if (ships > 0) {
-                const int sx[NUM_SHIPDESIGNS] = { 225, 175, 225, 175, 275, 125 };
-                const int sy[NUM_SHIPDESIGNS] = { 66, 33, 100, 66, 100, 33 };
+            if ((ships > 0) && (n < NUM_SHIPDESIGNS_VANILLA)) {    /* SHP-03: the picture has room for 6 kinds */
+                const int sx[NUM_SHIPDESIGNS_VANILLA] = { 225, 175, 225, 175, 275, 125 };
+                const int sy[NUM_SHIPDESIGNS_VANILLA] = { 66, 33, 100, 66, 100, 33 };
                 int x, y;
                 uint8_t *gfx;
                 x = sx[n];
