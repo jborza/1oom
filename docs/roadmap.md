@@ -69,7 +69,7 @@ Each mechanic's AI support is planned in the same phase as the mechanic, not def
 
 | ID | Feature | Status | Notes |
 |---|---|---|---|
-| SHP-03 | More active ship designs | deferred | `NUM_SHIPDESIGNS` (6) sizes arrays stored in every save (orbits, fleets, ship counts). 10 needs a save-format version bump with a converter, plus every 6-slot screen. |
+| SHP-03 | More active ship designs | specced | Trailer-block saves, per-game rule, two-page classic screens, AI stays at 6. [features/SHP-03-ten-designs.md](features/SHP-03-ten-designs.md) |
 | GAL-02 | Larger galaxies | done | Gigantic: 192 stars. |
 | GAL-05 | Hidden star systems | done (v1) | 1 in 10 dark stars, revealed by exploring, scanner coverage or range-7 scanners. [features/GAL-05-hidden-stars.md](features/GAL-05-hidden-stars.md) |
 | TEC-05, TEC-07 | Tech combinations, repeatable research | done (v1) | Five synergies. Repeatable research is vanilla (future techs to level 100); advanced levels only add past that. [features/TEC-advanced-research.md](features/TEC-advanced-research.md) |

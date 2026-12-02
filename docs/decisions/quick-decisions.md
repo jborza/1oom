@@ -25,6 +25,7 @@ Answers from the fast decision rounds. Each feature file's spec is written from 
 ## Ships
 - SHP-02 retrofitting: **derive a new design from an old one; old-design ships at a colony with a shipyard convert in one turn, paying the cost difference plus a small fee**.
 - SHP-03 active designs: **10** (vanilla 6).
+- SHP-03 ten designs (2026-12-02): **trailer block** for designs 7–10 (vanilla layout keeps 1–6), **per-game rule**, classic screens get **two pages**, **AI keeps 6 designs**.
 - SHP-04 fleet commanders: **offered for hire occasionally, assigned to a fleet for a small combat bonus, gain XP, can die**.
 - SHP-01 weapons: **fill gaps in existing tiers, all weapon types, existing visual effects; no new weapon mechanics**.
 
