@@ -40,7 +40,39 @@ http://www.mega-nerd.com/libsamplerate/
 Check your distribution's package manager or the library
 website on how to install them.
 
-1.3 Android (DOSBox)
+1.3 macOS
+----------
+
+Install Apple's command line developer tools if they are not already present:
+
+```sh
+xcode-select --install
+```
+
+With [Homebrew](https://brew.sh/) installed, install the build tools and SDL2:
+
+```sh
+brew install autoconf automake libtool pkg-config sdl2 sdl2_mixer
+```
+
+From the 1oom source directory, configure and build:
+
+```sh
+autoreconf -fi
+mkdir -p build-macos
+cd build-macos
+../configure --disable-hwsdl1 --disable-hwalleg4
+make -j"$(sysctl -n hw.ncpu)"
+```
+
+Run the classic SDL2 version with the path to your Master of Orion v1.3 data
+files:
+
+```sh
+src/1oom_classic_sdl2 -data /path/to/moo
+```
+
+1.4 Android (DOSBox)
 --------------------
 
 To play on Android you will need the 1oom executable for MSDOS,
