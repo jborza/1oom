@@ -131,7 +131,7 @@ static bool mm_enable_preset_1oom(void) {
 
 /* -------------------------------------------------------------------------- */
 
-#define MM_PAGE_STACK_SIZE 4
+#define MM_PAGE_STACK_SIZE 8
 
 typedef enum {
     MAIN_MENU_PAGE_MAIN,
