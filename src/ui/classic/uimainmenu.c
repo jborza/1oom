@@ -989,11 +989,15 @@ static void main_menu_item_do_plus(struct main_menu_data_s *d, int item_i)
         if (!kbd_is_modifier(MOO_MOD_CTRL)) {
             step = (it->data.value_max - it->data.value_min + 9) / 10;
         }
-        *v += step;
-        if (kbd_is_modifier(MOO_MOD_ALT)) {
-            *v = it->data.value_max;
+        if ((it->data.type == MENU_ITEM_TYPE_ENUM) && (old_value == it->data.value_max) && !kbd_is_modifier(MOO_MOD_ALT)) {
+            *v = it->data.value_min; /* lists wrap, so a mouse without a wheel can get back */
+        } else {
+            *v += step;
+            if (kbd_is_modifier(MOO_MOD_ALT)) {
+                *v = it->data.value_max;
+            }
+            SETMIN(*v, it->data.value_max);
         }
-        SETMIN(*v, it->data.value_max);
         if (it->data.func && old_value != *v) {
             it->data.func();
         }
