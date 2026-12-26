@@ -51,18 +51,22 @@ OpenGL libraries are highly recommended.
 2.1. Compiling on Linux
 ===============================
 
-If you want to use SDL1:
-    aptitude install libsdl1.2-dev libsdl-mixer1.2-dev
+These package names are for current Debian and Ubuntu releases.
 
-If you prefer SDL2:
-    aptitude install libsdl2-dev libsdl2-mixer-dev
+Build tools:
+    sudo apt install git build-essential autoconf automake libtool pkg-config
 
-For better audio quality, also get libsamplerate.
-    aptitude install libsamplerate-dev
-    
-For custom sound fonts support:
-    aptitude install libfluidsynth-dev
-	
+SDL2 (recommended):
+    sudo apt install libsdl2-dev libsdl2-mixer-dev
+
+SDL1, only if you want to build 1oom_*_sdl1:
+    sudo apt install libsdl1.2-dev libsdl-mixer1.2-dev
+
+Optional:
+    sudo apt install libsamplerate0-dev    (better audio quality)
+    sudo apt install libreadline-dev       (line editing in 1oom_cmdline)
+    sudo apt install libfluidsynth-dev     (custom sound font support)
+
 You are now ready to configure and build 1oom as described in Section 3.
 
 2.2. Compiling on Windows
